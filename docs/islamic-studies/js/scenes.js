@@ -12,15 +12,13 @@ const stop=()=>{
 };
 const say=(t,done)=>{stop();if(!window.speechSynthesis){done&&done();return;}const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;u.onend=done||null;speechSynthesis.speak(u);};
 const quran=(s,n,f=1,done)=>{stop();const me=run;let a=f;const next=()=>{if(me!==run)return;if(a>n){done&&done();return;}au.src=`https://everyayah.com/data/Alafasy_128kbps/${String(s).padStart(3,'0')}${String(a++).padStart(3,'0')}.mp3`;au.onended=next;au.play().catch(()=>{});};next();};
-const HELP={Takbir:['takbir','Allahu Akbar','Allah is the Greatest.'],Sana:['sana','Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta‘ala jadduka, wa la ilaha ghairuk','Glory and praise be to You, O Allah. Blessed is Your name and high is Your majesty; there is no god but You.'],'Ta‘awwuz':['taawwuz','A‘udhu billahi minash-shaitanir-rajim','I seek Allah’s protection from Satan.'],'Three times':['','',''],Rising:['sami','Sami‘allahu liman hamidah','Allah hears the one who praises Him.'],Standing:['rabbana','Allahumma Rabbana lakal hamd','O Allah, our Lord, all praise is Yours.'],'Between sajdahs':['rabbighfir','Rabbighfir li','My Lord, forgive me.'],Tashahhud:['tashahhud','','Greetings and prayers are for Allah, peace on the Prophet and on us, and we bear witness to Allah and His Messenger.'],Durood:['durood','','We ask Allah to bless Muhammad ﷺ and his family, as He blessed Ibrahim and his family.'],Salam:['salam','Assalamu alaikum wa rahmatullah','Peace and Allah’s mercy be upon you.']};
-/* Supplied Salah clips are bundled locally. Two steps retain their teaching sources. */
-const GUIDE="https://files.alislam.cloud/audio/salaat/";
+const HELP={Takbir:['takbir','Allahu Akbar','Allah is the Greatest.'],Sana:['sana','Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta‘ala jadduka, wa la ilaha ghairuk','Glory and praise be to You, O Allah. Blessed is Your name and high is Your majesty; there is no god but You.'],'Ta‘awwuz':['taawwuz','A‘udhu billahi minash-shaitanir-rajim','I seek Allah’s protection from Satan.'],'Three times':['','',''],Rising:['sami','Sami‘allahu liman hamidah',''],Standing:['rabbana','Allahumma Rabbana lakal hamd','O Allah, our Lord, all praise is Yours.'],'Between sajdahs':['rabbighfir','Rabbighfir li','My Lord, forgive me.'],Tashahhud:['tashahhud','','Greetings and prayers are for Allah, peace on the Prophet and on us, and we bear witness to Allah and His Messenger.'],Durood:['durood','','We ask Allah to bless Muhammad ﷺ and his family, as He blessed Ibrahim and his family.'],Salam:['salam','Assalamu alaikum wa rahmatullah','Peace and Allah’s mercy be upon you.']};
+/* Salah clips are bundled locally except the teaching clip between sajdahs. */
 const localPrayerKeys=[
-  "takbir","sana","taawwuz","bismillah","ruku","rabbana","sujud","tashahhud","durood","salam"
+  "takbir","sana","taawwuz","bismillah","ruku","rabbana","sujud","tashahhud","durood","salam","sami","rabbana-atina"
 ];
 const NAMAZ_AUDIO={
   ...Object.fromEntries(localPrayerKeys.map(key=>[key,"audio/salah/"+key+".mp3"])),
-  sami:GUIDE+"12_Tasmeeh.mp3",
   rabbighfir:"https://static.lifewithallah.com/file/LifeWithAllah/main/10-Salah/100.mp3"
 };
 const NO_PRAYER_AUDIO="Recording unavailable. Try again or play a family recording.";
@@ -33,6 +31,7 @@ function familyClip(key) {
 }
 const store=(mode,fn)=>new Promise(res=>{try{const o=indexedDB.open('noor-rec',1);o.onupgradeneeded=()=>o.result.createObjectStore('r');o.onsuccess=()=>{const q=fn(o.result.transaction('r',mode).objectStore('r'));q.onsuccess=()=>res(q.result);q.onerror=()=>res();};o.onerror=()=>res();}catch(e){res();}});
 HELP.Tasmiyah=['bismillah','Bismillahi r-Rahmani r-Rahim','In the name of Allah, the Most Compassionate, the Most Merciful.'];
+HELP['Rabbana atina']=['rabbana-atina','Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar',''];
 const keyOf=(label,t)=>t.includes('الْعَظِيمِ')?'ruku':t.includes('الْأَعْلٰى')?'sujud':(HELP[label]||[])[0];
 const recite=(key,done,failed)=>{
   stop();
@@ -88,7 +87,7 @@ salat(el,out){
  const P=[['Takbir','takbir',[['Takbir','اَللّٰهُ أَكْبَرُ']]],['Standing','qiyam',[['Sana','سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالٰى جَدُّكَ وَلَا إِلٰهَ غَيْرُكَ'],['Ta‘awwuz','أَعُوذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيمِ'],['Tasmiyah','بِسْمِ اللّٰهِ الرَّحْمَٰنِ الرَّحِيمِ'],['Al-Fatihah',1,7,2],['A short surah: Al-Ikhlas',112,4]]],
  ['Ruku','ruku',[['Three times','سُبْحَانَ رَبِّيَ الْعَظِيمِ']]],['Qawmah','qawmah',[['Rising','سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ'],['Standing','اللّٰهُمَّ رَبَّنَا لَكَ الْحَمْدُ']]],
  ['Sajdah','sujud',[['Three times','سُبْحَانَ رَبِّيَ الْأَعْلٰى']]],['Jalsa','jalsa',[['Between sajdahs','رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي']]],['Sajdah again','sujud',[['Three times','سُبْحَانَ رَبِّيَ الْأَعْلٰى']]],
- ['Last sitting','sitting',[['Tashahhud','التَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ'],['Durood','اللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ'],['Dua',2,201,201]]],['Salam right','right',[['Salam','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ']]],['Salam left','left',[['Salam','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ']]]];
+ ['Last sitting','sitting',[['Tashahhud','التَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ'],['Durood','اللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلٰى إِبْرَاهِيمَ وَعَلٰى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ'],['Rabbana atina','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ']]],['Salam right','right',[['Salam','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ']]],['Salam left','left',[['Salam','السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ']]]];
  const show=p=>{el.innerHTML='';map(el,'scenes/pray-'+p[1]+'.webp',p[2].map((r,j)=>[`${P.slice(0,P.indexOf(p)).reduce((t,q)=>t+q[2].length,0)+j+1}. ${r[0]}`,'Tap to hear',()=>{if(p[1]==='sitting')el.querySelector('.core').src=`img/scenes/pray-sitting.webp`;const h=HELP[r[0]]||[];info(out,`<h3>${r[0]}</h3>${r[2]?'<p>Qari recitation playing.</p>':`<p class="arb" dir="rtl">${r[1]}</p>`}${h[1]?`<p><b>${h[1]}</b></p>`:''}${h[2]?`<p>${h[2]}</p>`:''}`);if(r[2])quran(r[1],r[2],r[3]||1);
  else{
    const phrase=keyOf(r[0],r[1]);
