@@ -14,7 +14,8 @@ salam.mp3       114.mp3
 
 Ruku and sujud repeat three times in the player. The phrase between the two sajdahs uses its previous recording.
 
-sami.mp3           Al Islam Tasmeeh recording, Arabic excerpt from 17.22 to 20.43 seconds.
-https://files.alislam.cloud/audio/salaat/12_Tasmeeh.mp3
+sami.mp3           Hisn al-Muslim track 38, recitation only from 5.37 seconds to the end.
+https://www.hisnmuslim.com/audio/ar/38.mp3
 rabbana-atina.mp3  Mishary Alafasy, Qur’an 2:201, excerpt from 3.16 seconds to the end.
 https://everyayah.com/data/Alafasy_128kbps/002201.mp3
+

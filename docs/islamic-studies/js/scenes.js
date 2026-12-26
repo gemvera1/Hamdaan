@@ -15,10 +15,11 @@ const quran=(s,n,f=1,done)=>{stop();const me=run;let a=f;const next=()=>{if(me!=
 const HELP={Takbir:['takbir','Allahu Akbar','Allah is the Greatest.'],Sana:['sana','Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta‘ala jadduka, wa la ilaha ghairuk','Glory and praise be to You, O Allah. Blessed is Your name and high is Your majesty; there is no god but You.'],'Ta‘awwuz':['taawwuz','A‘udhu billahi minash-shaitanir-rajim','I seek Allah’s protection from Satan.'],'Three times':['','',''],Rising:['sami','Sami‘allahu liman hamidah',''],Standing:['rabbana','Allahumma Rabbana lakal hamd','O Allah, our Lord, all praise is Yours.'],'Between sajdahs':['rabbighfir','Rabbighfir li','My Lord, forgive me.'],Tashahhud:['tashahhud','','Greetings and prayers are for Allah, peace on the Prophet and on us, and we bear witness to Allah and His Messenger.'],Durood:['durood','','We ask Allah to bless Muhammad ﷺ and his family, as He blessed Ibrahim and his family.'],Salam:['salam','Assalamu alaikum wa rahmatullah','Peace and Allah’s mercy be upon you.']};
 /* Salah clips are bundled locally except the teaching clip between sajdahs. */
 const localPrayerKeys=[
-  "takbir","sana","taawwuz","bismillah","ruku","rabbana","sujud","tashahhud","durood","salam","sami","rabbana-atina"
+  "takbir","sana","taawwuz","bismillah","ruku","rabbana","sujud","tashahhud","durood","salam","rabbana-atina"
 ];
 const NAMAZ_AUDIO={
   ...Object.fromEntries(localPrayerKeys.map(key=>[key,"audio/salah/"+key+".mp3"])),
+  sami:"audio/salah/sami.mp3?v=hisn-38",
   rabbighfir:"https://static.lifewithallah.com/file/LifeWithAllah/main/10-Salah/100.mp3"
 };
 const NO_PRAYER_AUDIO="Recording unavailable. Try again or play a family recording.";
@@ -108,7 +109,7 @@ salat(el,out){
  const all=document.createElement('div');all.className='whole';all.innerHTML='<button type="button" class="btn big">▶ Hear the whole prayer</button><p aria-live="polite"></p>';el.before(all);
  const credits=document.createElement('p');
  credits.className='hint';
- credits.innerHTML='Recordings supplied for this lesson. Additional sources: <a href="https://www.alislam.org/articles/online-salat-guide/" target="_blank" rel="noopener">Al Islam</a> and <a href="https://lifewithallah.com/dhikr-dua/main-adhkar/salah/" target="_blank" rel="noopener">Life With Allah</a>.';
+ credits.innerHTML='Recordings supplied for this lesson. Additional sources: <a href="https://www.hisnmuslim.com/audio/ar/38.mp3" target="_blank" rel="noopener">Hisn al-Muslim</a> and <a href="https://lifewithallah.com/dhikr-dua/main-adhkar/salah/" target="_blank" rel="noopener">Life With Allah</a>.';
  el.after(credits);
  const line=all.querySelector('p'),btn=all.querySelector('button');let on=false;
  btn.onclick=()=>{if(on){on=false;stop();btn.textContent='▶ Hear the whole prayer';return;}on=true;btn.textContent='⏹ Stop';const q=P.filter(p=>p[1]!=='left').flatMap(p=>p[2].map(r=>[p,r]));let i=0;const step=()=>{if(!on)return;if(i>=q.length){btn.onclick();return;}const[p,r]=q[i++];show(p);line.textContent=`${i} of ${q.length}: ${p[0]}, ${r[0]}`;r[2]?quran(r[1],r[2],r[3]||1,step):recite(keyOf(r[0],r[1]),step,()=>{on=false;btn.textContent='▶ Hear the whole prayer';line.textContent=NO_PRAYER_AUDIO;});};step();};
@@ -139,5 +140,7 @@ function draw(){
 NAVG[1][4].unshift(...Object.entries(R).map(([h,r])=>[r[0],r[1],'#/'+h]));Object.keys(R).forEach(h=>NAV_OF[h]='learn');navMark();
 addEventListener('hashchange',draw);document.addEventListener('DOMContentLoaded',draw);
 })();
+
+
 
 
