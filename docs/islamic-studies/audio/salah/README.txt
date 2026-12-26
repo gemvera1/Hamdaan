@@ -19,3 +19,6 @@ https://www.hisnmuslim.com/audio/ar/38.mp3
 rabbana-atina.mp3  Mishary Alafasy, Qur’an 2:201, excerpt from 3.16 seconds to the end.
 https://everyayah.com/data/Alafasy_128kbps/002201.mp3
 
+
+qawmah.mp3        Supplied pronunciation recording, first full recitation (0.34–7.25 seconds).
+                  Contains Sami‘allahu liman hamidah and Rabbana lakal hamd in one clip.
