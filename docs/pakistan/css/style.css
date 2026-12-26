@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;font:500 1.15rem/1.45 "Baloo 2","Comic Sans MS",system-ui,sans-serif;color:#1b2150;background:linear-gradient(#8fd8ff,#e8fbff 60%,#c9f29b);min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;padding:.8rem 1rem;background:#0b7a43;color:#fff}
+h1{margin:0;font-size:1.7rem}
+main{max-width:900px;margin:auto;padding:1rem}
+button{font:700 1.05rem "Baloo 2",system-ui,sans-serif;color:#1b2150;background:#fff;border:3px solid #1b2150;border-radius:18px;padding:.5rem 1rem;box-shadow:0 5px 0 #1b2150;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #1b2150}
+button:focus-visible{outline:4px solid #ff5ca8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:1rem}
+.tile{background:var(--c);min-height:145px}
+.tile span{display:block;font-size:3rem}
+.card{background:#fff;border:3px solid #1b2150;border-radius:24px;padding:1rem;margin:1rem 0;text-align:center}
+.big{font-size:4.5rem}
+.fact{background:#fff3b0;border-radius:16px;padding:.6rem;margin:.6rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin:.8rem 0}
+.yes{background:#8ff0a4}.no{background:#ffb3b3}
+h2,h3{margin:.4rem 0}
+.party{position:fixed;top:-3rem;font-size:2rem;animation:fall 2.5s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.party{display:none}}

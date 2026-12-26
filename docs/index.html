@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f7f5">
+<title>Hamdaan’s Mission Control</title>
+<link rel="stylesheet" href="mission.css">
+</head>
+<body>
+<header id="top-bar">
+  <div class="header-inner">
+    <div class="brand-group"><button id="mascot-tap" type="button" aria-label="Talk to your mascot"><img id="selected-mascot" src="islamic-studies/img/mascot/happy.webp" alt="" width="36" height="36"></button><a id="brand" class="brand" href="./">Mission Control</a><span id="mascot-message" role="status" hidden></span></div>
+    <nav id="subject-nav" aria-label="Learning areas" hidden>
+      <button id="home" type="button">Home</button>
+    </nav>
+    <label class="theme-control" for="mission-theme">Theme
+      <select id="mission-theme">
+        <option value="light">Light</option>
+        <option value="cream">Cream</option>
+        <option value="mint">Mint</option>
+        <option value="dusk">Dusk</option>
+        <option value="forest">Forest</option>
+        <option value="midnight">Midnight</option>
+      </select>
+    </label>
+    <label class="theme-control mascot-control" for="mission-mascot">Mascot
+      <select id="mission-mascot">
+        <option value="red">Red lantern</option>
+        <option value="green">Green plant</option>
+      </select>
+    </label>
+    <button id="logout" type="button" hidden>Sign out</button>
+  </div>
+</header>
+<main>
+<p id="status" class="muted" role="status"></p>
+<section id="setup" hidden>
+  <div class="hero"><h1>What shall we learn, Hamdaan?</h1><p>Choose a subject to get started.</p></div>
+  <div class="worlds" aria-label="Current learning sites">
+    <a class="world" href="islamic-studies/"><span class="world-heading"><span class="icon" aria-hidden="true">📖</span><strong>Islamic Studies</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="urdu/"><span class="world-heading"><span class="icon" aria-hidden="true">🌱</span><strong>Urdu</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="math-explorer/"><span class="world-heading"><span class="icon" aria-hidden="true">➕</span><strong>Math Explorer</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="pakistan/"><span class="world-heading"><span class="icon" aria-hidden="true">🇵🇰</span><strong>Pakistan Adventure</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>Science</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+  </div>
+  <p class="setup-note">To try the three subjects inside Mission Control, run <strong>Start Preview.cmd</strong> from the extracted folder. Shared sign-in and progress need Firebase setup.</p>
+</section>
+<form id="login" class="panel" aria-labelledby="login-title">
+  <div class="login-heading">
+    <h1 id="login-title">Sign in</h1>
+    <p id="login-description" class="muted">Use your account to open Mission Control.</p>
+  </div>
+  <div id="google-option">
+    <button id="google-submit" class="login-google" type="button" disabled>Continue with Google</button>
+    <p class="login-divider">or use email</p>
+  </div>
+  <label>Email <input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+  <label id="password-row">Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <div id="login-options">
+    <button id="login-forgot" class="login-link" type="button" disabled>Forgot password?</button>
+  </div>
+  <button id="email-submit" class="login-primary" type="submit" disabled>Sign in</button>
+  <button id="login-back" class="login-link" type="button" hidden>Back to sign in</button>
+  <p id="login-status" class="muted" role="status">Connecting…</p><noscript>Enable JavaScript to sign in.</noscript>
+  <div class="login-footer"><button id="login-create" class="login-link" type="button" disabled>Create account</button></div>
+</form>
+<section id="dashboard" hidden>
+  <div class="hero">
+    <h1 id="launchTitle">What shall we learn, Hamdaan?</h1>
+    <p id="learner-prompt">Choose a subject to get started.</p>
+    <button id="continue" type="button" hidden>Continue learning →</button>
+  </div>
+  <div class="worlds" id="worlds"></div>
+  <section class="panel" id="parent-report" hidden>
+    <label class="date-picker">Choose a day <input id="reportDay" type="date"></label>
+    <div id="report" aria-live="polite"></div>
+    <p class="muted">Saved milestones are shown above the activity recorded for the selected day.</p>
+  </section>
+</section>
+<section id="lesson" hidden>
+  <iframe id="subject-frame" title="Learning area" allow="autoplay; fullscreen"></iframe>
+</section>
+</main>
+<script>window.WG = {};</script>
+<script src="firebase-web.js"></script>
+<script type="module" src="hosted.js"></script>
+</body>
+</html>
+
