@@ -57,3 +57,24 @@ html[data-exercise-subject="islamic"] #app:has(>.dm-session)>.hero-pic{display:n
 @media(max-width:480px){.dm-home-actions #dm-start{flex:1 1 100%}.dm-top #dm-time{font-size:10px}.dm-top .dm-kicker{font-size:10px}.dm-session{gap:4px}.dm-content{padding:9px}.dm-steps span{padding:4px 3px}.dm-top{gap:4px}.dm-top>div strong{font-size:12px}}
 
 .dm-session [hidden]{display:none!important}
+
+/* Small-screen gifts and heroes: prioritize the thing a child can tap. */
+@media(max-width:700px){
+#app .gemstats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+#app .gemstats>div{min-width:0;padding:6px!important;gap:2px!important;border-radius:10px;font-size:12px!important;line-height:1.2}
+#app .gemstats .pic{width:34px!important;height:34px!important}#app .gemstats b{font-size:20px!important}
+#app:has(.gemstats)>section.card{padding:8px!important;margin:7px 0!important}
+#app:has(.gemstats)>h1{font-size:24px!important;margin:7px 0!important}
+#app #chestbox .rimg{width:84px!important;height:84px!important}
+#app #chestbox+.row{gap:6px!important}
+#app #dg,#app #tc{min-height:44px;font-size:14px!important;padding:7px 10px!important;width:100%;line-height:1.25}
+#app .gemfaq{font-size:14px;padding:6px 9px;margin-top:7px}
+#app .gemfaq summary{cursor:pointer;font-weight:700;min-height:30px}
+#app .dm-heroes-intro{padding:10px!important;margin:7px 0!important}
+#app .dm-heroes-intro h1{font-size:23px!important;margin:3px 0 7px!important}
+#app .dm-heroes-intro .row{gap:6px;font-size:14px}
+#app .dm-heroes-intro details{margin-top:7px;font-size:14px}
+#app .dm-heroes-intro summary{font-weight:700;cursor:pointer;padding:5px 0}
+#app .lockbig{max-height:145px!important;width:auto;object-fit:contain}
+#app .heroimg img{max-height:160px!important;object-fit:contain}
+}
