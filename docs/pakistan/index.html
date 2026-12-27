@@ -269,7 +269,7 @@ body.rank-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="dashboard-compact.css?v=1">
-<link rel="stylesheet" href="../exercise-focus.css?v=7"><script defer src="../exercise-focus.js?v=5" data-subject="pakistan"></script></head>
+<link rel="stylesheet" href="../exercise-focus.css?v=7"><script defer src="../exercise-focus.js?v=5" data-subject="pakistan"></script><link rel="stylesheet" href="../tablet-quiz.css?v=1"><link rel="stylesheet" href="../theme-contrast.css?v=1"></head>
 <body><a class="skip" href="#app">Skip to content</a>
 <header class="top"><div class="wrap bar"><a class="brand" href="#/"><span class="brand-mark">🇵🇰</span><span><strong>Pakistan Studies</strong><small>Pakistan Explorer</small></span></a><div class="stats-bar" id="stats"></div></div><nav id="tabs" class="tabs" aria-label="Main navigation"></nav><div id="sheet" class="sheet" hidden></div></header>
 <main id="app" class="wrap" tabindex="-1"><div id="pk-loading" class="card" role="status"><h2>Opening Pakistan Studies…</h2><p>Getting your learning adventure ready.</p><noscript><p>Enable JavaScript in Safari to open the activities.</p></noscript></div></main>
@@ -329,7 +329,7 @@ function pkMissionSave(){
  } catch {}
 }
 function save(){markBadges();pkMissionSave();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{storageFailed=true} header(); applyTheme()}
-function applyTheme(){document.documentElement.dataset.theme=S.theme;document.documentElement.dataset.mascot=S.mascot;document.documentElement.dataset.mascotMode=S.mascotMode;document.documentElement.style.setProperty('--fs',S.fs+'px')}
+function applyTheme(){document.documentElement.dataset.theme=document.documentElement.dataset.missionTheme||S.theme;document.documentElement.dataset.mascot=S.mascot;document.documentElement.dataset.mascotMode=S.mascotMode;document.documentElement.style.setProperty('--fs',S.fs+'px')}
 function day(){let k=today();if(!S.days[k]||typeof S.days[k]!=='object')S.days[k]={minutes:0,read:0,practice:0,project:0};return S.days[k]}
 function activity(type){let d=day();d[type]=(Number(d[type])||0)+1;lastAction=Date.now();save()}
 function dayActive(d){return !!(d&&((Number(d.read)||0)+(Number(d.practice)||0)+(Number(d.project)||0)>0||Number(d.minutes)>0))}

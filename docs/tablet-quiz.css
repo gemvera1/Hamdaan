@@ -1,0 +1,311 @@
+/* Tablet practice uses the extra screen area for readable questions, generous
+   touch targets and the existing companion, not another navigation bar.
+   Restricted to touch-capable tablet dimensions. Reading pages are untouched. */
+@media (min-width:700px) and (max-width:1366px) and (any-pointer:coarse) {
+  html[data-exercise-focus]:not([data-book-reading]){
+    --t-gap:clamp(12px,1.5vw,20px);
+    --t-pad:clamp(18px,2vw,28px);
+    --t-choice-height:clamp(64px,8.8vh,90px);
+    --t-choice-font:clamp(19px,2.12vw,24px);
+    --t-question-font:clamp(27px,3vw,35px);
+    --t-portrait:clamp(112px,15vw,168px);
+  }
+  /* Actual choices, not menu, footer or toolbar buttons. Keep the 2-up grids. */
+  html[data-exercise-focus]:not([data-book-reading]) :is(.opts,#choice-grid,.sc-quiz-opts,.game-options){
+    gap:var(--t-gap)!important;
+  }
+  html[data-exercise-focus]:not([data-book-reading]) :is(.opts,#choice-grid,.sc-quiz-opts,.game-options)>button{
+    min-height:var(--t-choice-height)!important;
+    font-size:var(--t-choice-font)!important;
+    padding:12px 17px!important;
+    line-height:1.35;
+    border-radius:16px;
+  }
+  /* Islamic Studies: retain familiar rail and familiar typeface. */
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app .quiz{
+    padding:var(--t-pad)!important;
+    min-height:clamp(350px,48vh,510px);
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) .qtext{
+    font-size:var(--t-question-font)!important;
+    margin:14px 0 18px!important;
+    line-height:1.32;
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>.rail .stage{
+    padding:5px 8px!important;
+  }
+  /* Keep the instructional illustration/word and its answers on one row. */
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card{
+    padding:var(--t-pad)!important;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.buddy{
+    gap:14px!important;margin-bottom:14px!important;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.buddy img{
+    width:clamp(86px,11vw,126px)!important;height:clamp(86px,11vw,126px)!important;
+    object-fit:contain;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.buddy span{
+    font-size:clamp(17px,2.2vw,22px)!important;padding:8px 12px!important;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.space-y-5{
+    grid-template-columns:minmax(190px,1fr) minmax(0,1.6fr);
+    gap:var(--t-gap)!important;
+    min-height:clamp(245px,37vh,420px);
+    align-content:center;align-items:center;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .vpic.big{
+    height:clamp(120px,22vh,225px)!important;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .urdu-text{
+    font-size:clamp(40px,5.9vw,59px)!important;
+    line-height:1.75!important;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card :is(.text-center,.text-sm):not(.urdu-text){
+    line-height:1.45;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .space-y-5>*+*{
+    margin-top:0!important;
+  }
+  /* Maths: the learner's work area is not a tiny central cluster. */
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-question-panel{
+    padding:var(--t-pad)!important;gap:var(--t-gap)!important;
+    min-height:clamp(350px,50vh,540px);
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #question{
+    font-size:clamp(30px,3.2vw,42px)!important;
+    margin-block:6px 4px;
+    line-height:1.3;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #controls{
+    gap:12px!important;min-height:64px;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #controls :is(button,input){
+    min-height:clamp(64px,8.2vh,84px)!important;
+    min-width:58px;
+    font-size:clamp(20px,2.3vw,27px)!important;
+    padding:9px 13px!important;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-answer-actions button{
+    min-height:54px!important;font-size:1.08rem!important;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-question-head{
+    font-size:1rem;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-companion{
+    padding:16px!important;gap:12px;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-buddy-button img{
+    height:clamp(150px,23vh,235px);
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-question-art svg{
+    max-height:clamp(135px,19vh,210px);
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #pad{
+    height:clamp(250px,37vh,420px);
+  }
+  /* Pakistan Studies: use the whole quiz column and a full-size companion. */
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz{
+    max-width:min(100%,1100px)!important;
+    width:100%;
+    padding:var(--t-pad)!important;
+    gap:var(--t-gap)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz h2{
+    font-size:var(--t-question-font)!important;
+    margin:10px 0!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--t-gap)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts>button{
+    min-height:var(--t-choice-height)!important;font-size:var(--t-choice-font)!important;
+    padding:12px 16px!important;line-height:1.35;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach{
+    gap:9px!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .mascot-coach #coach-message{
+    font-size:1rem!important;line-height:1.45;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .mascot-coach .coach-portrait{
+    flex:none!important;width:var(--t-portrait)!important;height:var(--t-portrait)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) body:has(#app .mascot-coach) #buddy{
+    display:none!important;
+  }
+  /* Science: bigger, clearer answers and a stable left companion. */
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts){
+    max-width:1120px!important;padding:var(--t-pad)!important;gap:12px 20px!important;
+    min-height:clamp(355px,53vh,540px);
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts) p.font-bold{
+    font-size:clamp(23px,2.7vw,31px)!important;
+    line-height:1.35;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{
+    width:100%!important;height:clamp(148px,25vh,235px)!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts) .qopt{
+    min-height:var(--t-choice-height)!important;
+    font-size:var(--t-choice-font)!important;
+    padding:12px 15px!important;
+  }
+  /* English: enlarged primary exercise; keep the guided lesson controls visible. */
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) #main{
+    max-width:1200px;padding:10px 14px!important;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board:has(.game-options){
+    padding:var(--t-pad)!important;
+    min-height:clamp(320px,48vh,475px);
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board h2{
+    font-size:var(--t-question-font)!important;
+    margin:12px 0 16px!important;
+    line-height:1.3;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) #main>.wordquest-coach{
+    padding:12px!important;gap:12px!important;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .wordquest-coach .coach-art-button{
+    width:var(--t-portrait)!important;height:var(--t-portrait)!important;flex:none!important;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) #main:has(>.wordquest-coach) .wordquest-buddy-dock{
+    display:none!important;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-feedback .feedback-mascot{
+    width:64px!important;height:64px!important;object-fit:contain;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .guided-challenge>.panel h3{
+    font-size:clamp(23px,2.5vw,29px)!important;
+    margin:9px 0 12px;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .guided-challenge .choice{
+    font-size:clamp(17px,1.9vw,21px)!important;min-height:49px;
+  }
+  /* Matching retains three rows in landscape and grows further in portrait. */
+  html[data-exercise-focus]:not([data-book-reading]) :is(.match-board,.match-grid) button{
+    min-height:clamp(54px,7.2vh,76px)!important;
+    font-size:clamp(17px,1.75vw,21px)!important;
+    padding:9px 12px!important;line-height:1.3;
+  }
+}
+@media (min-width:700px) and (max-width:1366px) and (any-pointer:coarse) and (min-height:850px) {
+  html[data-exercise-focus]:not([data-book-reading]){
+    --t-choice-height:clamp(78px,9vh,104px);
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app .quiz{
+    min-height:clamp(450px,54vh,620px);
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.space-y-5{
+    min-height:clamp(340px,41vh,480px);
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz{
+    min-height:clamp(465px,54vh,650px);
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts){
+    min-height:clamp(470px,58vh,680px);
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board:has(.game-options){
+    min-height:clamp(425px,49vh,600px);
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .guided-challenge .choice{
+    min-height:65px!important;
+  }
+}
+@media (min-width:800px) and (max-width:1366px) and (any-pointer:coarse) {
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz:has(>.mascot-coach){
+    grid-template-columns:minmax(0,1fr) minmax(170px,240px);
+    align-items:center;
+  }
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) #main:has(>.wordquest-coach){
+    grid-template-columns:minmax(0,1fr) minmax(180px,240px);
+  }
+}
+/* Pakistan quiz: useful companion, not a repeat of the progress dashboard.
+   Keep its message (including tips), but put rank/streak in their existing stats
+   views rather than duplicating them here. No floating duplicate on the quiz. */
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-kicker,
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach #rank-status{
+  display:none!important;
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-body{
+  min-width:0;display:grid;gap:6px;
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach #coach-message{
+  margin:0!important;line-height:1.35;
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) body:has(#app .quiz>.mascot-coach) #buddy{
+  display:none!important;
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>details{
+  margin:4px 0!important;
+}
+@media(max-width:699px){
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach{
+    display:grid!important;grid-template-columns:clamp(92px,27vw,110px) minmax(0,1fr)!important;
+    gap:8px!important;padding:5px 4px!important;margin:4px 0!important;
+    align-items:center;justify-items:start;text-align:start;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-portrait{
+    width:100%!important;height:clamp(96px,29vw,116px)!important;
+    flex:none!important;justify-self:center;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-body{
+    width:100%;gap:4px;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach #coach-message{
+    font-size:clamp(14px,3.9vw,16px)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-controls{
+    justify-content:flex-start;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-btn{
+    flex:none!important;min-height:44px!important;padding:6px 12px!important;font-size:.85rem;
+  }
+}
+
+/* A lone third option uses the row instead of leaving a conspicuous empty cell. */
+@media(min-width:700px) and (max-width:1366px) and (any-pointer:coarse){
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts>button:last-child:nth-child(odd),
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-options>button:last-child:nth-child(odd){
+    grid-column:1/-1;
+  }
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .text-center.font-display.font-bold.text-sm{
+    font-size:clamp(17px,2.05vw,21px)!important;
+  }
+}
+@media(min-width:700px) and (max-width:1366px) and (any-pointer:coarse) and (min-height:850px){
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) .quiz .opts>button{
+    min-height:clamp(94px,10.4vh,117px)!important;
+    font-size:clamp(21px,2.5vw,26px)!important;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #question{
+    margin-top:clamp(16px,3vh,36px);
+  }
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>details>summary{
+  font-size:clamp(14px,1.55vw,16px)!important;min-height:44px;
+  padding:8px 12px!important;
+}
+
+/* On the phone quiz, Mission Control already has Subject controls in its
+   menu. Reclaim that duplicate row and empty inter-block margins; the menu
+   still opens normally when requested, and standalone subject pages retain it. */
+@media(max-width:699px){
+  html[data-exercise-subject="pakistan"][data-exercise-focus][data-mission-embedded]:not([data-book-reading]) body:has(#app .quiz) >header:not([data-exercise-menu-open]){
+    display:none!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz{
+    gap:4px!important;padding:10px!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz h2{
+    margin:4px 0!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz #quiz-opts{
+    margin:4px 0!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach{
+    margin:0!important;padding-block:2px!important;
+  }
+}

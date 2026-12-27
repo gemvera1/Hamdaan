@@ -83,6 +83,7 @@ export function bindTheme(frame) {
       const choice = selector.value;
       const p = presets[choice];
       const root = doc.documentElement;
+      root.dataset.missionTheme = choice;
       const id = active;
       if (id === "urdu") {
         const native = doc.querySelector(".look-btn");
@@ -110,6 +111,7 @@ export function bindTheme(frame) {
             "mission-fill":p.fill,"mission-warn":p.dark?"#ffb8a8":"#a12824","mission-deep":p.dark?"#0b4736":p.fill,"mission-wash":p.wash
           });
         }
+        if(id==="pakistan"){tokens(root,{sub:p.muted,accent:p.accent,deep:p.accent,accentsoft:p.wash});}
         if (id === "islamic") {
           tokens(root,{
             page:p.page,card:p.card,soft:p.soft,soft2:p.raised,line:p.line,
@@ -137,6 +139,7 @@ export function bindTheme(frame) {
     const p = presets[selector.value];
     const root = document.documentElement;
     root.style.colorScheme = p.dark ? "dark" : "light";
+    root.dataset.missionTheme=selector.value;
     tokens(root,{
       page:p.page,card:p.card,soft:p.soft,line:p.line,ink:p.ink,muted:p.muted,
       accent:p.accent,"accent-soft":p.wash,field:p.card
