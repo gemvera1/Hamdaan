@@ -82,6 +82,9 @@ window.recordMissionProgress = function (subject, key, current) {
           if(s[field]&&!old[field])record('slo/'+id+'/'+field,title(u)+' · SLO '+n,label);
         }
       }
+      const game=current.arcade?.days?.[day]||{}, oldGame=previous.arcade?.days?.[day]||{};
+      if((game.correct||0)>(oldGame.correct||0)||(game.rounds||0)>(oldGame.rounds||0))record('english-arcade-daily','English Game Lab',(game.correct||0)+' challenges solved · '+(game.rounds||0)+' rounds completed');
+      if((game.read||0)>(oldGame.read||0))record('english-storybook-daily','Picture storybook',(game.read||0)+' illustrated pages explored');
       for(const [id,s] of Object.entries(current.mastery?.checkpoints||{})){
         if(s.done&&!previous.mastery?.checkpoints?.[id]?.done)record('checkpoint/'+id,'Cumulative review','Checkpoint completed');
       }
