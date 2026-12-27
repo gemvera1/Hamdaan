@@ -262,3 +262,39 @@ html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .pm .stil
 
 /* A selected menu category opens its own list instead of stacking two menus. */
 html[data-subject-compact] body>header[data-exercise-menu-open]:has(#sheet:not([hidden])) #tabs{display:none!important}
+
+/* Content-first reading screens across the subjects. */
+html[data-exercise-subject="english"][data-book-reading] #main{padding:8px!important;max-width:900px}
+html[data-exercise-subject="english"][data-book-reading] .wordquest-buddy-dock{display:none!important}
+html[data-exercise-subject="english"][data-book-reading] .storybook{padding:6px!important;margin-top:6px!important;gap:6px}
+html[data-exercise-subject="english"][data-book-reading] .book-reader-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px}
+html[data-exercise-subject="english"][data-book-reading] .book-reader-title h2{margin:0;font-size:clamp(1.15rem,4.5vw,1.5rem);line-height:1.2;color:var(--ink)}
+html[data-exercise-subject="english"][data-book-reading] .book-reader-title small{white-space:nowrap}
+html[data-book-reading] .book-picker{padding:6px 9px!important;margin:4px 0!important;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+html[data-book-reading] .book-picker summary,.urdu-chapter-picker summary{min-height:34px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+html[data-book-reading] .book-picker summary:before,.urdu-chapter-picker summary:before{content:"▸";padding-right:6px}
+html[data-book-reading] .book-picker[open] summary:before,.urdu-chapter-picker[open] summary:before{content:"▾"}
+html[data-book-reading] .book-picker select{max-width:100%;min-height:44px}
+html[data-exercise-subject="english"][data-book-reading] .book-paper{padding:12px!important;min-height:0!important}
+html[data-exercise-subject="english"][data-book-reading] .book-copy{font-size:clamp(1rem,4.3vw,1.17rem);line-height:1.45}
+html[data-exercise-subject="english"][data-book-reading] .book-controls{margin:6px 0;position:static!important;min-height:44px}
+html[data-exercise-subject="islamic"][data-book-reading] body #buddy:not([hidden]){display:none!important}
+html[data-exercise-subject="science"][data-book-reading] body:has(.sc-reading:not(.sc-reader-menu-open)) #stageRail{display:none!important}
+html[data-exercise-subject="science"][data-book-reading] .sc-reader-menu{display:inline-flex!important;align-items:center}
+html[data-exercise-subject="science"][data-book-reading] .sc-reader-identity strong{white-space:normal!important;overflow:visible!important}
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem>.hero-buddy{display:none!important}
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem>div:first-of-type{padding:10px!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-chapter-badge{display:none!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-chapter-heading{font-size:1.2rem;line-height:1.3}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-chapter-heading+p{display:none!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-playback-controls{padding:5px!important;gap:4px;margin-top:6px!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-playback-controls button{min-height:44px;padding:4px 8px!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-playback-controls>span:first-child{display:none!important}
+html[data-exercise-subject="urdu"][data-book-reading] #poem-verses-container{margin-top:6px!important}
+html[data-exercise-subject="urdu"][data-book-reading] .poem-verse{padding:10px!important}
+@media(max-width:600px){html[data-exercise-subject="english"][data-book-reading] .book-art,html[data-exercise-subject="english"][data-book-reading] .story-scene img{max-height:29dvh!important;object-fit:contain!important;min-height:0!important}html[data-exercise-subject="urdu"][data-book-reading] .reader-illustration{max-height:25dvh}}
+
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem>.ch-banner{display:none!important}
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem>div:first-of-type{margin-top:0!important}
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem>div:first-of-type>div:first-child{padding-bottom:5px!important}
+html[data-exercise-subject="urdu"][data-book-reading] #view-poem .urdu-chapter-picker{margin-top:6px!important}
