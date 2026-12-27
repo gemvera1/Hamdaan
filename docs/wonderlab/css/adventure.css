@@ -358,3 +358,22 @@ body:has(#stageRail) #statusBanner>div{pointer-events:auto;padding:5px 8px;font-
  .sc-inquiry>.sc-buddy button{width:86px;height:76px}
  .sc-inquiry-body{grid-row:3;grid-column:1}
 }
+
+/* Explore, Sort, Spell and other direct-companion activities use the same
+   compact side-by-side composition. Nested quiz/reading mascots are untouched. */
+#stageMount:has(>.sc-buddy){display:grid;grid-template-columns:minmax(120px,174px) minmax(0,1fr);gap:8px 12px;align-items:start}
+#stageMount:has(>.sc-buddy)>:not(.sc-buddy){grid-column:2;min-width:0;margin-bottom:3px}
+#stageMount:has(>.sc-buddy)>.sc-buddy{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center}
+#stageMount:has(>.sc-buddy)>.sc-buddy button{width:100%;height:165px}
+#stageMount:has(>.sc-buddy)>.sc-buddy .sc-buddy-line{font-size:.8rem;line-height:1.25}
+#stageMount:has(>.sc-buddy)>section{padding:11px 13px}
+#stageMount:has(>.sc-buddy)>section>h2{font-size:1.35rem;line-height:1.2}
+#stageMount:has(>.sc-buddy)>section>p{font-size:.95rem;line-height:1.45}
+#stageMount:has(>.sc-buddy) .fact{padding:10px;line-height:1.35}
+@media(max-width:640px){
+ #stageMount:has(>.sc-buddy){grid-template-columns:1fr;gap:4px}
+ #stageMount:has(>.sc-buddy)>:not(.sc-buddy){grid-column:1}
+ #stageMount:has(>.sc-buddy)>.sc-buddy{flex-direction:row;justify-content:flex-start;text-align:left}
+ #stageMount:has(>.sc-buddy)>.sc-buddy button{width:86px;height:76px}
+ #stageMount:has(>.sc-buddy)>section{padding:10px}
+}
