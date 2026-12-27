@@ -53,7 +53,7 @@ function buildSlides(ch) {
 
 function mountLearn(mount, ch, onDone) {
   const slides = buildSlides(ch);
-  state.scienceBookmarks=state.scienceBookmarks||{}; let i=Math.min(slides.length-1,state.scienceBookmarks[ch.id]||0), stopDock=()=>{};
+  state.scienceBookmarks=state.scienceBookmarks||{}; let i=Math.min(slides.length-1,state.scienceBookmarks[ch.id]||0), stopDock=()=>{}, menuOpen=false;
   function show() {
     stopDock();
     const s = slides[i], last = i === slides.length - 1;
@@ -77,7 +77,18 @@ function mountLearn(mount, ch, onDone) {
         ${id ? `<div class="aspect-video rounded-xl overflow-hidden border border-slate-200 mb-3"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(ch.videoTitle)}" allowfullscreen loading="lazy"></iframe></div>` : ''}
         <a class="text-indigo-600 underline" href="${esc(ch.videoUrl)}" target="_blank" rel="noopener">Open video in YouTube</a>`;
     }
-    mount.innerHTML = `<section class="sc-reading"><div class="sc-read-top sc-control-anchor"><span class="sc-page-count">Page ${i+1} of ${slides.length}</span>${scBar((i+1)/slides.length*100,'Story progress')}<div class="sc-read-actions sc-advance-controls"><button type="button" id="prevBtn" class="sc-read-prev" ${i===0?'disabled':''}>← Back</button><button type="button" id="nextBtn" class="sc-advance-button sc-read-next">${last?'Finish reading! 🎉':'Turn page →'}</button></div></div>${s.kind==='concept'?body:'<div class="sc-panel">'+body+'</div>'}</section>`;
+    mount.innerHTML = `<section class="sc-reading${menuOpen?' sc-reader-menu-open':''}"><div class="sc-read-top sc-control-anchor"><div class="sc-reader-identity"><strong title="${esc(ch.title)}">Ch ${ch.number} · ${esc(ch.title)}</strong><span class="sc-page-count">Page ${i+1} of ${slides.length}</span></div>${scBar((i+1)/slides.length*100,'Story progress')}<div class="sc-read-actions sc-advance-controls"><button type="button" id="readerMenuBtn" class="sc-reader-menu" aria-expanded="${menuOpen}" aria-label="Show or hide Science navigation">${menuOpen?'Hide menu':'☰ Menu'}</button><button type="button" id="prevBtn" class="sc-read-prev" ${i===0?'disabled':''}>← Back</button><button type="button" id="nextBtn" class="sc-advance-button sc-read-next">${last?'Finish reading! 🎉':'Turn page →'}</button></div></div>${s.kind==='concept'?body:'<div class="sc-panel">'+body+'</div>'}</section>`;
+    const reader=mount.querySelector('.sc-reading'), readerMenu=mount.querySelector('#readerMenuBtn');
+    function setReadingMenu(open) {
+      menuOpen=open;
+      reader.classList.toggle('sc-reader-menu-open',open);
+      readerMenu.setAttribute('aria-expanded',String(open));
+      readerMenu.textContent=open?'Hide menu':'☰ Menu';
+      stopDock();
+      window.scrollTo({top:0,behavior:'instant'});
+      stopDock=scKeepControlsVisible(mount.querySelector('.sc-read-top'),mount.querySelector('.sc-read-actions'));
+    }
+    readerMenu.addEventListener('click',()=>setReadingMenu(!menuOpen));
     stopDock = scKeepControlsVisible(mount.querySelector('.sc-read-top'), mount.querySelector('.sc-read-actions'));
     if (s.kind === 'recall') mountRecall(document.getElementById('recallBox'), ch);
     const hear = document.getElementById('hearBtn');
@@ -95,7 +106,7 @@ function mountLearn(mount, ch, onDone) {
     }));
     document.getElementById('prevBtn').addEventListener('click', () => { const docked=mount.querySelector('.sc-read-actions').classList.contains('sc-controls-docked'); i--; state.scienceBookmarks[ch.id]=i;saveState();show();if(docked)scRevealActivity(mount.querySelector('.sc-read-top')); });
     document.getElementById('nextBtn').addEventListener('click', () => {
-      if(s.kind==='concept')scRecord('read',ch.id+'-'+i); if(last) {state.scienceBookmarks[ch.id]=0;saveState(); addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); return; }
+      if(s.kind==='concept')scRecord('read',ch.id+'-'+i); if(last) {state.scienceBookmarks[ch.id]=0;saveState(); addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); setReadingMenu(true); return; }
       const docked=mount.querySelector('.sc-read-actions').classList.contains('sc-controls-docked');i++;state.scienceBookmarks[ch.id]=i;saveState();show();if(docked)scRevealActivity(mount.querySelector('.sc-read-top'));
     });
   }

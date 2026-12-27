@@ -262,3 +262,35 @@ body:has(.sc-controls-docked) #appContainer{padding-bottom:84px}
  body:has(.sc-reading,.sc-quiz-opts) .sc-chapter-head{grid-template-columns:46px minmax(0,1fr) auto;gap:5px}
  body:has(.sc-reading,.sc-quiz-opts) .sc-chapter-head>.sc-cover{width:46px;height:38px}
 }
+
+/* Focused story reader. No dashboard chrome is needed while turning pages.
+   The Menu control restores the original subject and chapter navigation. */
+body:has(.sc-reading:not(.sc-reader-menu-open))>header,
+body:has(.sc-reading:not(.sc-reader-menu-open)) .sc-chapter-head,
+body:has(.sc-reading:not(.sc-reader-menu-open)) #stageRail{display:none!important}
+body:has(.sc-reading:not(.sc-reader-menu-open)) #appContainer{max-width:1120px;padding:7px 12px 22px}
+body:has(.sc-reading:not(.sc-reader-menu-open)) #statusBanner:not(.hidden){position:fixed;z-index:75;bottom:80px;left:50%;transform:translateX(-50%);width:min(100%,560px);padding:0 10px;pointer-events:none}
+body:has(.sc-reading:not(.sc-reader-menu-open)) #statusBanner>div{pointer-events:auto;box-shadow:0 3px 12px #0002}
+.sc-reading .sc-read-top{min-height:52px;padding:4px 8px;gap:8px}
+.sc-reader-identity{min-width:0;display:flex;flex-direction:column;flex:0 1 40%;gap:0;line-height:1.15}
+.sc-reader-identity strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;color:var(--sc-ink)}
+.sc-reader-identity .sc-page-count{font-size:.73rem;color:var(--sc-sub);margin-top:3px}
+.sc-reader-menu{min-height:44px;padding:6px 10px;font-size:.84rem;font-weight:650;white-space:nowrap;color:var(--sc-ink);background:var(--sc-card);border:1px solid var(--sc-line);border-radius:10px}
+.sc-reader-menu:hover{border-color:var(--sc-green)}
+.sc-reader-menu:focus-visible{outline:3px solid #e6b341;outline-offset:2px}
+body:has(.sc-reading:not(.sc-reader-menu-open)) .sc-read-paper{padding:18px;gap:9px}
+body:has(.sc-reading:not(.sc-reader-menu-open)) .sc-gap-picture{width:min(100%,440px,calc(100dvh - 130px))}
+body:has(.sc-reading:not(.sc-reader-menu-open)) #stageNext:empty{display:none}
+body:has(.sc-reading:not(.sc-reader-menu-open)):has(.sc-controls-docked) #appContainer{padding-bottom:84px}
+@media(max-width:640px){
+ body:has(.sc-reading:not(.sc-reader-menu-open)) #appContainer{padding:5px 7px 16px}
+ .sc-reading .sc-read-top{flex-wrap:wrap;gap:5px;min-height:48px;padding:5px 7px}
+ .sc-reader-identity{flex:1 1 100%}
+ .sc-reader-identity strong{font-size:.82rem}
+ .sc-reader-identity .sc-page-count{font-size:.73rem}
+ .sc-reading .sc-read-top .sc-bar{order:0;flex:1 1 12px;min-width:12px}
+ .sc-reading .sc-read-top .sc-read-actions{margin-left:auto}
+ .sc-reader-menu{padding:6px 8px;font-size:.78rem}
+ body:has(.sc-reading:not(.sc-reader-menu-open)) .sc-read-paper{padding:12px}
+ body:has(.sc-reading:not(.sc-reader-menu-open)) .sc-gap-picture{width:min(100%,260px)}
+}
