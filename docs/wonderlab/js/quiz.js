@@ -8,14 +8,17 @@ function mountQuiz(el, questions, opts = {}) {
 
   function show() {
     const q = qs[i];
-    let tries = 0;
+    let tries = 0, answered = false;
+    el.classList.add("sc-quiz");
     el.innerHTML = `
+      ${scBuddyHTML("thinking","What do you think? Take your time.")}
+      <span data-sc-answer-streak class="block text-center text-sm font-bold mb-2">🔥 ${state.scienceRow||0} in a row</span>
       <div class="flex items-center gap-1.5 mb-3" aria-hidden="true">
         ${qs.map((_, k) => `<span class="h-2.5 flex-1 rounded-full ${k < i ? 'bg-emerald-400' : k === i ? 'bg-indigo-500' : 'bg-slate-200'}"></span>`).join('')}
       </div>
       <p class="text-sm font-semibold text-indigo-700 mb-1">Question ${i + 1} of ${qs.length}</p>
       <p class="text-lg sm:text-xl font-bold text-slate-900 mb-4">${esc(q.q)}</p>
-      <div class="grid gap-2.5">
+      <div class="sc-quiz-opts grid gap-2.5">
         ${q.opts.map((o, j) => `<button type="button" class="qopt text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-white font-medium hover:bg-indigo-50 hover:border-indigo-300 transition" data-oi="${j}">${esc(o)}</button>`).join('')}
       </div>
       <p id="qFeedback" class="mt-3 text-slate-700 font-medium" aria-live="polite"></p>
@@ -24,18 +27,18 @@ function mountQuiz(el, questions, opts = {}) {
     const lock = () => el.querySelectorAll('.qopt').forEach(b => b.disabled = true);
 
     el.querySelectorAll('.qopt').forEach(btn => btn.addEventListener('click', () => {
-      const ok = Number(btn.dataset.oi) === q.ans;
+      if(answered)return; const ok = Number(btn.dataset.oi) === q.ans; if(tries===0)scRecordAnswer(ok,q.q);
       if (ok) {
         btn.className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-emerald-100 border-emerald-400 font-bold';
         if (tries === 0) firstTry++;
         addXp(tries === 0 ? 5 : 2, null, `quiz-${opts.keyPrefix || ''}-${q.q}`);
-        fb.innerHTML = `✅ ${esc(q.explain)}`; Juice.cheer(); lock(); next.classList.remove('hidden');
+        fb.innerHTML = `✅ ${esc(q.explain)}`; if(tries>0)Juice.say("Great comeback!","forgive"); answered=true; lock(); next.classList.remove('hidden');
       } else {
         tries++;
         btn.disabled = true; btn.className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-rose-100 border-rose-300 shake';
         if (tries >= 2) {
           el.querySelectorAll('.qopt')[q.ans].className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-emerald-100 border-emerald-400 font-bold';
-          fb.innerHTML = `The answer is shown in green. ${esc(q.explain)}`; Juice.oops('Good try! Now you know.'); lock(); next.classList.remove('hidden');
+          fb.innerHTML = `The answer is shown in green. ${esc(q.explain)}`; Juice.oops('Good try! Now you know.'); answered=true; lock(); next.classList.remove('hidden');
         } else { fb.textContent = 'Not quite. You can try once more!'; Juice.oops(); }
       }
     }));
@@ -87,3 +90,4 @@ function renderLightningView(container) {
   const pool = shuffleArray(getAllChapters().flatMap(c => { const e = extraQuizItems(c); return [...c.quizQuestions, ...e.a, ...e.b]; })).slice(0, 10);
   mountQuiz(document.getElementById('lightMount'), pool, { keyPrefix: 'lightning' });
 }
+

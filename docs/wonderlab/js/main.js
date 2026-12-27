@@ -4,6 +4,10 @@ function renderApp() {
   renderHeader();
   const nav = state.activeNav;
   if (nav === 'units') renderUnitsOverview(appContainer);
+  else if (nav === 'worlds') renderScienceWorlds(appContainer);
+  else if (nav === 'play') renderSciencePlay(appContainer);
+  else if (nav === 'progress') renderScienceProgress(appContainer);
+  else if (nav === 'rankquiz') renderScienceRankQuiz(appContainer);
   else if (nav === 'chapter' || nav === 'lab') renderChapterView(appContainer);
   else if (nav === 'coach') renderCoachView(appContainer);
   else if (nav === 'ch1quiz') renderQuizView(appContainer);
@@ -20,4 +24,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initResetProgress();
   renderApp();
 });
+
 

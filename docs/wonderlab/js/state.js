@@ -9,6 +9,8 @@ function loadState() {
     for (const k of ['revealedCards', 'stars', 'earned', 'stageDone', 'stageNow', 'ticks', 'tasksDone']) {
       if (!merged[k] || typeof merged[k] !== 'object') merged[k] = {};
     }
+    merged.scienceRow=Math.max(0,Math.floor(Number(merged.scienceRow)||0));merged.scienceBest=Math.max(merged.scienceRow,Math.floor(Number(merged.scienceBest)||0));
+    for(const k of ['scienceDaily','scienceDailyChapter','scienceBookmarks'])if(!merged[k]||typeof merged[k]!=='object'||Array.isArray(merged[k]))merged[k]={};
     return merged;
   } catch (e) {
     return structuredClone(DEFAULT_STATE);
@@ -28,3 +30,4 @@ function updateStreak() {
   state.lastDay = today;
   saveState();
 }
+

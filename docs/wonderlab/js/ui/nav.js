@@ -8,7 +8,8 @@ function renderHeader() {
   document.getElementById('streakText').textContent = state.streak;
   document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
   document.querySelectorAll('.nav-pill').forEach(btn => {
-    const active = state.activeNav === btn.getAttribute('data-nav');
+    const nav=state.activeNav; const target=btn.getAttribute('data-nav'); const active = target===nav || (target==='worlds'&&['chapter','lab'].includes(nav)) || (target==='play'&&['coach','ch1quiz','lightning','rankquiz'].includes(nav));
+    if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
     btn.className = active
       ? 'nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-blue-600 text-white shadow-md'
       : 'nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
@@ -17,7 +18,7 @@ function renderHeader() {
 
 function initNav() {
   document.querySelectorAll('.nav-pill').forEach(btn => btn.addEventListener('click', () => {
-    state.activeNav = btn.getAttribute('data-nav'); saveState(); renderApp();
+    state.activeNav = btn.getAttribute('data-nav'); if(state.activeNav==='worlds')state.scienceWorld=null; saveState(); renderApp();
   }));
   document.getElementById('brandHomeBtn').addEventListener('click', () => {
     state.activeNav = 'units'; saveState(); renderApp();
@@ -27,7 +28,7 @@ function initNav() {
     showBanner(state.soundEnabled ? 'Sound feedback ON 🔊' : 'Sound feedback OFF 🔇');
   });
   document.getElementById('badgesPillBtn').addEventListener('click', () => {
-    showBanner(SYLLABUS.map(u => `${u.icon} ${u.code}: ${isUnitMastered(u) ? '🏆 Mastered' : 'In progress'}`).join('  •  '));
+    scNav('progress');
   });
   document.getElementById('streakPill').addEventListener('click', () => {
     showBanner(`🔥 ${state.streak}-day streak! Come back tomorrow to keep it going.`);
@@ -37,3 +38,4 @@ function initNav() {
   });
   renderHeader();
 }
+

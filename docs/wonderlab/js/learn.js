@@ -1,16 +1,17 @@
 /* Learn: EVERY concept in the chapter as short illustrated slides, with read-aloud and quick checks.
-   Also: video, points to remember, and a spelling stage. Replaces needing the textbook. */
+   Also: video, points to remember, and a spelling stage. */
 const SLIDE_ICONS = [[/planet|orbit|\bmoon|\bstars?\b|space|astronaut|gravity|solar|telescope|atmosphere|constellation/i,'🪐'],[/herbivor|grass/i,'🐄'],[/carnivor|flesh|meat/i,'🦁'],[/omnivor/i,'🐻'],[/nutrient|food|eat|diet/i,'🍎'],[/liquid|water|rain/i,'💧'],[/gas|air|breath/i,'💨'],[/solid|ice/i,'🧊'],
   [/plant|leaf|leaves|root|stem|flower|seed/i,'🌱'],[/bird|beak/i,'🐦'],[/heart|blood|bone|body|organ/i,'🫀'],[/safe|danger|fire|electric|accident/i,'🚦'],[/measure|length|weight|unit|metre|gram|litre/i,'📏'],
   [/light|sun|shadow|lamp/i,'☀️'],[/sound|noise|hear/i,'🔊'],[/force|push|pull/i,'🧲'],[/season|weather|summer|winter|monsoon|rain/i,'🌦️'],[/pollut|waste|smoke/i,'🏭'],[/cloth|fibre|cotton|wool|house|shelter/i,'🏠'],[/living|non-living/i,'🐾']];
 const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function chunkText(t) {
-  const parts = t.split(/(?<=[.;!?])\s+/).map(s => s.trim().replace(/;$/, '.')).filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1));
-  const out = []; let cur = '';
-  for (const p of parts) { if (cur && (cur + ' ' + p).length > 240) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
-  if (cur) out.push(cur);
-  return out;
+  const words=t.trim().split(/\s+/), out=[]; let cur=[];
+  for (const word of words) {
+    cur.push(word);
+    if(cur.length>=40 || (cur.length>=22 && /[.!?;]$/.test(word))){out.push(cur.join(' '));cur=[];}
+  }
+  if(cur.length)out.push(cur.join(' '));return out;
 }
 function highlightWords(text, ch) {
   let h = esc(text);
@@ -52,17 +53,16 @@ function buildSlides(ch) {
 
 function mountLearn(mount, ch, onDone) {
   const slides = buildSlides(ch);
-  let i = 0;
+  state.scienceBookmarks=state.scienceBookmarks||{}; let i=Math.min(slides.length-1,state.scienceBookmarks[ch.id]||0);
   function show() {
     const s = slides[i], last = i === slides.length - 1;
     let body = '';
     if (s.kind === 'concept') {
-      body = `<div class="text-7xl animate-floaty mb-2" aria-hidden="true">${s.icon}</div>
-        <h3 class="text-xl sm:text-2xl font-extrabold kid-title text-slate-900 mb-3">${esc(s.heading)}${s.part}</h3>
-        <p class="text-xl leading-relaxed text-left text-slate-800 mb-4">${highlightWords(s.text, ch)}</p>
-        <button type="button" id="hearBtn" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold mb-4">🔊 Read it to me</button>
-        ${s.cloze ? `<div class="text-left rounded-xl bg-white border-2 border-amber-300 p-4"><p class="font-bold text-amber-800 mb-1">⚡ Quick check: which word fits?</p>
-          <p class="mb-3 text-lg">${esc(s.cloze.sentence)}</p><div class="flex flex-wrap gap-2">${s.cloze.opts.map(o => `<button type="button" class="copt px-4 py-2 rounded-xl border-2 border-slate-200 bg-white font-semibold hover:bg-amber-50" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>` : ''}`;
+      body = `<div class="sc-spread"><img class="sc-read-picture" src="${scSlideArt(ch,s)}" alt=""><div class="sc-read-paper">
+        <h3>${esc(s.heading)}${s.part}</h3><p class="sc-reading-text">${highlightWords(s.text,ch)}</p>
+        <button type="button" id="hearBtn" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">🔊 Read to me</button>
+        ${scBuddyHTML('reading','What did you discover?')}</div></div>
+        ${s.cloze ? `<details class="sc-read-check"><summary>Try a quick check</summary><p>${esc(s.cloze.sentence)}</p><div class="flex flex-wrap gap-2">${s.cloze.opts.map(o=>`<button type="button" class="copt px-4 py-2 rounded-xl border-2 border-slate-200 bg-white font-semibold" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div></details>` : ''}`;
     } else if (s.kind === 'recall') {
       body = `<div class="text-6xl mb-2">🧠</div><h3 class="text-2xl font-extrabold kid-title mb-3">Recall check</h3><div id="recallBox"></div>`;
     } else if (s.kind === 'notes') {
@@ -76,14 +76,7 @@ function mountLearn(mount, ch, onDone) {
         ${id ? `<div class="aspect-video rounded-xl overflow-hidden border border-slate-200 mb-3"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(ch.videoTitle)}" allowfullscreen loading="lazy"></iframe></div>` : ''}
         <a class="text-indigo-600 underline" href="${esc(ch.videoUrl)}" target="_blank" rel="noopener">Open video in YouTube</a>`;
     }
-    mount.innerHTML = `
-      <section class="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5 sm:p-7 card-shadow text-center">
-        <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden mb-1"><div class="h-full bg-indigo-500 transition-all" style="width:${Math.round(((i + 1) / slides.length) * 100)}%"></div></div>
-        <p class="text-sm text-slate-500 mb-4">Page ${i + 1} of ${slides.length}</p>${body}
-        <div class="flex justify-between gap-3 mt-6">
-          <button type="button" id="prevBtn" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 font-bold ${i === 0 ? 'invisible' : ''}">Back</button>
-          <button type="button" id="nextBtn" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold">${last ? 'I finished learning! 🎉' : 'Next'}</button>
-        </div></section>`;
+    mount.innerHTML = `<section class="sc-reading"><div class="sc-read-top">Page ${i+1} of ${slides.length}${scBar((i+1)/slides.length*100,'Story progress')}</div>${s.kind==='concept'?body:'<div class="sc-panel">'+body+'</div>'}<div class="sc-read-actions"><button type="button" id="prevBtn" class="sc-read-prev" ${i===0?'disabled':''}>← Back</button><button type="button" id="nextBtn" class="sc-read-next">${last?'Finish reading! 🎉':'Turn page →'}</button></div></section>`;
     if (s.kind === 'recall') mountRecall(document.getElementById('recallBox'), ch);
     const hear = document.getElementById('hearBtn');
     if (hear) hear.addEventListener('click', () => speakText(s.heading + '. ' + s.text));
@@ -98,10 +91,10 @@ function mountLearn(mount, ch, onDone) {
       b.textContent = '✓'; b.classList.add('bg-emerald-100', 'border-emerald-400');
       addXp(3, null, `pt-${ch.id}-${b.dataset.k}`); Juice.cheer('Great memory!');
     }));
-    document.getElementById('prevBtn').addEventListener('click', () => { i--; show(); window.scrollTo({ top: 0 }); });
+    document.getElementById('prevBtn').addEventListener('click', () => { i--; state.scienceBookmarks[ch.id]=i;saveState();show(); });
     document.getElementById('nextBtn').addEventListener('click', () => {
-      if (last) { addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); return; }
-      i++; show(); window.scrollTo({ top: 0 });
+      if(s.kind==='concept')scRecord('read',ch.id+'-'+i); if(last) {state.scienceBookmarks[ch.id]=0;saveState(); addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); return; }
+      i++;state.scienceBookmarks[ch.id]=i;saveState();show();
     });
   }
   show();
@@ -134,3 +127,4 @@ function mountWords(mount, ch, onDone) {
   }
   show();
 }
+

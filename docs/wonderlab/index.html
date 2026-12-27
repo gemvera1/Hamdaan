@@ -5,7 +5,7 @@
   <script src="../subject-bridge.js" data-subject="science"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grade 3 Science Explorer</title>
+  <title>WonderLab · Science Adventure</title>
   <link rel="stylesheet" href="css/utilities.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
   <link rel="stylesheet" href="./css/themes.css" />
   <script>(function(){try{var t=localStorage.getItem("wonderlab_theme");if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dusk":"light";var d=document.documentElement;if(t!=="light")d.setAttribute("data-theme",t);if(t==="dusk"||t==="midnight")d.setAttribute("data-mode","dark");}catch(e){}})();</script>
+  <link rel="stylesheet" href="./css/adventure.css?v=2">
 </head>
 <body class="min-h-screen flex flex-col text-lg">
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
@@ -25,7 +26,7 @@
         </div>
         <div>
           <div class="text-2xl font-bold tracking-tight text-indigo-600 leading-tight">Science</div>
-          <div class="text-base text-slate-600 font-medium">Grade 3 Science Explorer</div>
+          <div class="text-base text-slate-600 font-medium">WonderLab Adventure</div>
         </div>
       </button>
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
@@ -56,11 +57,10 @@
       </div>
     </div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3.5 pt-1 flex items-center gap-2.5 overflow-x-auto">
-      <button data-nav="units" class="nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-blue-600 text-white"><span>🏠</span><span>All Units</span></button>
-      <button data-nav="lab" class="nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"><span>🧪</span><span>Active Unit Lab</span></button>
-      <button data-nav="coach" class="nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"><span>✏️</span><span>Book Practice &amp; Spelling Coach</span></button>
-      <button data-nav="ch1quiz" class="nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"><span>📋</span><span>Practice Quiz</span></button>
-      <button data-nav="lightning" class="nav-pill px-4 py-2.5 rounded-lg text-base font-semibold flex items-center gap-1.5 shrink-0 transition bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"><span>⚡</span><span>Mixed Lightning Quiz</span></button>
+      <button data-nav="units" class="nav-pill"><span>🏠</span><span>Today</span></button>
+      <button data-nav="worlds" class="nav-pill"><span>🌍</span><span>Explore</span></button>
+      <button data-nav="play" class="nav-pill"><span>🎮</span><span>Play</span></button>
+      <button data-nav="progress" class="nav-pill"><span>🏆</span><span>Progress</span></button>
     </div>
   </header>
 
@@ -76,11 +76,11 @@
   <script src="./js/config.js"></script>
   <script src="./js/curriculum.js"></script>
   <script src="./js/labdata.js"></script>
-  <script src="./js/state.js"></script>
+  <script src="./js/state.js?v=2"></script>
   <script src="./js/utils.js"></script>
-  <script src="./js/juice.js"></script>
+  <script src="./js/juice.js?v=2"></script>
   <script src="./js/inquiry.js"></script>
-  <script src="./js/learn.js"></script>
+  <script src="./js/learn.js?v=2"></script>
   <script src="./js/extras1.js"></script>
   <script src="./js/extras2.js"></script>
   <script src="./js/explore.js"></script>
@@ -91,13 +91,14 @@
   <script src="./js/taskdata3.js"></script>
   <script src="./js/taskdata4.js"></script>
   <script src="./js/games.js"></script>
-  <script src="./js/quiz.js"></script>
+  <script src="./js/quiz.js?v=2"></script>
   <script src="./js/newdata.js"></script>
-  <script src="./js/ui/nav.js"></script>
-  <script src="./js/ui/garden.js"></script>
-  <script src="./js/ui/poem.js"></script>
+  <script src="./js/visual.js?v=2"></script>
+  <script src="./js/ui/nav.js?v=2"></script>
+  <script src="./js/ui/garden.js?v=2"></script>
+  <script src="./js/ui/poem.js?v=2"></script>
   <script src="./js/ui/manager.js"></script>
   <script src="./js/theme.js"></script>
-  <script src="./js/main.js"></script>
+  <script src="./js/main.js?v=2"></script>
 </body>
 </html>

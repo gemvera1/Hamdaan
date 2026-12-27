@@ -1,32 +1,4 @@
-/* Compact units and chapter list. All chapters are reachable from Science home. */
 function renderUnitsOverview(container) {
-  const all = getAllChapters();
-  const next = getNextChapter();
-  container.innerHTML = `
-    <section class="science-intro">
-      <div><h1>Science</h1><p>${state.completedChapters.length} of ${all.length} chapters mastered</p></div>
-      <button type="button" id="continueBtn" class="science-start">
-        ${state.completedChapters.length ? 'Continue' : 'Start'} · ${esc(next.title)}
-      </button>
-    </section>
-    <div class="science-units">${SYLLABUS.map(unit => `
-      <section class="science-unit">
-        <h2><span aria-hidden="true">${unit.icon}</span> ${unit.code} · ${esc(unit.title)}</h2>
-        <ul>${unit.chapters.map(ch => `
-          <li><button type="button" data-open-ch="${ch.id}" data-open-unit="${unit.id}">
-            <span>${ch.number}. ${esc(ch.title)}</span>
-            <span class="science-chapter-result">${state.completedChapters.includes(ch.id) ? '✓' : '›'}</span>
-          </button></li>`).join('')}</ul>
-      </section>`).join('')}</div>`;
-  function open(unitId, chapterId) {
-    state.selectedUnitId = unitId;
-    state.selectedChapterId = chapterId;
-    state.activeNav = 'chapter';
-    saveState();
-    renderApp();
-  }
-  document.getElementById('continueBtn').onclick = () => open(next.unitId,next.id);
-  for (const button of container.querySelectorAll('[data-open-ch]')) {
-    button.onclick = () => open(button.dataset.openUnit,button.dataset.openCh);
-  }
+ const st=scStats(),next=getChapterById(state.scienceDailyChapter?.[scDay()]||getNextChapter().id),a=scDailyCounts(),done=(a[0]>=3)+(a[1]>=1)+(a[2]>=3);
+ container.innerHTML='<div class="sc-dashboard"><section class="sc-hero" style="--hero:url('+scArt(next)+')"><div class="sc-hero-copy"><div class="sc-kicker">TODAY’S DISCOVERY</div><h1>Let’s explore,<br>Hamdaan!</h1><p>'+esc(next.title)+'</p><button class="sc-main-button" onclick="scTodayNext()">'+(done===3?'Explore again':done?'Continue adventure':'Start adventure')+' <span>→</span></button><div class="sc-hero-progress">'+done+'/3 activities today</div></div>'+scBuddyHTML(scRank(state.scienceBest||0)?.pose||'happy','Ready for science? Tap me!','sc-hero-buddy')+'</section><div class="sc-daily-grid">'+[['read','📖','Read',a[0],3,'pages'],['lab','🧪','Experiment',a[1],1,'lab'],['quiz','⭐','Play',a[2],3,'answers']].map(([k,e,t,n,max,label])=>'<button class="sc-daily '+(n===max?'done':'')+'" onclick="scDailyGo(\''+k+'\')"><span class="sc-daily-icon">'+(n===max?'✓':e)+'</span><div><strong>'+t+'</strong><small>'+n+'/'+max+' '+label+'</small></div><div class="sc-dots">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div></button>').join('')+'</div><div class="sc-section-head"><h2>My progress</h2><button class="sc-text-button" onclick="scNav(\'progress\')">See all →</button></div><div class="sc-progress-summary">'+scOverviewMetrics(st)+'</div><div class="sc-section-head"><h2>Choose a science world</h2><button class="sc-text-button" onclick="state.scienceWorld=null;scNav(\'worlds\')">All chapters →</button></div><div class="sc-world-grid">'+scWorldCards()+'</div></div>';
 }

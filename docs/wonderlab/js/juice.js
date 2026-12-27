@@ -1,44 +1,19 @@
 /* Juice: confetti + Sparky the lab buddy. Everything here is "feedback that feels good". */
 const Juice = (() => {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MOUTH = {
-    happy: 'M22 42 Q32 52 42 42', sad: 'M23 48 Q32 40 41 48',
-    wow: 'M28 43 a4 5 0 1 0 8 0 a4 5 0 1 0 -8 0', think: 'M25 46 L39 44'
-  };
-  const PRAISE = ['Brilliant!', 'You got it!', 'Super scientist!', 'Nailed it!', 'Wonderful!', 'Yes! Keep going!'];
+  const PRAISE = ['Brilliant!', 'You got it!', 'Super scientist!', 'Wonderful!', 'Yes! Keep going!'];
   const OOPS = ['Not quite. Try again!', 'Almost! Think about it.', 'Hmm, have another go!'];
-  let hideTimer, canvas, ctx, parts = [], raf = 0;
-
-  function mountSparky() {
-    if (document.getElementById('sparky')) return;
-    const el = document.createElement('div');
-    el.id = 'sparky';
-    el.setAttribute('aria-live', 'polite');
-    el.innerHTML = `
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <line x1="32" y1="6" x2="32" y2="14" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="32" cy="6" r="4" fill="#f59e0b"/>
-        <circle cx="32" cy="36" r="22" fill="#5b4cf2"/>
-        <circle cx="32" cy="36" r="22" fill="none" stroke="#c7d2fe" stroke-width="2"/>
-        <circle id="spkEyeL" cx="24" cy="32" r="4.5" fill="#fff"/><circle id="spkEyeR" cx="40" cy="32" r="4.5" fill="#fff"/>
-        <circle cx="24" cy="33" r="2" fill="#1e1b4b"/><circle cx="40" cy="33" r="2" fill="#1e1b4b"/>
-        <path id="spkMouth" d="${MOUTH.happy}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-      </svg>
-      <div id="sparkyBubble" class="hide"></div>`;
-    document.body.appendChild(el);
+  let canvas, ctx, parts = [], raf = 0, taps=0,lastTap=0,rapid=0,idle;
+  const poses=['happy','thinking','reading','jump','dance','proud','strong','wow','calm','forgive','party','shades','sleepy','pro','pro2','master','legend'];
+  function mountSparky() {}
+  function say(msg, mood='happy', ms=3500) {
+    const pose=poses.includes(mood)?mood:({sad:'thinking',think:'thinking'})[mood]||'happy';
+    document.querySelectorAll('[data-science-buddy]').forEach(el=>{const im=el.querySelector('img');if(im)im.src='../urdu/img/'+pose+'.webp';const line=el.querySelector('.sc-buddy-line');if(line)line.textContent=msg});
+    try{document.dispatchEvent(new CustomEvent('mission:mascot',{detail:pose}));}catch{}
   }
-  function setMood(m) {
-    const mouth = document.getElementById('spkMouth');
-    if (mouth) { mouth.setAttribute('d', MOUTH[m] || MOUTH.happy); mouth.setAttribute('fill', m === 'wow' ? '#fff' : 'none'); }
-  }
-  function say(msg, mood = 'happy', ms = 3500) {
-    mountSparky(); setMood(mood);
-    const b = document.getElementById('sparkyBubble');
-    b.textContent = msg; b.classList.remove('hide');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { b.classList.add('hide'); setMood('happy'); }, ms);
-  }
-
+  function tap(){let now=Date.now();rapid=now-lastTap<1200?rapid+1:1;lastTap=now;taps++;say(rapid>=6?'Hehe! That tickles!':taps%5===0?'You found my silly side!':'Shabash! Let’s explore!',rapid>=6?'calm':['dance','jump','shades','wow','party'][taps%5]);nap()}
+  function nap(){clearTimeout(idle);if(!['chapter','lab','ch1quiz','lightning','rankquiz'].includes(state.activeNav))return;idle=setTimeout(()=>{if(document.querySelector('.sc-celebration'))return;say('Hmm… take your time.','thinking');idle=setTimeout(()=>{if(!document.querySelector('.sc-celebration'))say('Zzz… tap me to wake me up!','sleepy')},25000)},20000)}
+  document.addEventListener('pointerdown',nap);
   function frame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     parts.forEach(p => {
@@ -60,7 +35,7 @@ const Juice = (() => {
     const colors = ['#4361ee', '#f59e0b', '#10b981', '#ec4899', '#7c3aed', '#06b6d4'];
     for (let i = 0; i < n; i++) {
       parts.push({
-        x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .6,
+        x: n>=300?Math.random()*innerWidth:innerWidth / 2 + (Math.random() - .5) * 200, y: n>=300?innerHeight*(.1+Math.random()*.8):innerHeight * .6,
         vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
         s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
         c: colors[i % colors.length]
@@ -70,9 +45,10 @@ const Juice = (() => {
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
   return {
-    say, confetti, mountSparky,
+    say, confetti, mountSparky, tap, nap,
     cheer(msg) { playTone(740, 90); say(msg || pick(PRAISE), 'happy', 2200); },
     oops(msg) { playTone(220, 180); say(msg || pick(OOPS), 'sad', 2800); },
     win(msg) { Juice.confetti(140); playWin(); say(msg, 'wow', 4500); }
   };
 })();
+
