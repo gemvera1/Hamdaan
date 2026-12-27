@@ -1,12 +1,19 @@
-/* Large-screen learning workspace. Physical iPads and phones (including portrait
+/* Large-screen learning workspace. Use viewport size, not pointer capabilities:
+   a desktop with a touchscreen or remote/emulated pointer is still a desktop.
+   Physical iPads and phones (including portrait
    desktop emulation) keep their tested layouts. No global font scaling. */
-@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) {
   html:is([data-book-reading],[data-exercise-focus]) {
     --desk-wide:min(92vw,1740px);
     --desk-copy:clamp(22px,1.65vw,32px);
     --desk-question:clamp(31px,2.25vw,44px);
     --desk-answer:clamp(23px,1.75vw,32px);
     --desk-tap:clamp(75px,10vh,112px);
+  }
+  /* Reading density: about 10% smaller on desktop, preserving exercise sizing. */
+  html[data-book-reading] {
+    --desk-wide:min(83vw,1570px);
+    --desk-copy:clamp(20px,1.485vw,29px);
   }
   /* Science picture books: expand the actual illustration and paper together. */
   html[data-exercise-subject="science"][data-book-reading] body:has(.sc-reading) #appContainer {
@@ -17,15 +24,15 @@
     min-height:0;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-read-picture {
-    min-height:0;height:clamp(470px,70dvh,780px);width:100%;max-height:none;
+    min-height:0;height:clamp(423px,63dvh,702px);width:100%;max-height:none;
     object-fit:contain;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-read-paper {
-    padding:clamp(24px,2.8vw,52px)!important;gap:clamp(13px,2vh,24px)!important;
+    padding:clamp(22px,2.52vw,47px)!important;gap:clamp(13px,2vh,24px)!important;
     justify-content:safe center;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-read-paper h3 {
-    font-size:clamp(32px,2.45vw,47px)!important;line-height:1.2;
+    font-size:clamp(29px,2.205vw,42px)!important;line-height:1.2;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-reading-text {
     font-size:var(--desk-copy)!important;line-height:1.5;
@@ -34,7 +41,7 @@
     gap:16px;text-align:left;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-read-paper .sc-buddy button {
-    flex:none;width:clamp(160px,13vw,250px)!important;height:clamp(155px,20vh,225px)!important;
+    flex:none;width:clamp(144px,11.7vw,225px)!important;height:clamp(140px,18vh,203px)!important;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-read-paper .sc-buddy-line {
     font-size:clamp(16px,1.3vw,24px)!important;
@@ -136,9 +143,9 @@
     min-height:clamp(66px,8.5vh,94px)!important;font-size:clamp(19px,1.45vw,26px)!important;
   }
 }
-@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) {
   html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-gap-picture {
-    width:min(100%,clamp(460px,70dvh,760px))!important;
+    width:min(100%,clamp(414px,63dvh,684px))!important;
     max-width:100%;height:auto;aspect-ratio:1;
   }
   html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-topic-visual {
@@ -159,7 +166,7 @@
 }
 /* Preserve the writing pad beside the Maths question and put Urdu's verse
    beside its illustration; do not turn either into an extra scroll region. */
-@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) {
   html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-quiz-layout {
     grid-template-columns:minmax(205px,.83fr) minmax(0,2fr) minmax(290px,1.4fr)!important;
   }
@@ -182,7 +189,7 @@
   html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board:has(.game-options) {max-width:100%!important;width:100%}
   html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .wordquest-coach .coach-portrait {width:100%!important;height:100%!important;object-fit:contain}
   html[data-exercise-subject="english"][data-book-reading] .story-scene .book-art {max-height:clamp(420px,62dvh,690px)!important;object-fit:contain}
-  html[data-exercise-subject="pakistan"][data-book-reading] .book-story {font-size:clamp(32.8px,1.8vw,35px)!important}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-story {font-size:clamp(29.5px,1.62vw,31.5px)!important}
   html[data-exercise-subject="islamic"][data-book-reading] .dm-reading {
     display:flow-root;max-width:100%;padding:clamp(15px,2vw,32px);
   }
@@ -194,7 +201,7 @@
   }
   html[data-exercise-subject="islamic"][data-book-reading] .dm-actions button {font-size:1.1rem;min-height:52px!important}
 }
-@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) {
   /* Panoramic lesson banners keep their native ratio beside the text, not
      stacked above it where they would consume the whole reading viewport. */
   html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {
@@ -209,7 +216,7 @@
     min-height:52px;font-size:1.12rem;
   }
 }
-@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) {
   html[data-exercise-subject="islamic"][data-book-reading] .dm-reading {padding:12px 16px}
   html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-kicker {font-size:clamp(17px,1.2vw,22px)!important}
   html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {width:38%;margin:0 0 10px 18px}

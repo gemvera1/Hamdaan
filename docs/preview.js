@@ -34,7 +34,7 @@ export function startPreview(subjects,{guest=false}={}) {
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);
-    frame.src = "./" + subject.folder + "/" + "?v=nav7"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
+    frame.src = "./" + subject.folder + "/" + "?v=nav8"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;
