@@ -55,6 +55,7 @@ export function initialiseMathStudy(state,storage){
 }
 export function studyTime(id,day,storage=localStorage){
   const parent=readClock(storage,id,day);
+  if(id==="english")return Math.max(parent,nonnegative(readJSON(storage,"wordquest_english_state_v1").days?.[day]?.seconds));
   if(id!=="math")return parent;
   const state=readJSON(storage,MATH_KEY);
   const days=state.studyTimeVersion===1?state.studyDays||{}:recoverMathDays(state,storage);
@@ -83,7 +84,7 @@ export function activeSlices(start,end,lastAction,visible,idle=90000){
 export function bindStudyTime(frame){
   let subject,ready=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible";
   function tick(){
-    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&ready&&!!subject&&subject!=="math");
+    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&ready&&!!subject&&subject!=="math"&&subject!=="english");
     lastTick=now;
     for(const {day,seconds} of slices){
       try{localStorage.setItem(timeKey(subject,day),String(readClock(localStorage,subject,day)+seconds))}catch{}
@@ -91,14 +92,14 @@ export function bindStudyTime(frame){
   }
   function interacted(){tick();lastAction=Date.now();}
   frame.addEventListener("load",()=>{
-    if(!subject||subject==="math")return;
+    if(!subject||subject==="math"||subject==="english")return;
     try{
       const doc=frame.contentDocument;if(!doc?.body)return;
       ready=true;lastTick=lastAction=Date.now();
       for(const event of ["pointerdown","keydown","wheel","touchstart","input","click"])doc.addEventListener(event,interacted,{passive:true,capture:true});
     }catch{}
   });
-  function flushMath(){if(subject==="math"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
+  function flushMath(){if(subject==="math"||subject==="english"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
   window.addEventListener("pagehide",()=>{tick();flushMath()});
   document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready)lastAction=lastTick});
   setInterval(tick,1000);

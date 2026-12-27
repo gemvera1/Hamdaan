@@ -10,7 +10,8 @@ const subjects = [
   {id:"urdu", name:"Urdu", icon:"🌱", color:"var(--pink)", folder:"urdu", key:"wordgarden_urdu_v11"},
   {id:"math", name:"Math Explorer", icon:"➕", color:"var(--accent)", folder:"math-explorer", key:"g3_math_explorer_stats_v1"},
   {id:"pakistan",name:"Pakistan Adventure",icon:"🇵🇰",folder:"pakistan",key:"pk_ss_completed"},
-  {id:"science", name:"Science", icon:"🔬", color:"var(--yellow)", folder:"wonderlab", key:"wonderlab_g3_science_state_v1"}
+  {id:"science", name:"Science", icon:"🔬", color:"var(--yellow)", folder:"wonderlab", key:"wonderlab_g3_science_state_v1"},
+  {id:"english", name:"English · WordQuest", icon:"📚", color:"var(--yellow)", folder:"english", key:"wordquest_english_state_v1"}
 ];
 const get = id => document.getElementById(id);
 const status = message => { get("status").textContent = message; };

@@ -1,5 +1,5 @@
-import {localDay,studyTime,timeLabel} from "./study-time.js?v=4";
-const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2"};
+import {localDay,studyTime,timeLabel} from "./study-time.js?v=5";
+const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2",english:"wordquest_english_state_v1"};
 const n=x=>Math.max(0,Math.floor(Number(x)||0));
 const values=x=>Object.values(x||{});
 const count=(x,fn=Boolean)=>values(x).filter(fn).length;
@@ -12,7 +12,8 @@ const SUBJECT={
  urdu:{icon:"🌱",color:"#32a56d",wash:"#79d894",tag:"Urdu"},
  math:{icon:"✚",color:"#8a78e1",wash:"#b3a7f4",tag:"Math Explorer"},
  pakistan:{icon:"🇵🇰",color:"#47a7ba",wash:"#83cfda",tag:"Pakistan Adventure"},
- science:{icon:"🔬",color:"#e69b53",wash:"#fbc68d",tag:"Science"}
+ science:{icon:"🔬",color:"#e69b53",wash:"#fbc68d",tag:"Science"},
+ english:{icon:"📚",color:"#2588a4",wash:"#8ed7e4",tag:"English"}
 };
 const stageKeys=["learn","poe","explore","sort","words","tasks","practice","quiz"];
 export function subjectMetrics(id,state=storedProgress(id)){
@@ -27,6 +28,11 @@ export function subjectMetrics(id,state=storedProgress(id)){
   return {primary:metric("Words recalled",recall,words.length),details:[metric("Full Bloom",bloom,words.length),metric("Points",profile.points),metric("Streak",profile.streak)]};
  }
  if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Skills mastered",count(state.topicResults,x=>x?.mastered),40),metric("Chapters completed",count(state.chapterResults,x=>x?.complete),13),metric("Best correct streak",Math.max(n(state.bestStreak),n(state.streak))),metric("Practice sessions",state.qualifiedSessions)]};
+ if(id==="english"){
+  const m=state.mastery||{}, ev=m.evidence||{};
+  const sessions=sum(state.units,u=>count(u?.course,x=>x?.done))+count(m.phases,x=>x?.done)+count(m.checkpoints,x=>x?.done);
+  return {primary:metric("Sessions completed",sessions,180),details:[metric("SLOs practised",count(ev,x=>x?.practised),167),metric("SLOs independent",count(ev,x=>x?.independentAt>0),167),metric("SLOs retained",count(ev,x=>x?.retainedAt>0),167),metric("XP",state.xp)]};
+ }
  if(id==="pakistan"){
   const old=read("pk_ss_completed"),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
   const chapters=new Set([...legacy.map(String),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>0)]);
@@ -99,7 +105,7 @@ export function renderMissionDashboard(subjects,day){
  const dateName=dateLabel(day,{day:"numeric",month:"short"});
  get("overview-metrics").replaceChildren(
   overviewMetric("◷",time(total),"Study time",dateName),
-  overviewMetric("✦",active+"/5","Subjects active",dateName),
+  overviewMetric("✦",active+"/"+subjects.length,"Subjects active",dateName),
   overviewMetric("✓",String(events),"Recorded outcomes",dateName),
   overviewMetric("▥",time(weekly),"7-day study time","Ending "+dateName)
  );

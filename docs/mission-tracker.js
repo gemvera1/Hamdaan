@@ -66,6 +66,26 @@ window.recordMissionProgress = function (subject, key, current) {
         }
       }
     }
+    if (subject === 'english') {
+      const title = id => (typeof units !== 'undefined' && units.find(u=>String(u.id)===String(id))?.title) || 'Unit '+id;
+      for(const [id,u] of Object.entries(current.units||{})){
+        for(const [i,s] of Object.entries(u.course||{})){
+          if(s.done&&!previous.units?.[id]?.course?.[i]?.done) record('course/'+id+'/'+i,title(id),'Teaching session '+(Number(i)+1)+' completed');
+        }
+      }
+      for(const [id,s] of Object.entries(current.mastery?.phases||{})){
+        if(s.done&&!previous.mastery?.phases?.[id]?.done) record('phase/'+id,title(id.split(':')[0]),'Practice session completed');
+      }
+      for(const [id,s] of Object.entries(current.mastery?.evidence||{})){
+        const old=previous.mastery?.evidence?.[id]||{}, [u,n]=id.split(':');
+        for(const [field,label] of [['practised','Guided practice'],['independentAt','Independent demonstration'],['retainedAt','Delayed recall retained']]){
+          if(s[field]&&!old[field])record('slo/'+id+'/'+field,title(u)+' · SLO '+n,label);
+        }
+      }
+      for(const [id,s] of Object.entries(current.mastery?.checkpoints||{})){
+        if(s.done&&!previous.mastery?.checkpoints?.[id]?.done)record('checkpoint/'+id,'Cumulative review','Checkpoint completed');
+      }
+    }
     if (changed) localStorage.setItem(logKey, JSON.stringify(events));
   } catch {
     // A blocked or full browser store must never interrupt a lesson.

@@ -1,7 +1,7 @@
 import {bindNavigation} from "./navigation.js";
 import {bindTheme} from "./theme.js";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=4";
-import {bindStudyTime,localDay} from "./study-time.js?v=4";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=5";
+import {bindStudyTime,localDay} from "./study-time.js?v=5";
 
 export function startPreview(subjects) {
   const get = id => document.getElementById(id);
@@ -46,7 +46,7 @@ export function startPreview(subjects) {
     theme.show();clock.show();frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
     report.hidden=false;title.textContent="Welcome, Hamdaan!";
-    get("learner-prompt").textContent="Your learning journey across all five subjects.";
+    get("learner-prompt").textContent=`Your learning journey across all ${subjects.length} subjects.`;
     get("learner-prompt").hidden=false;get("worlds").hidden=false;
     const last=subjects.find(subject=>subject.id===localStorage.getItem("mission.preview.last"));
     get("continue").hidden=!last;

@@ -1,14 +1,15 @@
 import {bindMascot} from "./mascot.js";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=4";
-import {localDay} from "./study-time.js?v=4";
+import {startPreview} from "./preview.js?v=5";
+import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
   {id:"islamic",name:"Islamic Studies",folder:"islamic-studies"},
   {id:"urdu",name:"Urdu",folder:"urdu"},
   {id:"math",name:"Math Explorer",folder:"math-explorer"},
   {id:"pakistan",name:"Pakistan Adventure",folder:"pakistan"},
-  {id:"science",name:"Science",folder:"wonderlab"}
+  {id:"science",name:"Science",folder:"wonderlab"},
+  {id:"english",name:"English · WordQuest",folder:"english"}
 ];
 const frame = document.getElementById("subject-frame");
 const date = document.getElementById("reportDay");
