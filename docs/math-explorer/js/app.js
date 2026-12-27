@@ -193,7 +193,29 @@ function celebrate(title,pose,message,kind='rank'){
  modal.querySelector('[data-close]').addEventListener('click',close);modal.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();modal.querySelector('[data-close]').focus()}});modal.querySelector('[data-close]').focus();
  if(kind!=='preview'){confetti(260,true);[350,750,1350].forEach(ms=>setTimeout(()=>confetti(180,true),ms))}
 }
-const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){say('💡 '+current().q.hint,'hint');mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=MX_POSES[mascotTurn++%MX_POSES.length];mascot(p,p==='strong'?'You are getting stronger!':'I’m here with you!')},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=MX_POSES[mascotTurn++%MX_POSES.length];if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']);document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
+function showWorkedHint(question){
+  const dialog=document.createElement('dialog');
+  dialog.className='mx-reading-hint';
+  dialog.innerHTML='<h2>Work it out</h2><div class="mx-reading-art"></div><p></p><nav class="reader-turns" aria-label="Worked hint pages"><button type="button" data-hint-prev>‹ Previous</button><output aria-live="polite"></output><button type="button" data-hint-next>Next ›</button></nav><form method="dialog"><button>Back to practice</button></form>';
+  const art=dialog.querySelector('.mx-reading-art');
+  if(question.html) art.innerHTML=question.html;
+  else art.innerHTML=cover(current().chapter);
+  const previous=dialog.querySelector('[data-hint-prev]'),next=dialog.querySelector('[data-hint-next]');
+  const pages=[question.text,question.hint];
+  function show(page){
+    dialog.querySelector('p').textContent=pages[page];
+    dialog.querySelector('output').textContent=(page+1)+' / '+pages.length;
+    previous.disabled=page===0;
+    next.disabled=page===pages.length-1;
+  }
+  previous.onclick=()=>show(0);
+  next.onclick=()=>show(1);
+  show(0);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
+const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=MX_POSES[mascotTurn++%MX_POSES.length];mascot(p,p==='strong'?'You are getting stronger!':'I’m here with you!')},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=MX_POSES[mascotTurn++%MX_POSES.length];if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']);document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.nav){navigate(d.nav);return}

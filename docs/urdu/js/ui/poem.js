@@ -30,7 +30,10 @@ WG.renderPoemView = function () {
         if (!readings.length) {
             container.innerHTML = `<div class="p-8 rounded-2xl bg-cream-50 border-2 border-cream-200 text-center text-sm font-bold text-slate-500">📜 No lines for this chapter yet.</div>`;
         } else {
-            container.innerHTML = readings.map((line, i) => buildVerseHtml(line, i, prof)).join('');
+            container.innerHTML = '<section class="urdu-reader" aria-label="Urdu reading"><img class="reader-illustration" alt="" src="img/ch'+Number(chId)+'.webp"><div class="urdu-pages">'+readings.map((line,i)=>buildVerseHtml(line,i,prof)).join('')+'</div><nav class="reader-turns" aria-label="Reading pages"><button type="button" data-turn="-1">‹ Previous</button><output aria-live="polite"></output><button type="button" data-turn="1">Next ›</button></nav></section>';
+            const reader=container.querySelector('.urdu-reader');
+            reader.querySelectorAll('[data-turn]').forEach(btn=>btn.onclick=()=>WG.showReadingPage(Number(reader.dataset.page)+Number(btn.dataset.turn)));
+            WG.showReadingPage(Number(prof.readingPages?.[chId])||0,false);
         }
     }
 
@@ -213,14 +216,30 @@ WG.updatePlaybackStatus = function (text) {
     if (el) el.textContent = text;
 };
 
+WG.showReadingPage = function(index,save=true) {
+    const reader=document.querySelector('.urdu-reader');
+    if(!reader)return;
+    const pages=[...reader.querySelectorAll('.poem-verse')];
+    const page=Math.min(Math.max(0,index),pages.length-1);
+    reader.dataset.page=String(page);
+    pages.forEach((node,i)=>node.hidden=i!==page);
+    reader.querySelector('output').textContent=(page+1)+' / '+pages.length;
+    reader.querySelector('[data-turn="-1"]').disabled=page===0;
+    reader.querySelector('[data-turn="1"]').disabled=page===pages.length-1;
+    const profile=WG.getActiveProfile();
+    (profile.readingPages ||= {})[profile.readingChapterId||'1']=page;
+    if(save)WG.saveState();
+};
+
 WG.highlightVerse = function (index) {
+    WG.showReadingPage(index);
     document.querySelectorAll('.poem-verse').forEach(el => {
         const i = Number(el.dataset.verseIndex);
         if (i === index) el.classList.add('ring-4', 'ring-garden-400', 'bg-garden-50');
         else el.classList.remove('ring-4', 'ring-garden-400', 'bg-garden-50');
     });
     const active = document.querySelector(`.poem-verse[data-verse-index="${index}"]`);
-    if (active && active.scrollIntoView) active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (active && !active.closest('.urdu-reader')) active.scrollIntoView?.({block:'nearest'});
 };
 
 WG.clearVerseHighlight = function () {

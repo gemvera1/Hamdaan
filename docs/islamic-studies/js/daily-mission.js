@@ -133,7 +133,7 @@
     if(c.position>=pages.length){finishPhase();return}
     const p=pages[c.position],audio=p.blocks.filter(x=>x.k!=='ar'&&x.k!=='track').map(x=>x.t).join('. ');
     frame('<div class="dm-reading"><p class="dm-kicker">Read & listen · '+(c.position+1)+' / '+pages.length+'</p><h2 dir="auto">'+esc(p.title)+'</h2>'+
-      (c.position===0?'<img class="dm-lesson-art" src="img/banners/ch'+l.ch+'.webp" alt="Chapter illustration">':'')+
+      '<img class="dm-lesson-art reader-illustration" src="img/banners/ch'+l.ch+'.webp" alt="Chapter illustration">'+
       p.blocks.map(blockHtml).join('')+(audio?'<button class="btn alt sm" id="dm-listen">Listen to this page</button>':'')+
       (typeof surahFor==='function'&&surahFor(p.title)?'<a class="btn alt sm" href="#/surah/'+esc(surahFor(p.title))+'">Recite with a Qari</a>':'')+'</div>',
       '<button class="btn alt sm" id="dm-back" '+(!c.position?'disabled':'')+'>← Back</button><button class="btn" id="dm-next">'+(c.position+1===pages.length?'Finish reading':'Next page')+' →</button>','Learn');

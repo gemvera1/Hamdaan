@@ -269,7 +269,7 @@ body.rank-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="dashboard-compact.css?v=1">
-<link rel="stylesheet" href="../exercise-focus.css?v=4"><script defer src="../exercise-focus.js?v=4" data-subject="pakistan"></script></head>
+<link rel="stylesheet" href="../exercise-focus.css?v=5"><script defer src="../exercise-focus.js?v=5" data-subject="pakistan"></script></head>
 <body><a class="skip" href="#app">Skip to content</a>
 <header class="top"><div class="wrap bar"><a class="brand" href="#/"><span class="brand-mark">🇵🇰</span><span><strong>Pakistan Studies</strong><small>Pakistan Explorer</small></span></a><div class="stats-bar" id="stats"></div></div><nav id="tabs" class="tabs" aria-label="Main navigation"></nav><div id="sheet" class="sheet" hidden></div></header>
 <main id="app" class="wrap" tabindex="-1"><div id="pk-loading" class="card" role="status"><h2>Opening Pakistan Studies…</h2><p>Getting your learning adventure ready.</p><noscript><p>Enable JavaScript in Safari to open the activities.</p></noscript></div></main>
@@ -470,7 +470,7 @@ function learn(id,index){
  if(!Number.isInteger(index)&&!Object.keys(saved.seen).length&&seenCount(id)>0&&seenCount(id)<c.content.length)page=bookFirstUnread(id);
  BOOK={id,pages,page,dir:0};
  let chapters=pages.map((p,i)=>p.opening?'<option value="'+i+'">'+esc(p.title)+'</option>':'').join('');
- screen('<div class="flipbook" aria-label="'+esc(c.title)+' picture book"><header class="book-top"><a class="book-back" href="#/ch/'+id+'" aria-label="Back to chapter">‹ <span>Chapter</span></a><div class="book-name"><small>Chapter '+id+'</small><h1>'+esc(c.title)+'</h1></div><div class="book-top-actions"><button type="button" class="book-icon" onclick="speakBookPage()" aria-label="Read this page aloud" title="Read this page aloud">🔊</button><button type="button" class="book-icon" onclick="stopBookRead()" aria-label="Stop reading aloud" title="Stop reading aloud">⏹</button><button type="button" class="book-icon" onclick="bookOptions()" aria-label="Reading options" title="Reading options">⋯</button></div></header><div class="book-scene-select"><select id="book-contents" aria-label="Jump to a story part" onchange="bookJump(Number(this.value))">'+chapters+'</select><span id="book-hint">Swipe or turn the page</span></div><section class="book-stage" id="book-stage" aria-label="Story page" aria-live="polite"></section><div class="book-controls"><button type="button" id="book-prev" onclick="turnBook(-1)" class="book-turn previous" aria-label="Previous page">‹ <span>Previous</span></button><div class="book-counter"><span id="book-page-counter"></span><div id="book-progress"></div></div><button type="button" id="book-next" onclick="turnBook(1)" class="book-turn next" aria-label="Next page"><span>Next page</span> ›</button></div></div>');
+ screen('<div class="flipbook" aria-label="'+esc(c.title)+' picture book"><header class="book-top"><a class="book-back" href="#/ch/'+id+'" aria-label="Back to chapter">‹ <span>Chapter</span></a><div class="book-name"><h1>'+esc(c.title)+'</h1></div><div class="book-top-actions"><button type="button" class="book-icon" onclick="speakBookPage()" aria-label="Read this page aloud" title="Read this page aloud">🔊</button><button type="button" class="book-icon" onclick="stopBookRead()" aria-label="Stop reading aloud" title="Stop reading aloud">⏹</button><button type="button" class="book-icon" onclick="bookOptions()" aria-label="Reading options" title="Reading options">⋯</button></div></header><div class="book-scene-select"><select id="book-contents" aria-label="Jump to a story part" onchange="bookJump(Number(this.value))">'+chapters+'</select></div><section class="book-stage" id="book-stage" aria-label="Story page" aria-live="polite"></section><div class="book-controls"><button type="button" id="book-prev" onclick="turnBook(-1)" class="book-turn previous" aria-label="Previous page">‹ <span>Previous</span></button><div class="book-counter"><span id="book-page-counter"></span><div id="book-progress"></div></div><button type="button" id="book-next" onclick="turnBook(1)" class="book-turn next" aria-label="Next page"><span>Next page</span> ›</button></div></div>');
  renderBookPage();bindBookSwipe();
 }
 function renderBookPage(){
@@ -488,7 +488,6 @@ function renderBookPage(){
  $('book-next').innerHTML=page===pages.length-1?'<span>Finish</span> ✓':'<span>Next page</span> ›';
  $('book-next').setAttribute('aria-label',page===pages.length-1?'Finish story':'Next page');
  const sceneStart=pages.findIndex(x=>x.scene===p.scene);$('book-contents').value=String(sceneStart);
- $('book-hint').textContent=page===0?'Swipe or turn the page':'Your place is saved automatically';
  // Save the bookmark without giving credit for an unread page.
  bookState(id).page=page;save();
 }
@@ -496,7 +495,7 @@ function stopBookRead(){if(window.speechSynthesis)speechSynthesis.cancel()}
 function speakBookPage(){if(BOOK&&activeRoute==='learn')readAloud(BOOK.pages[BOOK.page].texts.join(' '))}
 function bookPicture(){if(BOOK&&activeRoute==='learn'){const im=$('book-stage').querySelector('.book-illustration');if(window.PK_ART_RETRY(im))return;openPicture(PICTURES.indexOf(PICT_BY[BOOK.pages[BOOK.page].art]))}}
 function bookOptions(){
- if(!BOOK)return;const id=BOOK.id,note=sourceNote(id);openDialog('Reading options','<div class="row">'+btn('A− Smaller text','fontChange(-2)','btn alt')+btn('A+ Larger text','fontChange(2)','btn alt')+'</div><div class="row section">'+btn('Restart story','closeDialog();bookJump(0)','btn alt')+link('Chapter activities','#/ch/'+id,'btn alt')+'</div>'+note);
+ if(!BOOK)return;const id=BOOK.id,note=sourceNote(id);const contents=$('book-contents').cloneNode(true);[...contents.options].forEach(option=>option.toggleAttribute('selected',option.value===$('book-contents').value));openDialog('Reading options','<label class="book-jump-label">Jump to a story part<select onchange="bookJump(Number(this.value));closeDialog()">' +contents.innerHTML+'</select></label><div class="row">'+btn('A− Smaller text','fontChange(-2)','btn alt')+btn('A+ Larger text','fontChange(2)','btn alt')+'</div><div class="row section">'+btn('Restart story','closeDialog();bookJump(0)','btn alt')+link('Chapter activities','#/ch/'+id,'btn alt')+'</div>'+note);
 }
 function markBookPage(){
  if(!BOOK)return;const {id,page,pages}=BOOK,s=bookState(id);if(s.seen[page])return;

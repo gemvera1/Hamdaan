@@ -2,6 +2,7 @@
 (() => {
   const root = document.documentElement, subject = document.currentScript.dataset.subject;
   root.dataset.exerciseSubject = subject;
+  root.toggleAttribute("data-mission-embedded",window.parent!==window);
   const selectors = {
     islamic:'#app #mount .quiz,#app #mount .opts,#app #mount .qtext,#app .dm-session',
     urdu:'#view-learn:not(.hidden) #session-arena:not(.hidden)',
@@ -21,10 +22,16 @@
       button.setAttribute('aria-expanded',String(open));
     };
     header.prepend(button);
+    function close(){header.removeAttribute("data-exercise-menu-open");button.setAttribute("aria-expanded","false");}
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&header.hasAttribute("data-exercise-menu-open")){close();button.focus();}});
+    document.addEventListener("click",e=>{if(header.hasAttribute("data-exercise-menu-open")&&!header.contains(e.target))close();});
+    header.addEventListener("click",e=>{const target=e.target.closest("nav button,nav a,[data-nav],.nav-pill,#sheet a");if(target&&target!==button&&target.getAttribute("aria-haspopup")!=="true")close();});
     function update() {
       const candidates = [...document.querySelectorAll(selectors[subject])];
       const active = candidates.some(el => el.getClientRects().length && !el.closest('[hidden],.hidden'));
-      const compact = active || matchMedia('(max-width: 1100px)').matches;
+      const reading = !!document.querySelector(".flipbook,.sc-reading:has(.sc-spread),.storybook .book-spread,.dm-reading,#view-poem:not(.hidden) .urdu-reader");
+      root.toggleAttribute("data-book-reading",reading);
+      const compact = active || reading || matchMedia('(max-width: 1100px)').matches;
       root.toggleAttribute('data-subject-compact',compact);
       if (root.hasAttribute('data-exercise-focus') !== active) {
         root.toggleAttribute('data-exercise-focus',active);

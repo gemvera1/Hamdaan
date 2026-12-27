@@ -206,3 +206,59 @@ html[data-exercise-subject="english"][data-subject-compact] #main>.hero h1{font-
 html[data-exercise-subject="english"][data-subject-compact] #main>.hero{min-height:0!important;padding:12px!important;gap:8px!important}
 html[data-exercise-subject="english"][data-subject-compact] #main>.hero .mascot{max-height:110px!important;max-width:110px!important}
 }
+/* Illustrated reading pages keep navigation in normal flow, below the text. */
+html[data-book-reading] .book-name h1{color:var(--ink,#193129)!important}
+html[data-book-reading] .book-top{background:var(--card,#fff)!important;color:var(--ink,#193129)!important}
+html[data-book-reading] .book-scene-select{display:none!important}
+html[data-book-reading] .book-controls{position:static!important;transform:none!important}
+html[data-book-reading] .book-buddy-portrait{width:44px!important;height:44px!important}
+html[data-book-reading] #buddy{display:none!important}
+html[data-book-reading] .book-jump-label{display:grid;gap:.25em}
+html[data-book-reading] .book-jump-label select{max-width:100%;min-height:44px}
+html[data-book-reading][data-mission-embedded] body>header:not([data-exercise-menu-open]){display:none!important}
+html[data-book-reading][data-mission-embedded] body>header[data-exercise-menu-open]{position:fixed!important;top:0!important;right:0!important;width:min(360px,100%);max-height:85dvh;overflow:auto;z-index:150!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px}
+html[data-subject-compact] body>header[data-exercise-menu-open] nav :is(button,a){width:100%;min-height:44px;text-align:start}
+@media(max-width:600px){
+ html[data-book-reading] .book-illustration{max-height:33dvh;object-fit:contain}
+ html[data-book-reading] .book-story{font-size:clamp(1rem,4.4vw,1.2rem)}
+}
+.urdu-reader,.mx-reading-hint{background:var(--card,#fff);color:var(--ink,#192b25);border:1px solid var(--line,#cdd8d2);border-radius:12px;padding:10px}
+.reader-illustration,.mx-reading-art img{display:block;max-height:34dvh;max-width:100%;object-fit:contain;margin:0 auto 8px}
+.reader-turns{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:8px}
+.reader-turns button,.mx-reading-hint button{min-height:44px;padding:6px 10px;border:1px solid currentColor;border-radius:8px}
+.mx-reading-hint{width:min(90vw,480px);max-height:85dvh;overflow:auto}
+.mx-reading-hint::backdrop{background:#0008}
+.urdu-pages [hidden]{display:none!important}
+html[data-book-reading] :is(.sc-reader-identity,.book-paper,.sc-read-paper,.dm-reading){color:var(--ink)}
+html[data-book-reading][data-exercise-subject="pakistan"] #app{padding:4px 8px!important}
+html[data-book-reading][data-exercise-subject="pakistan"] .flipbook{height:calc(100dvh - 9px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+html[data-book-reading][data-exercise-subject="pakistan"] #book-stage{min-height:0;overflow:auto;overscroll-behavior:contain}
+html[data-book-reading][data-exercise-subject="pakistan"] .book-top{padding:4px!important;border-radius:9px}
+html[data-book-reading][data-exercise-subject="pakistan"] .book-controls{padding:3px 0;margin:3px auto 0;min-height:44px}
+html[data-book-reading][data-mission-embedded] .sc-reader-menu{display:none!important}
+html[data-exercise-subject="pakistan"][data-book-reading] body #buddy:not([hidden]){display:none!important}
+html[data-exercise-subject="pakistan"][data-book-reading] :is(.book-back,.book-top-actions .book-icon){color:var(--ink,#193129)!important}
+
+/* Use aligned rows even in subjects with bespoke tab bars. */
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;gap:4px;max-height:50dvh;overflow-y:auto!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs .tab{min-height:44px;width:100%;justify-content:start;text-align:start}
+html[data-subject-compact] body>header[data-exercise-menu-open] nav :is(button,a){justify-content:flex-start}
+html[data-subject-compact] body>header[data-exercise-menu-open] >div:has(>button[data-nav]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px;width:100%}
+html[data-subject-compact] body>header[data-exercise-menu-open] >div>button[data-nav]{min-height:44px;width:100%;justify-content:flex-start}
+
+html[data-subject-compact] body>header[data-exercise-menu-open]{position:fixed!important;inset:4px 4px auto auto!important;width:min(360px,calc(100% - 8px));max-height:calc(100dvh - 8px);overflow:auto!important;z-index:150!important;border-radius:12px;box-shadow:0 12px 35px #0005}
+html[data-subject-compact] body>header[data-exercise-menu-open] :is([hidden],.hidden){display:none!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] nav:not([hidden]){max-height:none!important;overflow:visible!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs .tab{flex-direction:row!important;align-items:center;justify-content:flex-start!important;padding:7px 12px!important;gap:10px;border-radius:9px}
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs .tab .ti{font-size:1.1rem!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet:not([hidden]){position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-height:none!important;margin:4px 8px;padding:8px!important;overflow:visible!important;box-shadow:none}
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .sgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px}
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .stile{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;min-height:44px;padding:6px 10px!important;gap:10px}
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .stile .si{font-size:1.1rem!important}
+
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .pm .si{width:36px!important;height:36px!important;aspect-ratio:1!important;flex:0 0 36px;border-radius:6px;overflow:hidden}
+html[data-subject-compact] body>header[data-exercise-menu-open] #sheet .pm .stile b{font-size:.9rem;display:block;min-height:0;padding:0;text-align:start}
+
+/* A selected menu category opens its own list instead of stacking two menus. */
+html[data-subject-compact] body>header[data-exercise-menu-open]:has(#sheet:not([hidden])) #tabs{display:none!important}

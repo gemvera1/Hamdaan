@@ -5,7 +5,26 @@ export function bindNavigation(subjects, onOpen, onHome) {
   const brand = document.getElementById("brand");
   const frame = document.getElementById("subject-frame");
   const focusHome = document.getElementById("focus-home"), focusSubject = document.getElementById("focus-subject"), focusMenu = document.getElementById("focus-menu");
-  function setMenu(open) { bar.toggleAttribute("data-focus-menu-open",open); focusMenu?.setAttribute("aria-expanded",String(open)); fitLesson(); }
+  const panel=document.createElement("div");
+  panel.id="focus-panel"; panel.hidden=true;
+  const section=(title,...items)=>{
+    const group=document.createElement("section");
+    const label=document.createElement("h2");label.textContent=title;
+    group.append(label,...items.filter(Boolean));panel.append(group);
+  };
+  const current=document.createElement("button");current.type="button";current.textContent="Subject controls";
+  current.onclick=()=>{setMenu(false);const toggle=frame.contentDocument?.querySelector(".exercise-menu-toggle");if(toggle){toggle.click();toggle.focus();}};
+  function structure(){
+    section("Current subject",current);
+    section("Learning areas",nav);
+    section("Settings",...bar.querySelectorAll(".theme-control"),document.getElementById("logout"));
+    bar.querySelector(".header-inner").append(panel);
+    focusMenu?.setAttribute("aria-controls",panel.id);
+  }
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){setMenu(false);focusMenu.focus();}});
+  document.addEventListener("pointerdown",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!focusMenu.contains(e.target))setMenu(false);});
+  frame.addEventListener("load",()=>frame.contentDocument?.addEventListener("pointerdown",()=>{if(!panel.hidden)setMenu(false);}));
+  function setMenu(open) { panel.hidden=!open; bar.toggleAttribute("data-focus-menu-open",open); focusMenu?.setAttribute("aria-expanded",String(open)); fitLesson(); }
   if (focusHome) focusHome.onclick = onHome;
   if (focusMenu) focusMenu.onclick = () => setMenu(!bar.hasAttribute("data-focus-menu-open"));
   const status = document.getElementById("status");
@@ -13,7 +32,7 @@ export function bindNavigation(subjects, onOpen, onHome) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = subject.name;
-    button.onclick = () => onOpen(subject);
+    button.onclick = () => {setMenu(false);onOpen(subject);};
     nav.append(button);
     return [subject.id,button];
   });
@@ -33,6 +52,8 @@ export function bindNavigation(subjects, onOpen, onHome) {
   window.addEventListener("resize",fitLesson);
   return {
     show(active) {
+      if(active&&!panel.isConnected)structure();
+      if(!active&&panel.isConnected){const inner=bar.querySelector(".header-inner");inner.append(nav,...panel.querySelectorAll(".theme-control,#logout"));panel.remove();panel.replaceChildren();}
       nav.hidden = !active;
       bar.toggleAttribute("data-lesson-focus",!!active);
       for (const el of [focusHome,focusSubject,focusMenu]) if (el) el.hidden = !active;
