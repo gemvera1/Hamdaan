@@ -144,3 +144,17 @@ body>header #badgesPillBtn,body>header #streakPill{padding:8px 10px}
 .sc-quiz-opts button{padding:10px 12px;min-height:50px}
 .sc-quiz #qFeedback:empty{display:none}
 @media(max-width:640px){.sc-quiz:has(.sc-quiz-opts){display:flex;flex-direction:column;gap:4px}.sc-quiz:has(.sc-quiz-opts)>*{width:100%}.sc-quiz:has(.sc-quiz-opts)>.sc-buddy{display:flex;flex-direction:row;text-align:left;gap:8px}.sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{width:78px;height:80px;flex:none}.sc-quiz-opts button{padding:8px;font-size:.92rem}}
+/* Wider MCQs, less chrome, and faster access to the next page. */
+.sc-quiz-panel,.sc-quiz{max-width:none}
+.sc-quiz:has(.sc-quiz-opts){grid-template-columns:minmax(160px,210px) minmax(0,1fr);column-gap:14px}
+.sc-quiz:has(.sc-quiz-opts) .qopt{padding:9px 12px;font-size:1rem;line-height:1.35}
+.sc-quiz:has(.sc-quiz-opts)>p{margin-bottom:8px}
+body:has(.sc-quiz-opts) #stageRail{margin-bottom:8px;padding-bottom:0}
+body:has(.sc-quiz-opts) .sc-chapter-head{margin-bottom:7px;padding:7px}
+body:has(.sc-quiz-opts) .sc-chapter-head img{height:60px}
+body:has(.sc-quiz-opts) #stageMount>section:first-child{padding:14px;margin-bottom:12px}
+body:has(.sc-quiz-opts) #stageMount>section:first-child>h2{font-size:1.3rem;line-height:1.15}
+body:has(.sc-quiz-opts) #stageMount>section:first-child>p{font-size:.88rem;margin-bottom:8px}
+.sc-hero{min-height:270px}
+@media(min-width:761px){.sc-hero-copy{padding:20px 30px}.sc-hero-buddy button{height:210px}}
+@media(max-width:640px){.sc-hero{min-height:240px}.sc-quiz:has(.sc-quiz-opts) .qopt{font-size:.88rem;padding:8px;line-height:1.25}}
