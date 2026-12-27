@@ -23,9 +23,10 @@ export function bindNavigation(subjects, onOpen, onHome) {
     document.documentElement.style.setProperty("--lesson-offset",
       Math.ceil(bar.getBoundingClientRect().height + status.getBoundingClientRect().height) + "px");
   }
-  const observer = new ResizeObserver(fitLesson);
-  observer.observe(bar);
-  observer.observe(status);
+  if(typeof ResizeObserver==="function"){
+    const observer=new ResizeObserver(fitLesson);observer.observe(bar);observer.observe(status);
+  }
+  window.addEventListener("resize",fitLesson);
   return {
     show(active) {
       nav.hidden = !active;
