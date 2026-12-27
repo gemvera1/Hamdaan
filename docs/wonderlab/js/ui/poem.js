@@ -7,7 +7,7 @@ function renderChapterView(container) {
   const done = state.stageDone[ch.id] = state.stageDone[ch.id] || {};
 
   container.innerHTML = `
-    <div class="sc-chapter-head"><img src="${scArt(ch)}" alt=""><div><p>${ch.unitCode} · Chapter ${ch.number}</p><h1>${esc(ch.title)}</h1>${scBar(scPercent(ch),'Chapter progress')}</div><div id="chStars" aria-label="Chapter stars">${starsHtml(state.stars[ch.id] || 0)}</div></div>
+    <div class="sc-chapter-head">${scCoverTile(ch)}<div><p>${ch.unitCode} · Chapter ${ch.number}</p><h1>${esc(ch.title)}</h1>${scBar(scPercent(ch),'Chapter progress')}</div><div id="chStars" aria-label="Chapter stars">${starsHtml(state.stars[ch.id] || 0)}</div></div>
     <nav id="stageRail" class="flex gap-2 overflow-x-auto pb-2 mb-5" aria-label="Chapter steps"></nav>
     <div id="stageMount"></div>
     <div id="stageNext" class="mt-5 text-center"></div>`;
