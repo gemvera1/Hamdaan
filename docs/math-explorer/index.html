@@ -1,40 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grade 3 Math Explorer</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Explorer · Hamdaan's Number Adventure</title>
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
-<header><h1>Grade 3 Math Explorer</h1>
-  <p class="stats">⭐ <b id="stars">0</b> stars &nbsp; 🔥 <b id="streak">0</b> streak &nbsp; ✅ <b id="solved">0</b> solved</p>
+<header class="mx-header">
+  <div class="mx-header-inner">
+    <button type="button" class="mx-brand" data-nav="today"><span class="mx-brand-icon">✚</span><span><strong>Math Explorer</strong><small>Number Adventure</small></span></button>
+    <nav class="mx-nav" aria-label="Math Explorer">
+      <button data-nav="today" type="button">🏠 Today</button>
+      <button data-nav="chapters" type="button">🧭 Chapters</button>
+      <button data-nav="play" type="button">🎮 Play</button>
+      <button data-nav="progress" type="button">🏆 Progress</button>
+    </nav>
+    <div class="mx-header-stats" aria-label="Saved results"><span title="Stars earned">⭐ <b id="stars">0</b></span><span title="Current correct-answer streak">🔥 <b id="streak">0</b></span><span title="Correct answers">✓ <b id="solved">0</b></span></div>
+  </div>
 </header>
-<main id="menu"></main>
-<main id="practice" class="sheet" hidden>
-  <div class="row between"><button data-act="home">Back to chapters</button><strong id="badge"></strong></div>
-  <label id="count" for="bar"></label><progress id="bar" max="10" value="0"></progress>
-  <section id="quiz">
-    <div id="question"></div>
-    <div id="controls" class="row"></div>
-    <div class="row">
-      <button id="check" class="primary" data-act="check">Check answer</button>
-      <button id="hint" data-act="hint">Hint</button>
-      <button id="next" class="primary" data-act="next" hidden></button>
-    </div>
-    <p id="feedback" role="status"></p>
-    <div class="row between"><strong>Writing pad</strong><span><button data-pad="pen">Pen</button> <button data-pad="eraser">Eraser</button> <button data-pad="clear">Clear</button></span></div>
-    <canvas id="pad"></canvas>
-  </section>
-  <section id="win" hidden><h2>🏆 You win!</h2><p id="summary"></p>
-    <div class="row"><button class="primary" data-act="again">Play 10 more</button><button data-act="home">Back to chapters</button></div>
-  </section>
+<main id="menu" class="mx-wrap"></main>
+<main id="practice" class="mx-wrap mx-practice" hidden>
+  <div class="mx-practice-heading">
+    <button type="button" class="mx-back" data-act="home">← Chapters</button>
+    <div class="mx-practice-title"><span id="practice-chapter"></span><h1 id="badge">Math</h1><div id="skill-progress" class="mx-track" role="progressbar" aria-label="Topic mastery"><i></i></div></div>
+    <div class="mx-practice-step"><span id="session-rank"></span><span id="session-streak"></span></div>
+  </div>
+  <div id="session-tabs" class="mx-skill-rail" aria-label="Chapter skills"></div>
+  <div class="mx-quiz-layout">
+    <aside class="mx-companion mx-panel" aria-label="Your maths companion">
+      <button type="button" data-act="mascot" class="mx-buddy-button" aria-label="Tap your learning companion"><img id="math-mascot" class="mx-buddy-img" src="../urdu/img/thinking.webp" alt="Your learning companion"></button>
+      <p id="mascot-line" role="status" aria-live="polite">Let’s work it out together.</p>
+      <div class="mx-rank-chip" id="mascot-rank">🌱 Explorer</div><small id="rank-distance"></small><div class="mx-track" id="rank-track"><i></i></div>
+    </aside>
+    <section id="quiz" class="mx-question-panel mx-panel">
+      <div class="mx-question-head"><span id="count">Question 1</span><div class="mx-question-next" id="next-wrap" hidden><button id="next" type="button" class="primary" data-act="next">Next question →</button></div></div>
+      <div id="question" aria-live="polite"></div>
+      <div id="controls" class="mx-controls"></div>
+      <div class="mx-answer-actions"><button id="check" type="button" class="primary" data-act="check">Check answer</button><button id="hint" type="button" data-act="hint">💡 Hint</button></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <div id="chapter-next" class="mx-chapter-next" hidden><span>Chapter complete! ⭐</span><button type="button" class="primary" data-act="nextchapter">Next chapter →</button></div>
+    </section>
+    <details class="mx-pad mx-panel" id="pad-panel" open>
+      <summary>✏️ Writing pad</summary>
+      <div class="mx-pad-tools"><button type="button" data-pad="pen" aria-pressed="true">Pen</button><button type="button" data-pad="eraser" aria-pressed="false">Eraser</button><button type="button" data-pad="clear">Clear</button></div>
+      <canvas id="pad" aria-label="Optional scratch writing area"></canvas>
+    </details>
+  </div>
 </main>
 <script src="js/questions.js?v=13"></script>
 <script src="js/questions-more.js?v=13"></script>
-<script src="js/pad.js"></script>
-<script src="js/app.js"></script>
+<script src="js/pad.js?v=2"></script>
+<script src="js/model.js?v=1"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>
-

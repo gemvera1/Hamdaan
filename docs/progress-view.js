@@ -26,7 +26,7 @@ export function subjectMetrics(id,state=storedProgress(id)){
   const recall=words.filter(w=>n(w.stage)>0||n(w.streak)>0).length,bloom=words.filter(w=>n(w.stage)>=3).length;
   return {primary:metric("Words recalled",recall,words.length),details:[metric("Full Bloom",bloom,words.length),metric("Points",profile.points),metric("Streak",profile.streak)]};
  }
- if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Correct-answer streak",state.streak)]};
+ if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Skills mastered",count(state.topicResults,x=>x?.mastered),40),metric("Chapters completed",count(state.chapterResults,x=>x?.complete),13),metric("Best correct streak",Math.max(n(state.bestStreak),n(state.streak))),metric("Practice sessions",state.qualifiedSessions)]};
  if(id==="pakistan"){
   const old=read("pk_ss_completed"),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
   const chapters=new Set([...legacy.map(String),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>0)]);
@@ -113,3 +113,4 @@ export function renderMissionDashboard(subjects,day){
  get("report-date-label").textContent=dateLabel(day);
  get("report").replaceChildren(...subjects.map(s=>progressSection(s,day)));
 }
+
