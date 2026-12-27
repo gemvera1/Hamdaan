@@ -1,6 +1,9 @@
+import {initialiseMathStudy,activeSlices} from "../../study-time.js?v=4";
 const $=id=>document.getElementById(id);
 const mxEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let stats;try{stats=mathLoad(JSON.parse(localStorage.getItem(MATH_KEY)||'{}'))}catch{stats=mathLoad({})}
+initialiseMathStudy(stats,localStorage);
+let studyVisible=document.visibilityState==='visible';
 let view='today',active=null,op=null,stopDock=()=>{},mood='happy',mascotTurn=0,lastAction=0,lastTick=Date.now(),pendingSave=0;
 let modal=null,confettiBits=[],confettiRunning=false;
 const MX_ICONS=['🔢','➕','✖️','📏','⚖️','💧','🪙','📊','🍕','🕒','📐','🧭','▦'];
@@ -24,7 +27,8 @@ function refreshMascots(){
 new MutationObserver(refreshMascots).observe(document.documentElement,{attributes:true,attributeFilter:['data-mission-mascot']});
 function save(){
  $('stars').textContent=stats.stars.toLocaleString();$('streak').textContent=stats.streak;$('solved').textContent=stats.solved.toLocaleString();
- try{shell()?.save?.('math',stats,location.hash);localStorage.setItem(MATH_KEY,JSON.stringify(stats))}catch{}
+ try{shell()?.save?.('math',stats,location.hash)}catch{}
+ try{localStorage.setItem(MATH_KEY,JSON.stringify(stats))}catch{}
 }
 const mxTrack=(v,label)=>'<div class="mx-track" role="progressbar" aria-label="'+mxEsc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(Math.min(100,Math.max(0,v)))+'"><i style="width:'+Math.min(100,Math.max(0,v))+'%"></i></div>';
 function cover(i,cls='mx-cover'){
@@ -74,7 +78,7 @@ function startSession(chapter,mode='guided',topic='',resumeKey=''){
  let s=stats.sessions[key];if(!s||s.chapter!==chapter||!s.id)s=mathNewSession(chapter,mode,topic);
  active=s;stats.sessions[key]=s;stats.lastSession=key;active.key=key;
  $('menu').hidden=true;$('practice').hidden=false;document.body.classList.add('mx-session');highlightNav('chapters');
- $('pad-panel').open=innerWidth>=980;lastAction=lastTick=Date.now();
+ $('pad-panel').open=innerWidth>=980;studyVisible=document.visibilityState==='visible';lastAction=lastTick=Date.now();
  if(!active.current)newQuestion();else drawQuestion();
  requestAnimationFrame(Pad.fit);save();window.scrollTo({top:0,behavior:'instant'});
 }
@@ -156,13 +160,22 @@ function check(){
 }
 function advance(){if(!active?.checked)return;const docked=$('next-wrap').classList.contains('mx-docked');newQuestion();if(docked)document.querySelector('.mx-question-head').scrollIntoView({block:'start',behavior:'instant'});}
 function tick(force=false){
- const now=Date.now(),delta=Math.max(0,Math.min(5,(now-lastTick)/1000));lastTick=now;
- if(!active||document.visibilityState!=='visible'||now-lastAction>90000||modal)return;
- if(mathTime(stats,active,delta)){active.chapterCelebrate=true;renderChapterNext()}
- pendingSave+=delta;if(force||pendingSave>=10){pendingSave=0;save()}
+ const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,studyVisible&&!!active);lastTick=now;
+ if(!active)return;
+ let complete=false;
+ for(const {day,seconds} of slices){
+   stats.studyDays[day]=(Number(stats.studyDays[day])||0)+seconds;
+   complete=mathTime(stats,active,seconds)||complete;
+   pendingSave+=seconds;
+ }
+ if(complete){active.chapterCelebrate=true;renderChapterNext()}
+ if(force||pendingSave>=4){pendingSave=0;save()}
 }
-setInterval(()=>tick(),1000);document.addEventListener('visibilitychange',()=>{tick(true);lastTick=Date.now()});window.addEventListener('pagehide',()=>{tick(true);save()});
-for(const type of ['pointerdown','keydown','input','touchstart'])document.addEventListener(type,()=>{if(Date.now()-lastAction>90000)lastTick=Date.now();lastAction=Date.now()},{capture:true,passive:true});
+window.missionFlushStudyTime=()=>tick(true);
+setInterval(()=>tick(),1000);
+document.addEventListener('visibilitychange',()=>{tick(true);studyVisible=document.visibilityState==='visible';lastTick=Date.now();if(studyVisible&&active)lastAction=lastTick;});
+window.addEventListener('pagehide',()=>{tick(true);save()});
+for(const type of ['pointerdown','keydown','input','touchstart','click','wheel'])document.addEventListener(type,()=>{tick();lastAction=Date.now()},{capture:true,passive:true});
 /* Own confetti layer, offline and immune to parent theme. */
 function confetti(count=60,huge=false){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;

@@ -1,4 +1,4 @@
-import {localDay,studyTime,timeLabel} from "./study-time.js";
+import {localDay,studyTime,timeLabel} from "./study-time.js?v=4";
 const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2"};
 const n=x=>Math.max(0,Math.floor(Number(x)||0));
 const values=x=>Object.values(x||{});

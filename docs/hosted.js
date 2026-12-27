@@ -1,7 +1,7 @@
 import {bindMascot} from "./mascot.js";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=3";
-import {localDay} from "./study-time.js";
+import {startPreview} from "./preview.js?v=4";
+import {localDay} from "./study-time.js?v=4";
 
 const subjects = [
   {id:"islamic",name:"Islamic Studies",folder:"islamic-studies"},
