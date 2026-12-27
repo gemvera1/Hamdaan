@@ -4,9 +4,10 @@ function mountQuiz(el, questions, opts = {}) {
     const idx = q.options.map((_, i) => i), order = opts.noShuffle ? idx : shuffleArray(idx);
     return { ...q, opts: order.map(i => q.options[i]), ans: order.indexOf(q.answer) };
   });
-  let i = 0, firstTry = 0;
+  let i = 0, firstTry = 0, stopDock = () => {};
 
   function show() {
+    stopDock();
     const q = qs[i];
     let tries = 0, answered = false;
     el.classList.add("sc-quiz");
@@ -16,14 +17,20 @@ function mountQuiz(el, questions, opts = {}) {
       <div class="flex items-center gap-1.5 mb-3" aria-hidden="true">
         ${qs.map((_, k) => `<span class="h-2.5 flex-1 rounded-full ${k < i ? 'bg-emerald-400' : k === i ? 'bg-indigo-500' : 'bg-slate-200'}"></span>`).join('')}
       </div>
-      <p class="text-sm font-semibold text-indigo-700 mb-1">Question ${i + 1} of ${qs.length}</p>
+      <div class="sc-quiz-counter sc-control-anchor"><span class="text-sm font-semibold text-indigo-700">Question ${i + 1} of ${qs.length}</span>
+        <div class="sc-quiz-next-controls sc-advance-controls hidden"><button id="qNext" type="button" class="sc-advance-button">${i === qs.length - 1 ? 'See my stars ★' : 'Next question →'}</button></div>
+      </div>
       <p class="text-lg sm:text-xl font-bold text-slate-900 mb-4">${esc(q.q)}</p>
       <div class="sc-quiz-opts grid gap-2.5">
         ${q.opts.map((o, j) => `<button type="button" class="qopt text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-white font-medium hover:bg-indigo-50 hover:border-indigo-300 transition" data-oi="${j}">${esc(o)}</button>`).join('')}
       </div>
-      <p id="qFeedback" class="mt-3 text-slate-700 font-medium" aria-live="polite"></p>
-      <button id="qNext" type="button" class="hidden mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold">${i === qs.length - 1 ? 'See my stars' : 'Next question'}</button>`;
+      <p id="qFeedback" class="mt-3 text-slate-700 font-medium" aria-live="polite"></p>`;
     const fb = el.querySelector('#qFeedback'), next = el.querySelector('#qNext');
+    const controls = next.parentElement;
+    const revealNext = () => {
+      controls.classList.remove('hidden');
+      stopDock = scKeepControlsVisible(el.querySelector('.sc-quiz-counter'), controls);
+    };
     const lock = () => el.querySelectorAll('.qopt').forEach(b => b.disabled = true);
 
     el.querySelectorAll('.qopt').forEach(btn => btn.addEventListener('click', () => {
@@ -32,17 +39,17 @@ function mountQuiz(el, questions, opts = {}) {
         btn.className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-emerald-100 border-emerald-400 font-bold';
         if (tries === 0) firstTry++;
         addXp(tries === 0 ? 5 : 2, null, `quiz-${opts.keyPrefix || ''}-${q.q}`);
-        fb.innerHTML = `✅ ${esc(q.explain)}`; if(tries>0)Juice.say("Great comeback!","forgive"); answered=true; lock(); next.classList.remove('hidden');
+        fb.innerHTML = `✅ ${esc(q.explain)}`; if(tries>0)Juice.say("Great comeback!","forgive"); answered=true; lock(); revealNext();
       } else {
         tries++;
         btn.disabled = true; btn.className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-rose-100 border-rose-300 shake';
         if (tries >= 2) {
           el.querySelectorAll('.qopt')[q.ans].className = 'qopt text-left px-4 py-3 rounded-xl border-2 bg-emerald-100 border-emerald-400 font-bold';
-          fb.innerHTML = `The answer is shown in green. ${esc(q.explain)}`; Juice.oops('Good try! Now you know.'); answered=true; lock(); next.classList.remove('hidden');
+          fb.innerHTML = `The answer is shown in green. ${esc(q.explain)}`; Juice.oops('Good try! Now you know.'); answered=true; lock(); revealNext();
         } else { fb.textContent = 'Not quite. You can try once more!'; Juice.oops(); }
       }
     }));
-    next.addEventListener('click', () => { i++; i < qs.length ? show() : finish(); });
+    next.addEventListener('click', () => { const docked=controls.classList.contains('sc-controls-docked'); stopDock(); i++; if(i < qs.length){show(); if(docked)scRevealActivity(el.querySelector('.sc-quiz-counter'));} else {finish(); if(docked)scRevealActivity(el);} });
   }
 
   function finish() {

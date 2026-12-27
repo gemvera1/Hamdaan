@@ -18,9 +18,45 @@ function playTone(freq = 520, durationMs = 120) {
 }
 function playWin() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 140), i * 110)); }
 
+let scBannerTimer;
 function showBanner(msg) {
   document.getElementById('statusBannerText').textContent = msg;
-  document.getElementById('statusBanner').classList.remove('hidden');
+  const banner = document.getElementById('statusBanner');
+  banner.classList.remove('hidden');
+  clearTimeout(scBannerTimer);
+  scBannerTimer = setTimeout(() => banner.classList.add('hidden'), 4500);
+}
+
+// Keep the same real controls reachable when their inline position is off-screen.
+// Observe the stable row, not the controls that move, to avoid layout oscillation.
+function scKeepControlsVisible(anchor, controls) {
+  if (!anchor || !controls || typeof IntersectionObserver !== 'function') return () => {};
+  const visibleTop = () => {
+    const header = document.querySelector('body > header');
+    return header && getComputedStyle(header).position === 'sticky' ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  };
+  const update = () => {
+    if (!anchor.isConnected) { observer.disconnect(); return; }
+    const r = anchor.getBoundingClientRect();
+    controls.classList.toggle('sc-controls-docked', r.top < visibleTop() + 2 || r.bottom > window.innerHeight - 5);
+  };
+  const observer = new IntersectionObserver(update, {threshold:[0, .25, .5, .75, 1], rootMargin: '-'+Math.ceil(visibleTop())+'px 0px -5px 0px'});
+  observer.observe(anchor);
+  update();
+  return () => observer.disconnect();
+}
+
+
+// When a floating navigation button is used, reveal the fresh activity without
+// making the learner manually scroll back from the previous long page.
+function scRevealActivity(anchor) {
+  if (!anchor) return;
+  const header = document.querySelector('body > header');
+  const top = header && getComputedStyle(header).position === 'sticky' ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  const r = anchor.getBoundingClientRect();
+  if (r.top < top + 4 || r.bottom > window.innerHeight - 8) {
+    window.scrollBy({top:r.top-top-8,behavior:'instant'});
+  }
 }
 
 /* Adds XP. If onceKey is given, the same reward can only be earned once. */
@@ -92,3 +128,4 @@ function esc(s) {
 function starsHtml(n, max = 3) {
   return Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'star-on' : 'star-off'}">★</span>`).join('');
 }
+
