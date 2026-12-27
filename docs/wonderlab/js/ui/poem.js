@@ -36,7 +36,7 @@ function renderChapterView(container) {
     if(now!=='learn')stopNextDock=scKeepControlsVisible(nextBox,nextBox.querySelector('.sc-stage-next-controls'));
   }
   function stageDone(id,record=true) {
-    const wasDone=!!done[id];done[id]=1;if(record&&!wasDone&&id==='poe')scRecord('lab',ch.id);
+    done[id]=1;if(record&&id==='poe')scRecord('lab',ch.id);
     saveState();drawRail();container.querySelector('.sc-chapter-head .sc-bar').outerHTML=scBar(scPercent(ch),'Chapter progress');
     renderNext();if(id==='learn'&&record)scRevealActivity(nextBox);
   }
