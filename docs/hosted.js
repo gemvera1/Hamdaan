@@ -1,6 +1,6 @@
 import {bindMascot} from "./mascot.js?v=2";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=14";
+import {startPreview} from "./preview.js?v=15";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
@@ -30,7 +30,14 @@ function showSession(user) {
   window.missionShell.googleSession = () => sessionUid;
 }
 const cdn = "https://www.gstatic.com/firebasejs/10.12.2/";
-try {
+if(window.missionGuest===true&&window.missionGuestReady===true){
+  document.getElementById("login").hidden=true;
+  const loginButton=document.getElementById("logout");
+  loginButton.hidden=false;loginButton.textContent="Sign in";
+  loginButton.onclick=()=>location.assign(location.pathname);
+  startPreview(subjects,{guest:true});
+  window.missionShell.googleSession=()=>null;
+} else try {
   if (!window.WG?.FIREBASE?.apiKey) throw Error("Firebase web configuration unavailable");
   const [appApi,authApi] = await Promise.all([
     import(cdn+"firebase-app.js"),import(cdn+"firebase-auth.js")

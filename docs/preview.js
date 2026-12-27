@@ -3,7 +3,7 @@ import {bindTheme} from "./theme.js?v=2";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=6";
 import {bindStudyTime,localDay} from "./study-time.js?v=5";
 
-export function startPreview(subjects) {
+export function startPreview(subjects,{guest=false}={}) {
   const get = id => document.getElementById(id);
   const frame = get("subject-frame");
   const theme = bindTheme(frame);
@@ -34,7 +34,7 @@ export function startPreview(subjects) {
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);
-    frame.src = "./" + subject.folder + "/" + "?v=space5" + (route.startsWith("#") ? route : "");
+    frame.src = "./" + subject.folder + "/" + "?v=guest6"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;
@@ -45,8 +45,8 @@ export function startPreview(subjects) {
     active=undefined;
     theme.show();clock.show();frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
-    report.hidden=false;title.textContent="Welcome, Hamdaan!";
-    get("learner-prompt").textContent=`Your learning journey across all ${subjects.length} subjects.`;
+    report.hidden=false;title.textContent=guest?"Welcome, learner!":"Welcome, Hamdaan!";
+    get("learner-prompt").textContent=guest?"Guest mode · your learning progress is separate and saved on this browser.":`Your learning journey across all ${subjects.length} subjects.`;
     get("learner-prompt").hidden=false;get("worlds").hidden=false;
     const last=subjects.find(subject=>subject.id===localStorage.getItem("mission.preview.last"));
     get("continue").hidden=!last;

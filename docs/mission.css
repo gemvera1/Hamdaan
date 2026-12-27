@@ -210,3 +210,6 @@ body:has(.mission-dashboard:not([hidden])) #top-bar .header-inner{max-width:1360
 #top-bar[data-lesson-focus] #focus-subject{overflow-wrap:normal}
 #focus-panel{max-height:min(75dvh,calc(100dvh - 65px))}
 #focus-panel #home{display:none!important}
+
+#login .login-guest{display:flex;justify-content:center;min-height:46px;width:100%;text-align:center;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:750;border-radius:12px;margin-top:9px;text-decoration:none}
+#login .guest-note{text-align:center;font-size:.8rem;margin:4px 0 0}

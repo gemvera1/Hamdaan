@@ -1,0 +1,61 @@
+/* Larger reading companion within the paper, below the story (never over its text).
+   Size by the available portrait viewport rather than the input pointer type.
+   Let a long page scroll inside the existing book stage; the page-turn row stays put. */
+@media (min-width:375px) and (max-width:599px) and (min-height:730px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy-portrait {
+    width:clamp(145px,37vw,160px)!important;
+    height:clamp(145px,37vw,160px)!important;
+  }
+}
+@media (min-width:600px) and (max-width:1100px) and (min-height:760px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy-portrait {
+    width:clamp(195px,28.8vw,240px)!important;
+    height:clamp(195px,28.8vw,240px)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-paper {
+    justify-content:flex-start;
+  }
+}
+@media (min-width:375px) and (max-width:1100px) and (min-height:730px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-spread {
+    align-self:flex-start;
+    min-height:100%;
+    grid-template-rows:auto minmax(min-content,1fr);
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy {
+    gap:clamp(9px,2vw,20px);
+    margin-top:4px;
+    flex:none;
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy-portrait .coach-img {
+    display:block;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    object-fit:contain;
+  }
+}
+/* Use a little less of the small-phone page for decorative framing; the picture
+   still opens full size on tap, and both the story and its interactive buddy fit. */
+@media (min-width:375px) and (max-width:599px) and (min-height:730px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-art {
+    height:clamp(180px,36dvh,360px);
+  }
+}
+/* On shorter portrait tablets the existing 40vh picture would clip the companion.
+   Keep the illustration large, but leave room for the enlarged reading buddy. */
+@media (min-width:600px) and (max-width:1100px) and (min-height:760px) and (max-height:1000px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-art {
+    height:clamp(240px,32dvh,350px);
+  }
+}
+/* On compact phones keep the original companion dimensions; allow long pages
+   to flow to their natural height rather than clipping the companion. */
+@media (max-width:599px) and (max-height:729px) and (orientation:portrait) {
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-spread {
+    align-self:flex-start;
+    min-height:100%;
+    grid-template-rows:auto minmax(min-content,1fr);
+  }
+}

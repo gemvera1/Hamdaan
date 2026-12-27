@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script src="guest-storage.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f7f5">
 <title>Hamdaan’s Mission Control</title>
-<link rel="stylesheet" href="mission.css?v=6">
+<link rel="stylesheet" href="mission.css?v=7">
 <link rel="stylesheet" href="theme-contrast.css?v=1"></head>
 <body>
 <header id="top-bar">
@@ -53,6 +53,7 @@
     <h1 id="login-title">Sign in</h1>
     <p id="login-description" class="muted">Use your account to open Mission Control.</p>
   </div>
+  <a class="button login-guest" href="?guest=1">Learn without signing in</a><p class="muted guest-note">Guest progress is saved separately on this browser.</p>
   <div id="google-option">
     <button id="google-submit" class="login-google" type="button" disabled>Continue with Google</button>
     <p class="login-divider">or use email</p>
@@ -86,7 +87,7 @@
 </main>
 <script>window.WG = {};</script>
 <script src="firebase-web.js"></script>
-<script type="module" src="hosted.js?v=14"></script>
+<script type="module" src="hosted.js?v=15"></script>
 </body>
 </html>
 
