@@ -20,7 +20,7 @@ export function subjectMetrics(id,state=storedProgress(id)){
  if(id==="islamic"){
   const lessons=values(state.prog),steps=["learn","quiz","fill","recall","star"];
   const complete=lessons.filter(x=>steps.every(k=>x?.[k])).length,started=lessons.filter(x=>steps.some(k=>x?.[k])).length;
-  return {primary:metric("Lessons completed",complete,23),details:[metric("Lessons started",started),metric("Chapter challenges passed",count(state.stars,x=>n(x)>=2),7),metric("XP",state.xp),metric("Stars",sum(state.stars))]};
+  return {primary:metric("Lessons completed",complete,23),details:[metric("Daily missions",count(state.dailyStudy?.days,d=>d?.finished)),metric("Chapter challenges passed",count(state.stars,x=>n(x)>=2),7),metric("XP",state.xp),metric("Stars",sum(state.stars))]};
  }
  if(id==="urdu"){
   const profile=state.profiles?.son||{},words=Array.isArray(profile.words)?profile.words:[];
@@ -47,7 +47,7 @@ function displayMetric(m){return m.total?m.value+" / "+m.total:String(m.value)}
 function dateLabel(day,opts={weekday:"long",day:"numeric",month:"long"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
 function elapsed(id,day){
  const stored=studyTime(id,day);
- const other=id==="islamic"?n(storedProgress(id).time?.[day]):id==="pakistan"?n(storedProgress(id).days?.[day]?.minutes)*60:0;
+ const other=id==="islamic"?Math.max(n(storedProgress(id).time?.[day]),n(storedProgress(id).dailyStudy?.days?.[day]?.seconds)):id==="pakistan"?n(storedProgress(id).days?.[day]?.minutes)*60:0;
  return Math.max(stored,other);
 }
 const time=seconds=>timeLabel(seconds)||"0 min";

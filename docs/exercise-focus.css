@@ -1,0 +1,208 @@
+/* Exercise layout: compact chrome, control-first content, readable touch targets. */
+.exercise-menu-toggle{display:none}
+html:is([data-exercise-focus],[data-subject-compact]) body>header{position:relative!important;top:auto!important;min-height:0!important}
+html:is([data-exercise-focus],[data-subject-compact]) body>header>.exercise-menu-toggle{display:block!important;margin:0 0 0 auto;min-height:44px;padding:6px 12px;font:600 14px/1.2 system-ui;color:inherit;background:transparent;border:1px solid currentColor;border-radius:9px}
+html:is([data-exercise-focus],[data-subject-compact]) body>header:not([data-exercise-menu-open])>:not(.exercise-menu-toggle){display:none!important}
+html:is([data-exercise-focus],[data-subject-compact]) body>header:not([data-exercise-menu-open]){display:flex!important;justify-content:flex-end;padding:2px 10px!important}
+html[data-exercise-focus] body{min-width:0}
+html[data-exercise-focus] :is(button,input,select,textarea){max-width:100%;min-width:0}
+html[data-exercise-focus] :is(.opt,.choice,.choice-btn,.qopt,.game-option,#controls button,#check,#next,#nx,#quiz-next button,[data-ag="next"]){min-height:44px;overflow-wrap:anywhere}
+html[data-exercise-focus] :is(.opts,#choice-grid,.sc-quiz-opts,.game-options){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+html[data-exercise-focus] :is(.opts,#choice-grid,.sc-quiz-opts,.game-options)>button{width:100%;min-width:0;white-space:normal;line-height:1.3;text-align:start}
+html[data-exercise-focus] :is(.match-board,.match-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html[data-exercise-focus] :is(.match-board,.match-grid)>div{min-width:0}
+html[data-exercise-focus] :is(.match-board,.match-grid) button{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:clamp(13px,2vw,17px);padding:6px 8px!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app{padding-top:8px!important;max-width:1000px}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>:is(.lhead,.chhead){padding:8px 12px!important;margin:4px 0!important;flex-wrap:nowrap!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>:is(.lhead,.chhead) img{max-height:44px!important;max-width:60px!important;object-fit:contain}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>:is(.lhead,.chhead) h1{font-size:clamp(17px,2.2vw,25px)!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>.rail{margin:3px 0 8px!important;padding:3px!important;overflow:auto;display:flex!important;flex-wrap:nowrap!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] .rail .stage{padding:2px!important;min-height:44px;min-width:54px}
+html[data-exercise-subject="islamic"][data-exercise-focus] .rail .sic{font-size:15px!important;width:auto!important;height:auto!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] .quiz{padding:12px!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] .qtext{font-size:clamp(19px,2.7vw,26px)!important;margin:10px 0!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] main{padding:8px!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #view-learn{max-width:960px!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card{padding:12px!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .vpic.big{height:clamp(90px,19vh,150px)!important;width:auto!important;max-width:100%;object-fit:contain}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .urdu-text{font-size:clamp(28px,5vw,43px)!important;line-height:1.65!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .space-y-5>*+*,html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .space-y-3>*+*{margin-top:6px!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #session-arena>div:first-child button{min-height:44px}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card button{min-height:44px;padding:8px 10px}
+html[data-exercise-subject="math"][data-exercise-focus] #practice{padding-top:8px!important}
+html[data-exercise-subject="math"][data-exercise-focus] .mx-practice-heading{margin-bottom:6px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #app{padding-top:8px!important;padding-bottom:12px!important;max-width:1060px}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #app>.stage-rail{display:flex!important;overflow:auto;gap:4px!important;margin:4px 0!important;padding:2px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .stage-rail .stage{flex:1 0 auto;min-height:44px;padding:4px 8px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .stage-rail .stage img{display:none!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .pagehead{margin:4px 0!important;padding:4px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .pagehead h1{font-size:clamp(18px,3vw,26px)!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .pagehead .page-art{display:none}
+html[data-exercise-subject="pakistan"][data-exercise-focus] :is(.quiz,.match-grid){margin-top:4px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz{padding:12px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz h2{font-size:clamp(19px,2.7vw,27px)!important;margin:8px 0!important;line-height:1.3}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .mascot-coach{display:flex!important;gap:8px!important;padding:4px 8px!important;margin:4px 0!important;align-items:center}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .coach-portrait{flex:0 0 48px;width:48px!important;height:48px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .coach-kicker{margin:0!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #coach-message{margin:0!important;font-size:.78rem}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .coach-controls{gap:4px}
+html[data-exercise-subject="science"] select{max-width:100%;min-width:0}
+html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{height:clamp(60px,19vh,170px)!important}
+html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz .qopt{padding:8px 10px!important}
+html[data-exercise-subject="english"][data-exercise-focus] #main{max-width:1040px;padding:8px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner{min-height:0!important;padding:8px 12px!important;display:block!important;margin:6px 0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner h1{font-size:clamp(18px,2.7vw,26px)!important;margin:0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner .game-art{display:none!important}
+html[data-exercise-subject="english"][data-exercise-focus] .wordquest-coach{display:flex!important;padding:4px 8px!important;gap:8px!important;margin:4px 0!important;align-items:center}
+html[data-exercise-subject="english"][data-exercise-focus] .coach-art-button{width:48px!important;height:48px!important;flex:0 0 48px}
+html[data-exercise-subject="english"][data-exercise-focus] .game-board{padding:12px!important;margin-top:8px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-feedback .feedback-mascot{width:44px!important;height:44px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .deck-rail{margin:4px 0!important;display:flex!important;overflow:auto!important;gap:4px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .deck-tab{min-height:44px!important;padding:4px 8px!important;flex:1 0 auto}
+@media(min-width:670px){
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.space-y-5{display:grid;grid-template-columns:minmax(170px,1fr) minmax(250px,1.5fr);gap:8px 16px;align-items:center}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.space-y-5>div:first-child{grid-row:1/4}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.space-y-5>#choice-grid{grid-column:2}
+}
+@media(max-width:600px){
+ html[data-exercise-focus] :is(.card,.panel,.sc-quiz){padding:10px}
+ html[data-exercise-subject="math"][data-exercise-focus] .mx-companion{padding:6px!important}
+ html[data-exercise-subject="math"][data-exercise-focus] .mx-buddy-img{max-height:66px!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz:has(.sc-quiz-opts)>.sc-buddy{padding:2px!important;min-height:0!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{height:48px!important;width:48px!important}
+}
+/* Companion stays present without covering answers; larger reactions remain in the menu/feedback. */
+html[data-exercise-subject="islamic"][data-exercise-focus] body #buddy{position:absolute!important;left:10px!important;right:auto!important;top:0!important;bottom:auto!important;max-width:calc(100% - 165px);align-items:center}
+html[data-exercise-subject="islamic"][data-exercise-focus] body #buddy #buddyImg{width:44px!important;height:44px!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] body #buddyBubble{display:none!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>.crumbs{margin:3px 0!important;font-size:14px!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] .lhead p{font-size:14px!important}
+html[data-exercise-subject="islamic"][data-exercise-focus] .lhead h1{line-height:1.2!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.buddy{flex-direction:row!important;justify-content:center;min-height:44px;margin-bottom:6px}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.buddy img{width:48px!important;height:48px!important}
+html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card>.buddy span{padding:4px 8px!important;font-size:14px!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #app:has(.mascot-coach)~#buddy{display:none!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] body:has(#app .mascot-coach) #buddy{display:none!important}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz{display:flex!important;flex-direction:column;gap:5px}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>.mascot-coach{order:1}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>details{order:2}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #app:has(.match-grid){display:flex;flex-direction:column}
+html[data-exercise-subject="pakistan"][data-exercise-focus] #app:has(.match-grid)>.mascot-coach{order:1}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .match-grid.section{margin-top:8px!important}
+html[data-exercise-subject="english"][data-exercise-focus] #main{display:flex;flex-direction:column;gap:6px}
+html[data-exercise-subject="english"][data-exercise-focus] #main>.wordquest-coach{order:1}
+html[data-exercise-subject="english"][data-exercise-focus] #main>p.muted{order:2}
+html[data-exercise-subject="english"][data-exercise-focus] .wordquest-buddy-dock{display:none!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner p{font-size:14px!important;margin:3px 0 0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner h1{line-height:1.2!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-banner{padding:6px 10px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-bar{gap:5px!important;margin:0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-board h2{font-size:clamp(19px,3vw,28px)!important;margin:8px 0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .guided-challenge>.panel{margin:6px 0!important;padding:10px}
+html[data-exercise-subject="english"][data-exercise-focus] .guided-challenge>.panel h3{margin:4px 0 8px}
+html[data-exercise-subject="english"][data-exercise-focus] .guided-challenge .choice{display:block;width:100%;min-height:44px;margin:5px 0}
+html[data-exercise-subject="science"][data-exercise-focus] #quizChapterSelect{max-width:100%;width:min(100%,340px);min-width:0}
+html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz-opts{gap:7px!important}
+@media(max-width:600px){
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz:has(.sc-quiz-opts){gap:4px!important;padding:4px!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz:has(.sc-quiz-opts)>.sc-buddy{margin:0!important;min-height:0!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz p.font-bold{margin:4px 0!important;font-size:18px!important;line-height:1.3!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz-counter{margin:2px 0!important}
+ html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz .mb-3,html[data-exercise-subject="science"][data-exercise-focus] .sc-quiz .mb-2{margin-bottom:3px!important}
+}
+@media(max-width:669px){
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3:has(.vpic.big,.vemoji.big,.text-6xl){display:grid;grid-template-columns:minmax(65px,100px) minmax(0,1fr);align-items:center;gap:4px 10px}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>:is(.vpic.big,.vemoji.big,.text-6xl){grid-column:1;grid-row:span 2;width:100%!important;height:auto!important;max-height:100px!important;object-fit:contain;align-self:center}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>.urdu-text,
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>.text-xs{grid-column:2;min-width:0}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>.flex,
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>#practice-meaning-reveal,
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card .text-center.space-y-3>span{grid-column:1/-1}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #session-arena{margin-top:0!important}
+}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>.feedback:empty{display:none}
+html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>#quiz-next:empty{display:none}
+html[data-exercise-subject="english"][data-exercise-focus] .game-board{width:100%;gap:8px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-board>p{margin:3px 0!important}
+html[data-exercise-subject="english"][data-exercise-focus] .game-bar .tag{font-size:12px!important;padding:4px 7px!important}
+html[data-exercise-subject="english"][data-exercise-focus] .match-board{margin-top:2px!important}
+@media(min-width:800px){
+ html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz:has(>.mascot-coach){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,210px);gap:8px 14px;align-items:start}
+ html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz:has(>.mascot-coach)>:not(.mascot-coach){grid-column:1}
+ html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>.mascot-coach{grid-column:2;grid-row:1/span 7;order:0;flex-direction:column!important;text-align:center}
+ html[data-exercise-subject="pakistan"][data-exercise-focus] .quiz>.mascot-coach .coach-portrait{flex:0 0 auto;width:115px!important;height:115px!important}
+ html[data-exercise-subject="english"][data-exercise-focus] #main:has(>.wordquest-coach){display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);gap:8px 16px;align-items:start}
+ html[data-exercise-subject="english"][data-exercise-focus] #main:has(>.wordquest-coach)>:not(.wordquest-coach){grid-column:1}
+ html[data-exercise-subject="english"][data-exercise-focus] #main>.wordquest-coach{grid-column:2;grid-row:2/span 5;order:0;flex-direction:column!important;text-align:center}
+ html[data-exercise-subject="english"][data-exercise-focus] #main>.wordquest-coach .coach-art-button{flex:0 0 auto;width:110px!important;height:110px!important}
+}
+@media(max-width:799px){
+ html[data-exercise-subject="pakistan"][data-exercise-focus] body:has(#app .mascot-coach) #buddy:not([hidden]),
+ html[data-exercise-subject="english"][data-exercise-focus] .wordquest-buddy-dock{display:block!important;position:absolute!important;top:2px!important;left:10px!important;right:auto!important;bottom:auto!important;width:44px!important;height:44px!important;min-height:44px!important;z-index:5!important}
+ html[data-exercise-subject="pakistan"][data-exercise-focus] body #buddy img,
+ html[data-exercise-subject="english"][data-exercise-focus] .wordquest-buddy-dock img{width:40px!important;height:40px!important;object-fit:contain!important}
+}
+/* The repeated chapter cover is decoration during exercises, not question art. */
+html[data-exercise-subject="islamic"][data-exercise-focus] #app>.hero-pic{display:none!important}
+/* Keep matching choices in two compact columns and reserve space for experiment feedback. */
+html[data-exercise-focus] .match-board .game-option{min-height:44px;padding:5px 8px}
+html[data-exercise-focus] .sc-trials{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:5px}
+html[data-exercise-focus] .sc-trials .trial{padding:5px;min-height:44px;font-size:.8rem;line-height:1.15}
+html[data-exercise-focus] .sc-trials .trial>.text-4xl{font-size:1.15rem;line-height:1.2;margin:0}
+html[data-exercise-focus] .sc-trials .tap{display:none}
+html[data-exercise-focus] #trial-result{min-height:2.6em;max-height:3.4em;overflow:auto;margin:3px 0;font-size:.86rem}
+html[data-exercise-focus] :is(#obsBtn,#lockBtn){min-height:44px}
+@media(max-height:700px){
+ html[data-exercise-focus] .sc-inquiry{padding:5px!important;gap:3px!important}
+ html[data-exercise-focus] .sc-inquiry>.sc-buddy{padding:0!important;margin:0!important;min-height:0!important}
+ html[data-exercise-focus] .sc-inquiry>.sc-buddy button{width:44px!important;height:44px!important}
+ html[data-exercise-focus] .sc-inquiry-body :is(p,h2){margin:3px 0!important}
+ html[data-exercise-focus] .sc-inquiry-body h2{font-size:1.15rem}
+ html[data-exercise-focus] .sc-inquiry-body .opt{font-size:.85rem;padding:5px 8px!important}
+ html[data-exercise-focus] .sc-inquiry-body :has(>.opt){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;margin-bottom:4px!important}
+ html[data-exercise-focus] .sc-inquiry-body .overflow-x-auto{max-height:105px;overflow:auto}
+ html[data-exercise-focus] .sc-inquiry-rail>div{padding:2px!important}
+ html[data-exercise-focus] .match-grid>div{gap:3px!important}
+ html[data-exercise-focus] .match-grid button{padding:2px 5px!important;line-height:1.15}
+ html[data-exercise-focus] #feedback-area{margin:3px 0!important}
+ html[data-exercise-focus] #feedback-area button{min-height:44px}
+ html[data-exercise-focus] .guided-challenge .choice{margin:2px 0!important}
+ html[data-exercise-focus] .guided-challenge>.panel{padding:6px!important;margin:3px 0!important}
+}
+@media(max-height:700px){
+ html[data-exercise-subject="urdu"][data-exercise-focus] #practice-card:has(#feedback-area:not(.hidden)) #choice-grid{display:none!important}
+ html[data-exercise-subject="urdu"][data-exercise-focus] #feedback-area{padding:7px!important}
+ html[data-exercise-focus] .sc-inquiry .sc-buddy{display:flex!important;align-items:center;gap:5px!important}
+ html[data-exercise-focus] .sc-inquiry .sc-buddy>button{flex:0 0 44px!important;min-height:44px!important}
+ html[data-exercise-focus] .sc-inquiry-body>p:first-child{display:none}
+ html[data-exercise-focus] .sc-inquiry-body #obsBtn,html[data-exercise-focus] .sc-inquiry-body #lockBtn{padding:5px 9px!important}
+ html[data-exercise-focus] .guided-challenge>.panel:has(.choice){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ html[data-exercise-focus] .guided-challenge>.panel:has(.choice)>:not(.choice){grid-column:1/-1}
+ html[data-exercise-focus] .game-board:has([data-ag="next"]) .game-options{gap:4px!important}
+ html[data-exercise-focus] .game-board:has([data-ag="next"]) .game-feedback{margin:0!important;min-height:0!important}
+ html[data-exercise-focus] .guided-challenge .coach{padding:4px!important;margin:2px 0!important}
+}
+@media(max-height:700px){
+ html[data-exercise-focus] .guided-challenge .panel[data-solved] .choice:not(.correct-choice){display:none!important}
+ html[data-exercise-focus] .guided-challenge .panel[data-solved] .correct-choice{grid-column:1/-1}
+ html[data-exercise-focus] .sc-trials .trial>.text-4xl{display:inline-block;margin-inline-end:3px;font-size:1rem}
+ html[data-exercise-focus] .sc-trials .trial>.font-bold{display:inline}
+ html[data-exercise-focus] #trial-result{min-height:1.5em;max-height:2.4em;line-height:1.2}
+}
+
+/* Mobile and tablet browsing use the compact subject menu, not only exercise routes. */
+@media(max-width:1100px){
+html[data-subject-compact] body>header:not([data-exercise-menu-open]){min-height:49px!important;align-items:center;}
+html[data-subject-compact] body>header[data-exercise-menu-open] nav{position:static!important;max-height:34vh;overflow:auto!important;flex-wrap:wrap!important;width:100%!important}
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs{display:flex!important;position:static!important;inset:auto!important;justify-content:center;flex-wrap:wrap}
+html[data-subject-compact] body>header[data-exercise-menu-open] #tabs .tab{min-height:44px;flex:1 0 auto}
+html[data-subject-compact] body>header:not([data-exercise-menu-open]) #tabs{display:none!important}
+html[data-exercise-subject="islamic"][data-subject-compact] body #buddy{position:absolute!important;top:2px!important;left:10px!important;right:auto!important;bottom:auto!important;max-width:calc(100% - 155px);align-items:center}
+html[data-exercise-subject="islamic"][data-subject-compact] body #buddy #buddyImg{width:44px!important;height:44px!important}
+html[data-exercise-subject="islamic"][data-subject-compact] body #buddyBubble{display:none!important}
+html[data-exercise-subject="english"][data-subject-compact] .wordquest-buddy-dock{position:absolute!important;top:3px!important;left:10px!important;right:auto!important;bottom:auto!important;width:44px!important;height:44px!important;z-index:5}
+html[data-exercise-subject="english"][data-subject-compact] .wordquest-buddy-dock img{width:40px!important;height:40px!important}
+html[data-exercise-subject="english"][data-subject-compact] #main>.hero h1{font-size:clamp(25px,7vw,35px)!important;line-height:1.08!important;margin:4px 0 8px!important}
+html[data-exercise-subject="english"][data-subject-compact] #main>.hero{min-height:0!important;padding:12px!important;gap:8px!important}
+html[data-exercise-subject="english"][data-subject-compact] #main>.hero .mascot{max-height:110px!important;max-width:110px!important}
+}

@@ -239,6 +239,7 @@ function route() {
     if (!h[0]) viewHome();
     else if (h[0] === 'ch') h[2] ? viewChapterGame(h[1], h[2], h[3]) : viewChapter(h[1]);
     else if (h[0] === 'lesson') viewLesson(h[1], h[2]);
+    else if (h[0] === 'mission') viewDailyMission(h[1]);
     else if (h[0] === 'lab') viewLab(h[1], h[2]);
     else if (h[0] === 'ideas') viewIdeas();
     else if (h[0] === 'idea') viewIdea(h[1]);

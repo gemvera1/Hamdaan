@@ -1,0 +1,48 @@
+/* Shared, reversible exercise chrome. Never removes subject navigation or settings. */
+(() => {
+  const root = document.documentElement, subject = document.currentScript.dataset.subject;
+  root.dataset.exerciseSubject = subject;
+  const selectors = {
+    islamic:'#app #mount .quiz,#app #mount .opts,#app #mount .qtext,#app .dm-session',
+    urdu:'#view-learn:not(.hidden) #session-arena:not(.hidden)',
+    math:'#practice:not([hidden])',
+    pakistan:'#app .quiz,#app .match-grid,#app .memory-grid,#app .flipbook',
+    science:'.sc-quiz .sc-quiz-opts,#stageMount .sc-inquiry,#stageMount .sc-buddy',
+    english:'#main .game-board,#main [data-canswer],#main [data-pquiz],#main [data-emotion]'
+  };
+  function init() {
+    const header = document.querySelector('body > header');
+    if (!header) return;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'exercise-menu-toggle';
+    button.textContent = 'Subject menu ☰'; button.setAttribute('aria-expanded','false');
+    button.onclick = () => {
+      const open = header.toggleAttribute('data-exercise-menu-open');
+      button.setAttribute('aria-expanded',String(open));
+    };
+    header.prepend(button);
+    function update() {
+      const candidates = [...document.querySelectorAll(selectors[subject])];
+      const active = candidates.some(el => el.getClientRects().length && !el.closest('[hidden],.hidden'));
+      const compact = active || matchMedia('(max-width: 1100px)').matches;
+      root.toggleAttribute('data-subject-compact',compact);
+      if (root.hasAttribute('data-exercise-focus') !== active) {
+        root.toggleAttribute('data-exercise-focus',active);
+        header.removeAttribute('data-exercise-menu-open');
+        button.setAttribute('aria-expanded','false');
+      }
+    }
+    let queued = false;
+    const observer = new MutationObserver(() => {
+      if (queued) return;
+      queued = true; requestAnimationFrame(() => {queued = false;update()});
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+    addEventListener('resize',update);
+    addEventListener('hashchange',()=>{header.removeAttribute('data-exercise-menu-open');button.setAttribute('aria-expanded','false');update()});
+    header.addEventListener('click', e=>{if(e.target.closest('a[href],nav button[data-view],.mx-nav button')){header.removeAttribute('data-exercise-menu-open');button.setAttribute('aria-expanded','false')}});
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();

@@ -4,6 +4,10 @@ export function bindNavigation(subjects, onOpen, onHome) {
   const home = document.getElementById("home");
   const brand = document.getElementById("brand");
   const frame = document.getElementById("subject-frame");
+  const focusHome = document.getElementById("focus-home"), focusSubject = document.getElementById("focus-subject"), focusMenu = document.getElementById("focus-menu");
+  function setMenu(open) { bar.toggleAttribute("data-focus-menu-open",open); focusMenu?.setAttribute("aria-expanded",String(open)); fitLesson(); }
+  if (focusHome) focusHome.onclick = onHome;
+  if (focusMenu) focusMenu.onclick = () => setMenu(!bar.hasAttribute("data-focus-menu-open"));
   const status = document.getElementById("status");
   const links = subjects.map(subject => {
     const button = document.createElement("button");
@@ -30,6 +34,10 @@ export function bindNavigation(subjects, onOpen, onHome) {
   return {
     show(active) {
       nav.hidden = !active;
+      bar.toggleAttribute("data-lesson-focus",!!active);
+      for (const el of [focusHome,focusSubject,focusMenu]) if (el) el.hidden = !active;
+      if (focusSubject) focusSubject.textContent = subjects.find(s=>s.id===active)?.name || "";
+      setMenu(false);
       for (const [id,button] of links) {
         if (id === active) button.setAttribute("aria-current","page");
         else button.removeAttribute("aria-current");

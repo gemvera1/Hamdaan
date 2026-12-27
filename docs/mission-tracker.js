@@ -32,6 +32,8 @@ window.recordMissionProgress = function (subject, key, current) {
         learn:'Lesson studied', quiz:'Quiz completed', fill:'Fill-in practice completed',
         recall:'Recall practice completed', star:'Lesson star challenge passed'
       }, id => (typeof LESSONS !== 'undefined' && LESSONS.find(lesson => lesson.code === id)?.title) || 'Lesson ' + id);
+      const study = current.dailyStudy?.days?.[day];
+      if(study?.finished && !previous.dailyStudy?.days?.[day]?.finished){record('daily-study/'+day,'Islamic Studies daily learning',Math.floor(study.seconds/60)+' min · '+study.firstCorrect+'/'+study.attempted+' first-attempt correct · '+study.activities+' activities');}
       stars(id => (typeof NQ !== 'undefined' && NQ.CH[id]?.[1]) || 'Chapter ' + id);
     }
     if (subject === 'science') {

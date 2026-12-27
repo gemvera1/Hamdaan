@@ -29,7 +29,7 @@ function mountQuiz(el, qs, o = {}) {
   const choose = b => {
     if (locked || b.disabled) return; const q = qs[i], good = b.dataset.ok === '1';
     if (good) {
-      locked = true; ok++; b.classList.add('yes'); cheer(); addXp(2, null, 'q:' + q.q.slice(0, 60));
+      locked = true; if (!q._m) ok++; b.classList.add('yes'); cheer(); addXp(2, null, 'q:' + q.q.slice(0, 60));
       const gap = $('#gap'); if (gap) { gap.textContent = q.a; gap.classList.add('filled'); }
       $$('.opt', el).forEach(x => x.disabled = true);
       $('#fb').innerHTML = `<span class="good">✅ Correct!</span> <button class="btn sm" id="nx">${i + 1 >= qs.length ? 'Finish' : 'Next →'}</button>`;

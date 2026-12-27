@@ -100,16 +100,16 @@ function mountInquiry(mount, ch, onDone) {
     wrap(1, `<p class="text-sm font-bold text-indigo-700 mb-1">Step 2: Experiment</p>
       <h2 class="text-2xl font-extrabold kid-title text-slate-900 mb-1">Run every test!</h2>
       <p class="text-slate-600 mb-4">Your prediction: <strong>${esc(myPick)}</strong>. Tap each card to try it.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">${d.trials.map((t, i) => `
+      <div class="sc-trials grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">${d.trials.map((t, i) => `
         <button type="button" class="trial text-left rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 hover:bg-amber-100 transition" data-i="${i}">
           <div class="text-4xl mb-1">${t[0]}</div><div class="font-bold text-slate-900">${esc(t[1])}</div>
-          <div class="res mt-2 text-slate-700 hidden"></div><div class="tap text-sm text-amber-700 mt-1">Tap to test 🧪</div>
+          <div class="tap text-sm text-amber-700 mt-1">Tap to test 🧪</div>
         </button>`).join('')}</div>
-      <button id="obsBtn" type="button" disabled class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40">Observe my results 👀</button>`);
+      <p id="trial-result" role="status" tabindex="0"></p><button id="obsBtn" type="button" disabled class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40">Observe my results 👀</button>`);
     mount.querySelectorAll('.trial').forEach(b => b.addEventListener('click', () => {
       const i = +b.dataset.i; ran.add(i);
       b.className = 'trial text-left rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 shake';
-      const r = b.querySelector('.res'); r.textContent = d.trials[i][2]; r.classList.remove('hidden'); b.querySelector('.tap').remove();
+      mount.querySelector('#trial-result').textContent = d.trials[i][2]; b.querySelector('.tap')?.remove();
       Juice.cheer('Look at that!'); playTone(560 + i * 80, 90);
       if (ran.size === d.trials.length) document.getElementById('obsBtn').disabled = false;
     }));

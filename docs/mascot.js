@@ -1,5 +1,7 @@
 const mascotStyles = `
 html[data-mission-mascot] #buddyImg,
+html[data-mission-mascot] [data-science-buddy] img,
+html[data-mission-mascot] .cheer img,
 html[data-mission-mascot] img[src*="img/mascot/"],
 html[data-mission-mascot] .buddy img,
 html[data-mission-mascot] .hero-buddy {content:var(--mission-mascot);object-fit:contain}
@@ -132,6 +134,7 @@ export function bindMascot(frame, assets) {
         doc.head.append(style);
       }
       doc.addEventListener("mission:mascot",event => pose(event.detail));
+      doc.addEventListener("mission:mascot-choice",event => { if (Object.hasOwn(assets,event.detail) && selector.value !== event.detail) {selector.value=event.detail;selector.dispatchEvent(new Event("change"));} });
       wireNative(doc);
       observer = new MutationObserver(records => {
         wireNative(doc);

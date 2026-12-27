@@ -68,7 +68,9 @@ WG.checkBadges = function () {
     if (first || !fresh.length) return;
     WG.showToast('New badge: ' + fresh.map(b => b.icon + ' ' + b.name).join(', '), 'success');
     const last = WG.BADGES.indexOf(fresh[fresh.length - 1]) + 1;
-    WG.celebrate?.('🏅 New badge!', fresh.map(b => b.name).join(', '), `img/badge-${last}.webp`);
+    if (document.getElementById('session-arena')?.classList.contains('hidden') !== false) {
+        WG.celebrate?.('🏅 New badge!', fresh.map(b => b.name).join(', '), `img/badge-${last}.webp`);
+    } else { WG.burst?.(); }
 };
 
 WG.renderBadgesShelf = function () {
