@@ -58,7 +58,7 @@ function mountLearn(mount, ch, onDone) {
     const s = slides[i], last = i === slides.length - 1;
     let body = '';
     if (s.kind === 'concept') {
-      body = `<div class="sc-spread"><img class="sc-read-picture" src="${scSlideArt(ch,s)}" alt=""><div class="sc-read-paper">
+      body = `<div class="sc-spread">${scReadingVisual(ch,s)}<div class="sc-read-paper">
         <h3>${esc(s.heading)}${s.part}</h3><p class="sc-reading-text">${highlightWords(s.text,ch)}</p>
         <button type="button" id="hearBtn" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">🔊 Read to me</button>
         ${scBuddyHTML('reading','What did you discover?')}</div></div>
