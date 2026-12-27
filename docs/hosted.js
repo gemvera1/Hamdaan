@@ -1,6 +1,6 @@
 import {bindMascot} from "./mascot.js?v=2";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=15";
+import {startPreview} from "./preview.js?v=16";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [

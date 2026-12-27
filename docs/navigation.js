@@ -12,10 +12,17 @@ export function bindNavigation(subjects, onOpen, onHome) {
     const label=document.createElement("h2");label.textContent=title;
     group.append(label,...items.filter(Boolean));panel.append(group);
   };
+  const currentHome=document.createElement("button");currentHome.type="button";currentHome.textContent="Subject home";
+  function goSubjectHome(){
+    setMenu(false);
+    try{const action=frame.contentWindow?.missionSubjectHome;if(typeof action==="function"){action();return;}}catch{}
+    const dest=new URL(frame.src,location.href);dest.hash="";frame.src=dest.href;
+  }
+  currentHome.onclick=goSubjectHome;
   const current=document.createElement("button");current.type="button";current.textContent="Subject controls";
   current.onclick=()=>{setMenu(false);const toggle=frame.contentDocument?.querySelector(".exercise-menu-toggle");if(toggle){toggle.click();toggle.focus();}};
   function structure(){
-    section("Current subject",current);
+    section("Current subject",currentHome,current);
     section("Learning areas",nav);
     section("Settings",...bar.querySelectorAll(".theme-control"),document.getElementById("logout"));
     bar.querySelector(".header-inner").append(panel);
@@ -26,6 +33,7 @@ export function bindNavigation(subjects, onOpen, onHome) {
   frame.addEventListener("load",()=>frame.contentDocument?.addEventListener("pointerdown",()=>{if(!panel.hidden)setMenu(false);}));
   function setMenu(open) { panel.hidden=!open; bar.toggleAttribute("data-focus-menu-open",open); focusMenu?.setAttribute("aria-expanded",String(open)); fitLesson(); }
   if (focusHome) focusHome.onclick = onHome;
+  if(focusSubject)focusSubject.onclick=goSubjectHome;
   if (focusMenu) focusMenu.onclick = () => setMenu(!bar.hasAttribute("data-focus-menu-open"));
   const status = document.getElementById("status");
   const links = subjects.map(subject => {
@@ -57,7 +65,7 @@ export function bindNavigation(subjects, onOpen, onHome) {
       nav.hidden = !active;
       bar.toggleAttribute("data-lesson-focus",!!active);
       for (const el of [focusHome,focusSubject,focusMenu]) if (el) el.hidden = !active;
-      if (focusSubject) focusSubject.textContent = subjects.find(s=>s.id===active)?.name || "";
+      if(focusSubject){const name=subjects.find(s=>s.id===active)?.name||"";document.getElementById("focus-subject-name").textContent=name;focusSubject.setAttribute("aria-label",name?name+" home":"Subject home");currentHome.textContent=name?name+" home":"Subject home";}
       setMenu(false);
       for (const [id,button] of links) {
         if (id === active) button.setAttribute("aria-current","page");

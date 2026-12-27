@@ -1,0 +1,219 @@
+/* Large-screen learning workspace. Physical iPads and phones (including portrait
+   desktop emulation) keep their tested layouts. No global font scaling. */
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+  html:is([data-book-reading],[data-exercise-focus]) {
+    --desk-wide:min(92vw,1740px);
+    --desk-copy:clamp(22px,1.65vw,32px);
+    --desk-question:clamp(31px,2.25vw,44px);
+    --desk-answer:clamp(23px,1.75vw,32px);
+    --desk-tap:clamp(75px,10vh,112px);
+  }
+  /* Science picture books: expand the actual illustration and paper together. */
+  html[data-exercise-subject="science"][data-book-reading] body:has(.sc-reading) #appContainer {
+    max-width:var(--desk-wide)!important;padding:9px 14px 18px!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-spread {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    min-height:0;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-read-picture {
+    min-height:0;height:clamp(470px,70dvh,780px);width:100%;max-height:none;
+    object-fit:contain;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-read-paper {
+    padding:clamp(24px,2.8vw,52px)!important;gap:clamp(13px,2vh,24px)!important;
+    justify-content:safe center;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-paper h3 {
+    font-size:clamp(32px,2.45vw,47px)!important;line-height:1.2;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading-text {
+    font-size:var(--desk-copy)!important;line-height:1.5;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-paper .sc-buddy {
+    gap:16px;text-align:left;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-paper .sc-buddy button {
+    flex:none;width:clamp(160px,13vw,250px)!important;height:clamp(155px,20vh,225px)!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-paper .sc-buddy-line {
+    font-size:clamp(16px,1.3vw,24px)!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-read-top {
+    min-height:64px;padding:8px 14px;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reader-identity strong {
+    font-size:1.2rem;
+  }
+  html[data-exercise-subject="science"][data-book-reading] :is(.sc-read-prev,.sc-advance-button,.sc-reader-menu) {
+    min-height:52px;font-size:1.12rem;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-check summary {
+    min-height:44px;font-size:1.2rem;
+  }
+  /* Other book readers retain normal page flow and their subject's fonts. */
+  html[data-exercise-subject="pakistan"][data-book-reading] #app {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="pakistan"][data-book-reading] .flipbook {max-width:100%!important}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-paper {
+    padding:clamp(28px,3vw,56px)!important;gap:16px;
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-story {font-size:var(--desk-copy)!important;line-height:1.55}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-paper h2 {font-size:clamp(36px,3vw,55px)}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy-portrait {
+    width:clamp(190px,15vw,275px)!important;height:clamp(180px,20vh,245px)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-buddy #coach-message {font-size:1.05rem}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-controls {max-width:1200px}
+  html[data-exercise-subject="english"][data-book-reading] #main {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="english"][data-book-reading] .storybook {padding:14px!important}
+  html[data-exercise-subject="english"][data-book-reading] .book-spread {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+  html[data-exercise-subject="english"][data-book-reading] .book-art {
+    min-height:clamp(420px,62dvh,690px)!important;
+  }
+  html[data-exercise-subject="english"][data-book-reading] .book-art img {
+    width:100%;height:100%;max-height:clamp(420px,62dvh,690px)!important;object-fit:contain;
+  }
+  html[data-exercise-subject="english"][data-book-reading] .book-paper {
+    display:flex;flex-direction:column;justify-content:safe center;padding:clamp(25px,3vw,50px)!important;
+  }
+  html[data-exercise-subject="english"][data-book-reading] .book-copy {font-size:var(--desk-copy)!important;line-height:1.5}
+  html[data-exercise-subject="english"][data-book-reading] .book-controls button {min-height:56px;font-size:1.12rem}
+  html[data-exercise-subject="urdu"][data-book-reading] :is(main,#view-poem) {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .reader-illustration {
+    max-height:clamp(330px,46dvh,520px);width:auto;
+  }
+  html[data-exercise-subject="urdu"][data-book-reading] .poem-verse [dir="rtl"] {font-size:clamp(32px,2.6vw,48px)!important;line-height:1.9!important}
+  html[data-exercise-subject="urdu"][data-book-reading] .reader-turns button {min-height:58px;font-size:1.1rem}
+  html[data-exercise-subject="islamic"][data-book-reading] #app {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {
+    width:44%;max-height:clamp(360px,58dvh,630px)!important;object-fit:contain;
+  }
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading {font-size:var(--desk-copy);line-height:1.55}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .ar {font-size:clamp(34px,3vw,50px)!important;line-height:1.8!important}
+  html[data-exercise-subject="math"][data-exercise-focus] .mx-reading-hint {
+    width:min(85vw,1100px);font-size:var(--desk-copy);padding:24px;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus] .mx-reading-hint .mx-reading-art img {max-height:45dvh}
+  /* Exercise workspaces: scale only their actual answer and artwork regions. */
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app .quiz {padding:clamp(20px,3vw,46px)!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) .qtext {font-size:var(--desk-question)!important}
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) :is(main,#view-learn) {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card {padding:clamp(20px,2.5vw,42px)!important}
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .vpic.big {height:clamp(215px,30vh,320px)!important}
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card .urdu-text {font-size:clamp(52px,3.8vw,72px)!important;line-height:1.75!important}
+  html[data-exercise-subject="urdu"][data-exercise-focus]:not([data-book-reading]) #practice-card>.buddy img {width:120px!important;height:120px!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #practice {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-quiz-layout {grid-template-columns:minmax(260px,1fr) minmax(0,2.55fr)!important;gap:18px}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-question-panel {padding:clamp(20px,2.5vw,42px)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #question {font-size:var(--desk-question)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #controls :is(button,input) {min-height:var(--desk-tap)!important;font-size:var(--desk-answer)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-companion .mx-buddy-button img {height:clamp(205px,30vh,330px)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #pad {height:clamp(300px,40vh,450px)}
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #app {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #app>.quiz {
+    max-width:100%!important;grid-template-columns:minmax(0,1fr) minmax(260px,350px);
+    padding:clamp(20px,2.5vw,42px)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz h2 {font-size:var(--desk-question)!important}
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts>button {min-height:var(--desk-tap)!important;font-size:var(--desk-answer)!important}
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) .quiz>.mascot-coach .coach-portrait {width:clamp(230px,18vw,310px)!important;height:clamp(220px,31vh,330px)!important}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) #appContainer {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts) {
+    max-width:100%!important;grid-template-columns:minmax(260px,350px) minmax(0,1fr);
+    padding:clamp(20px,2.5vw,42px)!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz p.font-bold {font-size:var(--desk-question)!important}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts)>.sc-buddy button {height:clamp(220px,32vh,330px)!important}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) #main {max-width:var(--desk-wide)!important}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board {padding:clamp(20px,2.5vw,42px)!important}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board h2 {font-size:var(--desk-question)!important}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .wordquest-coach .coach-art-button {width:clamp(190px,14vw,260px)!important;height:clamp(175px,22vh,245px)!important}
+  html[data-exercise-focus]:not([data-book-reading]) :is(.opts,#choice-grid,.sc-quiz-opts,.game-options)>button {
+    min-height:var(--desk-tap)!important;font-size:var(--desk-answer)!important;padding:12px 20px!important;
+  }
+  html[data-exercise-focus]:not([data-book-reading]) :is(.match-grid,.match-board) button {
+    min-height:clamp(66px,8.5vh,94px)!important;font-size:clamp(19px,1.45vw,26px)!important;
+  }
+}
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-gap-picture {
+    width:min(100%,clamp(460px,70dvh,760px))!important;
+    max-width:100%;height:auto;aspect-ratio:1;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-topic-visual {
+    display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading .sc-topic-visual figcaption {font-size:clamp(16px,1.2vw,22px)}
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading:has(.sc-read-check[open]) .sc-gap-picture {
+    width:min(100%,clamp(390px,55dvh,620px))!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading:has(.sc-read-check[open]) .sc-read-paper {
+    gap:9px!important;padding-block:14px!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-reading:has(.sc-read-check[open]) .sc-read-paper .sc-buddy button {
+    height:clamp(115px,15vh,165px)!important;width:clamp(120px,12vw,190px)!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-check p {font-size:clamp(18px,1.3vw,25px)}
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-check .copt {min-height:46px;font-size:1.1rem}
+}
+/* Preserve the writing pad beside the Maths question and put Urdu's verse
+   beside its illustration; do not turn either into an extra scroll region. */
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-quiz-layout {
+    grid-template-columns:minmax(205px,.83fr) minmax(0,2fr) minmax(290px,1.4fr)!important;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #question {font-size:clamp(42px,2.8vw,53px)!important}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #controls button {min-width:clamp(76px,6vw,110px)}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) .mx-question-panel {min-height:clamp(410px,55vh,570px)}
+  html[data-exercise-subject="math"][data-exercise-focus]:not([data-book-reading]) #pad {height:clamp(280px,40vh,420px)}
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:18px;align-items:center;padding:20px;
+  }
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .reader-illustration {
+    margin:0;max-height:clamp(290px,45dvh,480px);max-width:100%;width:100%;
+  }
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .reader-turns {grid-column:1/-1}
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .poem-verse {padding:20px!important}
+  html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .poem-verse :is(.text-sm,.text-xs) {font-size:1.1rem}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts) p.font-bold {font-size:clamp(33px,2.25vw,44px)!important}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts) .qopt {font-size:var(--desk-answer)!important;min-height:var(--desk-tap)!important}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .game-board:has(.game-options) {max-width:100%!important;width:100%}
+  html[data-exercise-subject="english"][data-exercise-focus]:not([data-book-reading]) .wordquest-coach .coach-portrait {width:100%!important;height:100%!important;object-fit:contain}
+  html[data-exercise-subject="english"][data-book-reading] .story-scene .book-art {max-height:clamp(420px,62dvh,690px)!important;object-fit:contain}
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-story {font-size:clamp(32.8px,1.8vw,35px)!important}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading {
+    display:flow-root;max-width:100%;padding:clamp(15px,2vw,32px);
+  }
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-content:has(.dm-reading) {align-content:safe center;}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading h2 {font-size:clamp(32px,2.6vw,50px)!important}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading :is(.note,.bullet,.point,.slo,.dm-kicker,p,li) {font-size:var(--desk-copy)!important;line-height:1.5}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {
+    float:none;width:100%;max-height:clamp(220px,34dvh,370px)!important;object-fit:contain;margin:10px 0 15px;
+  }
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-actions button {font-size:1.1rem;min-height:52px!important}
+}
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+  /* Panoramic lesson banners keep their native ratio beside the text, not
+     stacked above it where they would consume the whole reading viewport. */
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {
+    float:right;width:47%;max-height:clamp(220px,35dvh,360px)!important;
+    margin:0 0 16px 24px;
+  }
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .pt-line {
+    font-size:clamp(27px,1.85vw,35px)!important;line-height:1.5;
+    padding:14px 16px;margin:10px 0;
+  }
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading #dm-listen {
+    min-height:52px;font-size:1.12rem;
+  }
+}
+@media (min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover) {
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading {padding:12px 16px}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-kicker {font-size:clamp(17px,1.2vw,22px)!important}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .dm-lesson-art {width:38%;margin:0 0 10px 18px}
+  html[data-exercise-subject="islamic"][data-book-reading] .dm-reading .pt-line {
+    font-size:clamp(24px,1.6vw,31px)!important;line-height:1.4;padding:9px 12px;margin:7px 0;
+  }
+}

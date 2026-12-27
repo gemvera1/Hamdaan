@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, subject = document.currentScript.dataset.subject;
   root.dataset.exerciseSubject = subject;
-  root.toggleAttribute("data-mission-embedded",window.parent!==window);
+  root.toggleAttribute("data-mission-embedded",window.top!==window);
   const selectors = {
     islamic:'#app #mount .quiz,#app #mount .opts,#app #mount .qtext,#app .dm-session',
     urdu:'#view-learn:not(.hidden) #session-arena:not(.hidden)',
@@ -23,6 +23,24 @@
     };
     header.prepend(button);
     function close(){header.removeAttribute("data-exercise-menu-open");button.setAttribute("aria-expanded","false");}
+    // Use the existing subject navigation handlers so active lessons save/leave normally.
+    function subjectHome(){
+      close();
+      if(subject==="islamic"||subject==="pakistan"){location.hash="#/";window.scrollTo(0,0);return;}
+      const selectors={urdu:"#nav-garden",math:".mx-brand[data-nav=today]",science:"#brandHomeBtn",english:"header .brand[data-view=today]"};
+      const control=document.querySelector(selectors[subject]);
+      if(control){control.click();window.scrollTo(0,0);return;}
+      location.hash="";location.reload();
+    }
+    window.missionSubjectHome=subjectHome;
+    if(window.top===window){
+      const labels={islamic:"Islamic Studies",urdu:"Urdu",math:"Math Explorer",pakistan:"Pakistan Studies",science:"Science",english:"English"};
+      const bar=document.createElement("nav");bar.className="mission-direct-nav";bar.setAttribute("aria-label","Subject and dashboard navigation");
+      const dash=document.createElement("a");dash.textContent="← Dashboard";dash.href=window.missionGuest?"../?guest=1":"../";
+      const home=document.createElement("button");home.type="button";home.textContent=(labels[subject]||"Subject")+" home";home.onclick=subjectHome;
+      const menu=document.createElement("button");menu.type="button";menu.textContent="Menu ☰";menu.onclick=event=>{event.stopPropagation();button.click();};
+      bar.append(dash,home,menu);header.before(bar);root.setAttribute("data-mission-direct-nav","");
+    }
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&header.hasAttribute("data-exercise-menu-open")){close();button.focus();}});
     document.addEventListener("click",e=>{if(header.hasAttribute("data-exercise-menu-open")&&!header.contains(e.target))close();});
     header.addEventListener("click",e=>{const target=e.target.closest("nav button,nav a,[data-nav],.nav-pill,#sheet a");if(target&&target!==button&&target.getAttribute("aria-haspopup")!=="true")close();});

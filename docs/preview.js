@@ -1,4 +1,4 @@
-import {bindNavigation} from "./navigation.js?v=4";
+import {bindNavigation} from "./navigation.js?v=5";
 import {bindTheme} from "./theme.js?v=2";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=6";
 import {bindStudyTime,localDay} from "./study-time.js?v=5";
@@ -34,7 +34,7 @@ export function startPreview(subjects,{guest=false}={}) {
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);
-    frame.src = "./" + subject.folder + "/" + "?v=guest6"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
+    frame.src = "./" + subject.folder + "/" + "?v=nav7"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;

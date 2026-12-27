@@ -213,3 +213,12 @@ body:has(.mission-dashboard:not([hidden])) #top-bar .header-inner{max-width:1360
 
 #login .login-guest{display:flex;justify-content:center;min-height:46px;width:100%;text-align:center;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:750;border-radius:12px;margin-top:9px;text-decoration:none}
 #login .guest-note{text-align:center;font-size:.8rem;margin:4px 0 0}
+
+/* Dashboard and subject Home are separate, always-visible actions. */
+#top-bar[data-lesson-focus] #focus-subject{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;min-height:44px;padding:2px 7px!important;max-width:none;font-size:clamp(13px,2vw,17px);line-height:1.12;white-space:normal;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#top-bar[data-lesson-focus] #focus-subject[hidden]{display:none!important}
+#focus-subject small{font-size:12px;font-weight:750;color:var(--muted)}
+#top-bar[data-lesson-focus] #focus-home,#top-bar[data-lesson-focus] #focus-menu{flex:0 0 auto}
+@media(max-width:420px){#top-bar[data-lesson-focus] .header-inner{gap:4px!important;padding-inline:5px!important}#top-bar[data-lesson-focus] #focus-home,#top-bar[data-lesson-focus] #focus-menu{padding-inline:7px!important;font-size:12px!important}#top-bar[data-lesson-focus] #focus-subject{font-size:13px;padding-inline:3px!important}}
+
+@media(min-width:1440px) and (min-height:750px) and (orientation:landscape) and (pointer:fine) and (hover:hover){#top-bar[data-lesson-focus] .header-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}#top-bar[data-lesson-focus] #focus-home{justify-self:start}#top-bar[data-lesson-focus] #focus-subject{width:clamp(220px,20vw,340px);justify-self:center}#top-bar[data-lesson-focus] #focus-menu{justify-self:end}}
