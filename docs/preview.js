@@ -34,7 +34,7 @@ export function startPreview(subjects) {
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);
-    frame.src = "./" + subject.folder + "/" + (subject.id==="pakistan" ? "?v=ipad2" : "") + (route.startsWith("#") ? route : "");
+    frame.src = "./" + subject.folder + "/" + (subject.id==="pakistan" ? "?v=ipad3" : "") + (route.startsWith("#") ? route : "");
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;
