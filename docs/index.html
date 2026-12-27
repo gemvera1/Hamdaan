@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f7f5">
 <title>Hamdaan’s Mission Control</title>
-<link rel="stylesheet" href="mission.css?v=2">
+<link rel="stylesheet" href="mission.css?v=3">
 </head>
 <body>
 <header id="top-bar">
@@ -65,17 +65,17 @@
   <p id="login-status" class="muted" role="status">Connecting…</p><noscript>Enable JavaScript to sign in.</noscript>
   <div class="login-footer"><button id="login-create" class="login-link" type="button" disabled>Create account</button></div>
 </form>
-<section id="dashboard" hidden>
-  <div class="hero">
-    <h1 id="launchTitle">What shall we learn, Hamdaan?</h1>
-    <p id="learner-prompt">Choose a subject to get started.</p>
-    <button id="continue" type="button" hidden>Continue learning →</button>
+<section id="dashboard" class="mission-dashboard" hidden>
+  <div class="dash-hero">
+    <div class="dash-hero-copy"><div class="dash-date" id="dashboard-date"></div><h1 id="launchTitle">Welcome, Hamdaan!</h1>
+      <p id="learner-prompt">Your learning journey across all five subjects.</p><button id="continue" type="button" hidden>Continue learning →</button></div>
+    <img id="dashboard-mascot" src="urdu/img/happy.webp" alt="Your learning companion">
   </div>
-  <div class="worlds" id="worlds"></div>
-  <section class="panel" id="parent-report" hidden>
-    <label class="date-picker">Choose a day <input id="reportDay" type="date"></label>
-    <div id="report" aria-live="polite"></div>
-    <p class="muted">Saved milestones are shown above the activity recorded for the selected day.</p>
+  <section class="dash-overview" aria-label="Learning overview"><div id="overview-metrics" class="dash-metrics"></div></section>
+  <section class="dash-subjects" aria-labelledby="dash-subject-heading"><div class="dash-section-title"><h2 id="dash-subject-heading">My subjects</h2><span>Saved learning results</span></div><div class="worlds dash-worlds" id="worlds"></div></section>
+  <section class="dash-results" aria-label="Learning results"><div class="dash-section-title"><h2>Learning results</h2><label class="dash-date-picker" for="reportDay">View day <input id="reportDay" type="date"></label></div>
+    <div class="dash-insights"><section class="dash-panel"><h3>Study over the last 7 days</h3><div id="weekly-chart"></div></section><section class="dash-panel"><h3>Study by subject</h3><div id="day-breakdown"></div></section></div>
+    <section class="dash-panel" id="parent-report"><div class="dash-section-title"><h3>Activity details</h3><span id="report-date-label"></span></div><div id="report" aria-live="polite"></div><p class="muted dash-storage-note">Results reflect saved progress in this browser and recorded learning activity; unrecorded work is not estimated.</p></section>
   </section>
 </section>
 <section id="lesson" hidden>
@@ -84,7 +84,8 @@
 </main>
 <script>window.WG = {};</script>
 <script src="firebase-web.js"></script>
-<script type="module" src="hosted.js"></script>
+<script type="module" src="hosted.js?v=2"></script>
 </body>
 </html>
+
 

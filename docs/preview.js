@@ -1,6 +1,6 @@
 import {bindNavigation} from "./navigation.js";
 import {bindTheme} from "./theme.js";
-import {progressSection,subjectProgressText} from "./progress-view.js";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=2";
 import {bindStudyTime} from "./study-time.js";
 
 export function startPreview(subjects) {
@@ -16,8 +16,11 @@ export function startPreview(subjects) {
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
     canOpen: id => active?.id === id,
-    save(id, _state, route) {
-      if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
+    save(id, nextState, route) {
+      if (id === active?.id) {
+        if(id==="math")recordMathLearning(nextState);
+        localStorage.setItem("mission.preview.route." + id,route);
+      }
     },
     route(id, route) {
       if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
@@ -39,46 +42,31 @@ export function startPreview(subjects) {
     navigation.show(subject.id);
   }
   function home() {
-    active = undefined;
-    theme.show();
-    clock.show();
-    frame.removeAttribute("src");
-    get("lesson").hidden = true;
-    get("dashboard").hidden = false;
-    report.hidden = true;
-    title.textContent = "What shall we learn, Hamdaan?";
-    get("learner-prompt").hidden = false;
-    get("worlds").hidden = false;
-    for (const subject of subjects) {
-      get("progress-"+subject.id).textContent = subjectProgressText(subject);
-    }
-    toggle.textContent = "Learning progress";
-    const last = subjects.find(subject => subject.id === localStorage.getItem("mission.preview.last"));
-    get("continue").hidden = !last;
-    if (last) get("continue").onclick = () => open(last);
-    status.textContent = "Progress saved in this browser";
-    navigation.show();
+    active=undefined;
+    theme.show();clock.show();frame.removeAttribute("src");
+    get("lesson").hidden=true;get("dashboard").hidden=false;
+    report.hidden=false;title.textContent="Welcome, Hamdaan!";
+    get("learner-prompt").textContent="Your learning journey across all five subjects.";
+    get("learner-prompt").hidden=false;get("worlds").hidden=false;
+    const last=subjects.find(subject=>subject.id===localStorage.getItem("mission.preview.last"));
+    get("continue").hidden=!last;
+    if(last){get("continue").textContent="Continue "+last.name+" →";get("continue").onclick=()=>open(last);}
+    status.textContent="";
+    renderReport();navigation.show();
+    window.scrollTo({top:0,behavior:"instant"});
   }
   function showReport() {
-    title.textContent = "Hamdaan’s learning progress";
-    get("learner-prompt").hidden = true;
-    get("continue").hidden = true;
-    get("worlds").hidden = true;
-    report.hidden = false;
-    toggle.textContent = "Learning home";
-    renderReport();
+    report.hidden=false;renderReport();get("reportDay").scrollIntoView({block:"start",behavior:"smooth"});
   }
   function renderReport() {
-    const results = get("report");
-    results.replaceChildren();
-    const day = get("reportDay").value;
-    if (!day) return;
-    results.append(...subjects.map(subject => progressSection(subject,day)));
+    const day=get("reportDay").value||localDay();
+    renderMissionDashboard(subjects,day);
   }
   for (const [index,subject] of subjects.entries()) {
     const link = get("setup").querySelectorAll("a.world")[index].cloneNode(true);
     link.href = "./" + subject.folder + "/";
     const heading = link.querySelector(".world-heading");
+    link.dataset.subject=subject.id;
     const label = document.createElement("span");
     label.className = "world-label";
     const detail = document.createElement("small");
@@ -90,12 +78,14 @@ export function startPreview(subjects) {
     get("worlds").append(link);
   }
   const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.onclick = () => report.hidden ? showReport() : home();
+  toggle.type = "button";toggle.textContent="Results";
+  toggle.onclick = showReport;
   get("top-bar").querySelector(".header-inner").append(toggle);
   const observer = new MutationObserver(() => {toggle.hidden = !get("lesson").hidden;});
   observer.observe(get("lesson"),{attributes:true,attributeFilter:["hidden"]});
   get("reportDay").onchange = renderReport;
+  get("mission-mascot").addEventListener("change",()=>{if(!get("dashboard").hidden)renderReport()});
   get("setup").hidden = true;
   home();
 }
+

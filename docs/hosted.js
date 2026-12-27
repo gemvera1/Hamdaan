@@ -1,6 +1,6 @@
 import {bindMascot} from "./mascot.js";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js";
+import {startPreview} from "./preview.js?v=2";
 import {localDay} from "./study-time.js";
 
 const subjects = [
@@ -40,3 +40,4 @@ try {
 } catch {
   document.getElementById("login-status").textContent = "Sign-in couldn’t load. Check your connection and reload.";
 }
+

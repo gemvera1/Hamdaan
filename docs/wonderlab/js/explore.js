@@ -45,10 +45,15 @@ function mountExplore(mount, ch, onDone) {
 /* Book practice: A = fill the blank, B = true/false, C = short answers with model answers. */
 function mountPractice(mount, ch, onDone) {
   const x = EXTRA[ch.id]; if (!x) { mount.innerHTML = ''; onDone && onDone(); return; }
-  const items = extraQuizItems(ch), doneSet = new Set();
+  const items = extraQuizItems(ch);state.sciencePractice??={};const doneSet=new Set(state.sciencePractice[ch.id]||[]);
   const check = () => { if (doneSet.size === 3) { addXp(25, 'Book practice complete!', `practice-${ch.id}`); Juice.win('Exercises A, B and C done!'); onDone && onDone(); } };
   const tabs = [['A', 'Exercise A: fill in the blanks'], ['B', 'Exercise B: true or false'], ['C', 'Exercise C: short answers']];
-  let cur = 'A';
+  let cur = ['A','B','C'].find(k=>!doneSet.has(k))||'A';
+  function finishExercise(key) {
+    doneSet.add(key);state.sciencePractice[ch.id]=[...doneSet];saveState();check();
+    const next=['A','B','C'].find(k=>!doneSet.has(k));
+    if(next){const btn=document.createElement('button');btn.type='button';btn.className='sc-advance-button mt-3';btn.textContent='Next: Exercise '+next+' →';btn.onclick=()=>{cur=next;draw()};document.getElementById('pBody').append(btn);}
+  }
   function draw() {
     mount.innerHTML = `<section class="rounded-2xl border-2 border-indigo-200 bg-white p-5 sm:p-6 card-shadow">
       <h2 class="text-2xl font-bold kid-title mb-3">📝 Book practice</h2>
@@ -56,8 +61,8 @@ function mountPractice(mount, ch, onDone) {
       <div id="pBody"></div></section>`;
     mount.querySelectorAll('.ptab').forEach(b => b.addEventListener('click', () => { cur = b.dataset.t; draw(); }));
     const body = document.getElementById('pBody');
-    if (cur === 'A') mountQuiz(body, items.a, { keyPrefix: `exA-${ch.id}`, onFinish: () => { doneSet.add('A'); check(); } });
-    else if (cur === 'B') mountQuiz(body, items.b, { keyPrefix: `exB-${ch.id}`, noShuffle: true, onFinish: () => { doneSet.add('B'); check(); } });
+    if (cur === 'A') mountQuiz(body, items.a, { keyPrefix: `exA-${ch.id}`, onFinish: () => finishExercise('A') });
+    else if (cur === 'B') mountQuiz(body, items.b, { keyPrefix: `exB-${ch.id}`, noShuffle: true, onFinish: () => finishExercise('B') });
     else {
       const got = new Set();
       body.innerHTML = `<p class="text-slate-600 mb-3">Say or write your answer first. Then peek at the model answer.</p>` +
@@ -69,9 +74,10 @@ function mountPractice(mount, ch, onDone) {
       body.querySelectorAll('.peek').forEach(b => b.addEventListener('click', () => { b.nextElementSibling.classList.remove('hidden'); b.remove(); }));
       body.querySelectorAll('.gotit').forEach(b => b.addEventListener('click', () => {
         b.disabled = true; b.textContent = 'Nice! ✓'; got.add(b.dataset.i); addXp(5, null, `exC-${ch.id}-${b.dataset.i}`); Juice.cheer();
-        if (got.size === x.C.length) { doneSet.add('C'); check(); }
+        if (got.size === x.C.length) finishExercise('C');
       }));
     }
   }
   draw();
 }
+

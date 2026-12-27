@@ -106,7 +106,7 @@ function mountLearn(mount, ch, onDone) {
     }));
     document.getElementById('prevBtn').addEventListener('click', () => { const docked=mount.querySelector('.sc-read-actions').classList.contains('sc-controls-docked'); i--; state.scienceBookmarks[ch.id]=i;saveState();show();if(docked)scRevealActivity(mount.querySelector('.sc-read-top')); });
     document.getElementById('nextBtn').addEventListener('click', () => {
-      if(s.kind==='concept')scRecord('read',ch.id+'-'+i); if(last) {state.scienceBookmarks[ch.id]=0;saveState(); addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); setReadingMenu(true); return; }
+      if(s.kind==='concept')scRecord('read',ch.id+'-'+i); if(last) {state.scienceBookmarks[ch.id]=0;saveState(); addXp(20, 'Lesson finished!', `learn-${ch.id}`); Juice.win('You learned the whole chapter!'); onDone && onDone(); return; }
       const docked=mount.querySelector('.sc-read-actions').classList.contains('sc-controls-docked');i++;state.scienceBookmarks[ch.id]=i;saveState();show();if(docked)scRevealActivity(mount.querySelector('.sc-read-top'));
     });
   }

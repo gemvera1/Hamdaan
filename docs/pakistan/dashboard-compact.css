@@ -1,0 +1,53 @@
+/* A balanced width consistent with the other subject areas. */
+.wrap{max-width:1160px!important;padding-inline:14px}
+body:has(.flipbook) #app{max-width:none!important}
+.flipbook{max-width:1200px}
+.top .bar{padding-block:5px;gap:9px}
+.top .brand-mark{width:38px;height:38px}
+.top .brand strong{font-size:1.05rem}
+.top .brand small{font-size:.7rem}
+.top .stats-bar .stat{padding:4px 8px;min-height:38px;font-size:.76rem}
+.top .tabs{padding-block:3px;gap:6px}
+.top .tab{min-height:40px;padding:5px 12px;font-size:.84rem}
+#app:has(.pk-home-dashboard){padding-top:12px}
+.pk-home-dashboard{display:flex;flex-direction:column;gap:10px}
+.pk-home-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,255px);align-items:center;gap:10px;position:relative;overflow:hidden;min-height:208px;border-radius:21px;background:linear-gradient(110deg,#103c30,#176b4e 78%,#377c4e);color:#fff;padding:15px 24px;box-shadow:0 5px 14px #0b281b30}
+.pk-hero-kicker{font-size:.74rem;color:#c3f1a7;letter-spacing:.06em;font-weight:650}
+.pk-hero-copy h1{font-size:clamp(1.75rem,3.6vw,2.6rem);line-height:1.08;margin:5px 0 7px;color:white}
+.pk-hero-copy p{font-size:1.13rem;color:#e1f3df}
+.pk-hero-copy .row{margin-top:12px}
+.pk-hero-copy .btn{min-height:44px;padding:9px 15px}
+.pk-hero-progress{font-size:.78rem;color:#cae9d8;margin-top:8px}
+.pk-hero-mascot{display:grid;place-items:center;width:100%;height:186px;text-decoration:none}
+.pk-hero-mascot img{width:100%;height:100%;max-width:235px;max-height:193px;object-fit:contain;filter:drop-shadow(0 5px 8px #0002)}
+.pk-home-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0}
+.pk-home-heading h2{font-size:1.25rem;line-height:1.2;margin:0}
+.pk-home-heading .btn{min-height:38px;font-size:.76rem}
+.pk-focus-label{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--sub);min-width:0}
+.pk-focus-label select{min-height:38px;font-size:.77rem;max-width:240px;width:auto}
+.pk-daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pk-daily-card{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.pk-daily-card:hover,.pk-daily-card.done{border-color:var(--accent)}
+.pk-task-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:1.3rem;flex:none}
+.pk-daily-card>div{min-width:0;flex:1}
+.pk-daily-card strong{display:block;font-size:.94rem}
+.pk-daily-card small{display:block;font-size:.72rem;color:var(--sub);line-height:1.25}
+.pk-task-count{font-size:.7rem;font-weight:650;color:var(--deep);margin:3px 0}
+.pk-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pk-home-metric{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px}
+.pk-home-metric>div{flex:1;min-width:0}
+.pk-home-metric strong{display:block;font-size:1.5rem;line-height:1.1;color:var(--ink)}
+.pk-home-metric strong small{font-size:.76rem;color:var(--sub)}
+.pk-home-metric div>span{display:block;font-size:.73rem;color:var(--sub);margin:4px 0}
+.pk-metric-icon{font-size:1.4rem}
+.pk-home-chapters{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pk-home-chapters .ch-scene{height:120px}
+.pk-home-chapters .ch-body{padding:8px}
+.pk-home-chapters .ch-body strong{font-size:1rem}
+.pk-home-games{gap:8px}
+.pk-home-games .tile{padding:11px 12px;border-width:1px}
+.pk-extra-links{padding:8px 12px}
+.pk-extra-links summary{font-size:.86rem;font-weight:650;cursor:pointer}
+.pk-extra-links .grid{margin-top:8px}
+@media(max-width:800px){.pk-metric-grid,.pk-home-chapters,.pk-home-games{grid-template-columns:repeat(2,minmax(0,1fr))}.pk-home-hero{min-height:178px;padding:13px 16px}.pk-hero-mascot{height:160px}.pk-daily-card{flex-direction:column;text-align:center;padding:7px;gap:4px}.pk-daily-card>div{width:100%}}
+@media(max-width:520px){.wrap{padding-inline:8px}.pk-home-dashboard{gap:8px}.pk-home-hero{grid-template-columns:minmax(0,1fr) 100px;min-height:150px;padding:10px 12px;border-radius:15px}.pk-hero-copy h1{font-size:1.36rem}.pk-hero-copy p{font-size:.92rem}.pk-hero-kicker,.pk-hero-progress{font-size:.66rem}.pk-hero-mascot{height:126px}.pk-hero-copy .btn{font-size:.76rem;padding:6px 9px}.pk-task-icon{width:36px;height:36px;font-size:1.1rem}.pk-daily-card strong{font-size:.77rem}.pk-daily-card small{font-size:.63rem}.pk-home-heading h2{font-size:1.05rem}.pk-focus-label select{max-width:132px;font-size:.66rem}.pk-focus-label{font-size:.68rem}.pk-home-metric{padding:8px;gap:5px}.pk-home-metric strong{font-size:1.2rem}.pk-home-metric div>span{font-size:.64rem}.pk-home-metric strong small{font-size:.67rem}.pk-home-chapters .ch-scene{height:100px}}

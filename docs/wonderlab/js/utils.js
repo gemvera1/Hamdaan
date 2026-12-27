@@ -94,7 +94,7 @@ function getChapterById(chId) {
 function getUnitById(uId) { return SYLLABUS.find(u => u.id === uId) || SYLLABUS[0]; }
 function getNextChapter() {
   const all = getAllChapters();
-  return all.find(c => !state.completedChapters.includes(c.id)) || all[0];
+  return all.find(c => STAGES.some(([id])=>!state.stageDone[c.id]?.[id])) || all[0];
 }
 function isUnitMastered(unit) {
   if (!unit || !Array.isArray(unit.chapters) || unit.chapters.length === 0) return false;

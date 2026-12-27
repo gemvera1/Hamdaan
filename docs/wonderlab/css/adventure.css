@@ -377,3 +377,51 @@ body:has(#stageRail) #statusBanner>div{pointer-events:auto;padding:5px 8px;font-
  #stageMount:has(>.sc-buddy)>.sc-buddy button{width:86px;height:76px}
  #stageMount:has(>.sc-buddy)>section{padding:10px}
 }
+
+/* Balanced activity size: all eight steps visible, larger working area. */
+html:has(#stageRail){font-size:18px}
+body:has(#stageRail) #appContainer{max-width:1280px;padding:8px 14px 30px}
+#appContainer:has(>#stageRail){grid-template-columns:minmax(0,1fr);gap:8px}
+#appContainer:has(>#stageRail)>.sc-chapter-head,#appContainer:has(>#stageRail)>#stageRail{grid-column:1/-1}
+body:has(#stageRail) .sc-chapter-head{grid-template-columns:60px minmax(0,1fr) auto;padding:5px 9px;gap:9px}
+body:has(#stageRail) .sc-chapter-head>.sc-cover{width:60px;height:42px}
+body:has(#stageRail) .sc-chapter-head h1{font-size:clamp(1.12rem,2vw,1.4rem)}
+body:has(#stageRail) #stageRail{display:block;overflow:visible}
+body:has(.sc-reading:not(.sc-reader-menu-open)) #stageRail{display:block!important}
+.sc-stage-sequence{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+body:has(#stageRail) #stageRail .sc-stage-sequence button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:7px 5px;color:var(--sc-ink);background:var(--sc-card);border:1px solid var(--sc-line);border-radius:10px;font-size:.83rem;font-weight:650}
+body:has(#stageRail) #stageRail .sc-stage-sequence button.complete{border-color:#2f9e72}
+body:has(#stageRail) #stageRail .sc-stage-sequence button.active{background:#147b54;color:white;border-color:#147b54}
+.sc-stage-index{display:grid;place-items:center;border-radius:50%;width:22px;height:22px;font-size:.72rem;background:var(--sc-bg);color:var(--sc-ink);flex:none}
+.sc-stage-sequence button.active .sc-stage-index{background:#ffffff32;color:white}
+.sc-stage-sequence button.complete:not(.active) .sc-stage-index{background:#d7f5df;color:#11613d}
+.sc-stage-next{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 8px;background:var(--sc-card);border:1px solid var(--sc-line);border-radius:10px}
+.sc-stage-next:empty{display:none!important}
+.sc-stage-next-label{font-size:.83rem;font-weight:650;color:var(--sc-green)}
+.sc-stage-next-controls .sc-advance-button{white-space:normal;text-align:center}
+body:has(#stageRail)>header .nav-pill{font-size:.81rem;min-height:39px}
+.sc-quiz:has(.sc-quiz-opts){grid-template-columns:minmax(170px,235px) minmax(0,1fr);gap:6px 18px}
+.sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{height:210px}
+.sc-quiz:has(.sc-quiz-opts) .qopt{min-height:54px;padding:9px 14px;font-size:1.03rem}
+.sc-quiz-counter{min-height:45px}
+.sc-inquiry{grid-template-columns:minmax(145px,210px) minmax(0,1fr);padding:15px;gap:10px 18px}
+.sc-inquiry>.sc-buddy button{height:195px}
+.sc-inquiry-rail>div{font-size:.86rem;padding:9px}
+.sc-inquiry-body .opt{min-height:50px;font-size:1.05rem}
+#stageMount:has(>.sc-buddy){grid-template-columns:minmax(135px,205px) minmax(0,1fr);gap:10px 16px}
+#stageMount:has(>.sc-buddy)>.sc-buddy button{height:190px}
+#stageMount:has(>.sc-buddy)>section{padding:15px}
+.sc-reading-text{font-size:clamp(1.02rem,2vw,1.22rem)}
+@media(max-width:850px){.sc-stage-sequence{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){
+ html:has(#stageRail){font-size:16px}
+ body:has(#stageRail) #appContainer{padding:5px 7px 20px;gap:5px}
+ .sc-stage-sequence{gap:4px}
+ body:has(#stageRail) #stageRail .sc-stage-sequence button{font-size:.75rem;gap:3px;min-height:38px;padding:4px 2px}
+ .sc-stage-index{height:17px;width:17px;font-size:.65rem}
+ .sc-stage-next-label{font-size:.72rem}
+ .sc-inquiry,#stageMount:has(>.sc-buddy){grid-template-columns:1fr;padding:8px;gap:5px}
+ .sc-inquiry>.sc-buddy button,#stageMount:has(>.sc-buddy)>.sc-buddy button,.sc-quiz:has(.sc-quiz-opts)>.sc-buddy button{height:82px;width:88px}
+ .sc-quiz:has(.sc-quiz-opts) .qopt{min-height:47px;font-size:.92rem;padding:7px 9px}
+}
+body:has(.sc-quiz-next-controls.sc-controls-docked) .sc-stage-next-controls.sc-controls-docked{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px)}

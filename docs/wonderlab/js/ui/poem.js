@@ -1,6 +1,9 @@
-/* Chapter view: one stage at a time.
-   Predict & test -> Learn -> Explore -> Sort -> Spell -> Activities -> Book practice -> Star challenge. */
-const STAGES = [['poe', '🔮', 'Predict & test'], ['learn', '📖', 'Learn it'], ['explore', '🧭', 'Explore'], ['sort', '🎮', 'Sort it'], ['words', '🔤', 'Spell it'], ['tasks', '🧩', 'Activities'], ['practice', '📝', 'Practice'], ['quiz', '⭐', 'Star challenge']];
+/* Chapter adventure: reading, the four-step experiment, then all practice stages. */
+const STAGES = [['learn','📖','Reading'],['poe','🧪','Experiment'],['explore','🧭','Explore'],['sort','🎮','Sort it'],['words','🔤','Spell it'],['tasks','🧩','Activities'],['practice','📝','Practice'],['quiz','⭐','Challenge']];
+function scNextUnfinished(ch, current) {
+  const done=state.stageDone[ch.id]||{},i=STAGES.findIndex(([id])=>id===current);
+  return [...STAGES.slice(i+1),...STAGES.slice(0,i+1)].find(([id])=>!done[id])||null;
+}
 
 function renderChapterView(container) {
   const ch = getChapterById(state.selectedChapterId);
@@ -9,30 +12,36 @@ function renderChapterView(container) {
   container.innerHTML = `
     <div class="sc-chapter-head">${scCoverTile(ch)}<div><p>${ch.unitCode} · Chapter ${ch.number}</p><h1>${esc(ch.title)}</h1>${scBar(scPercent(ch),'Chapter progress')}</div><div id="chStars" aria-label="Chapter stars">${starsHtml(state.stars[ch.id] || 0)}</div></div>
     <nav id="stageRail" class="flex gap-2 overflow-x-auto pb-2 mb-5" aria-label="Chapter steps"></nav>
-    <div id="stageMount"></div>
-    <div id="stageNext" class="mt-5 text-center"></div>`;
+    <div id="stageNext" class="sc-stage-next"></div>
+    <div id="stageMount"></div>`;
 
   const rail = document.getElementById('stageRail');
   const mount = document.getElementById('stageMount');
   const nextBox = document.getElementById('stageNext');
-  let now = state.stageNow[ch.id] || 'learn';
+  let now = state.stageNow[ch.id] || 'learn', stopNextDock=()=>{};
 
   function drawRail() {
-    const primary=[['learn','📖','Reading'],['poe','🧪','Experiment'],['quiz','⭐','Challenge']];
-    const more=STAGES.filter(([id])=>!primary.some(x=>x[0]===id));
-    const draw=([id,e,t])=>`<button type="button" data-stage="${id}" class="${id===now?'active ':''}${done[id]?'complete':''}">${done[id]?'✓':e} ${t}</button>`;
-    rail.innerHTML='<div class="sc-stage-primary">'+primary.map(draw).join('')+'</div><details class="sc-stage-more" '+(more.some(([id])=>id===now)?'open':'')+'><summary>More activities</summary><div>'+more.map(draw).join('')+'</div></details>';
+    const draw=([id,e,t],i)=>`<button type="button" data-stage="${id}" aria-current="${id===now?'step':'false'}" class="${id===now?'active ':''}${done[id]?'complete':''}" aria-label="Step ${i+1}: ${t}${done[id]?', completed':''}"><span class="sc-stage-index">${done[id]?'✓':i+1}</span><span>${t}</span></button>`;
+    rail.innerHTML='<div class="sc-stage-sequence">'+STAGES.map(draw).join('')+'</div>';
     rail.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.stage)));
   }
+  function renderNext() {
+    stopNextDock();nextBox.innerHTML='';
+    if(!done[now])return;
+    const next=scNextUnfinished(ch,now), all=getAllChapters(), upcoming=all[all.findIndex(c=>c.id===ch.id)+1];
+    const label=next?'Next: '+next[2]+' →':upcoming?'Next chapter: '+upcoming.title+' →':'See Science progress →';
+    const count=STAGES.filter(([id])=>done[id]).length;
+    nextBox.innerHTML='<div class="sc-stage-next-label">✓ '+count+'/8 activities completed</div><div class="sc-stage-next-controls sc-advance-controls"><button type="button" class="sc-advance-button" id="goNext">'+esc(label)+'</button></div>';
+    nextBox.querySelector('#goNext').addEventListener('click',()=>{stopNextDock();if(next)go(next[0]);else if(upcoming)scOpen(upcoming.id,scNextUnfinished(upcoming,'')?.[0]||'learn');else scNav('progress');window.scrollTo({top:0});});
+    if(now!=='learn')stopNextDock=scKeepControlsVisible(nextBox,nextBox.querySelector('.sc-stage-next-controls'));
+  }
   function stageDone(id,record=true) {
-    done[id] = 1; if(record&&id==='poe')scRecord('lab',ch.id); saveState(); drawRail(); container.querySelector('.sc-chapter-head .sc-bar').outerHTML=scBar(scPercent(ch),'Chapter progress');
-    const idx = STAGES.findIndex(s => s[0] === id);
-    const nx = STAGES[idx + 1];
-    nextBox.innerHTML = nx ? `<button type="button" id="goNext" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-lg">Next: ${nx[1]} ${nx[2]}</button>` : '';
-    if (nx) document.getElementById('goNext').addEventListener('click', () => { go(nx[0]); window.scrollTo({ top: 0 }); });
+    const wasDone=!!done[id];done[id]=1;if(record&&!wasDone&&id==='poe')scRecord('lab',ch.id);
+    saveState();drawRail();container.querySelector('.sc-chapter-head .sc-bar').outerHTML=scBar(scPercent(ch),'Chapter progress');
+    renderNext();if(id==='learn'&&record)scRevealActivity(nextBox);
   }
   function go(id) {
-    now = id; state.stageNow[ch.id] = id; saveState(); drawRail(); nextBox.innerHTML = '';
+    stopNextDock();now=id;state.stageNow[ch.id]=id;saveState();drawRail();nextBox.innerHTML='';
     if (id === 'poe') mountInquiry(mount, ch, () => stageDone('poe'));
     else if (id === 'learn') mountLearn(mount, ch, () => stageDone('learn'));
     else if (id === 'explore') mountExplore(mount, ch, () => stageDone('explore'));
@@ -42,6 +51,7 @@ function renderChapterView(container) {
     else if (id === 'words') mountWords(mount, ch, () => stageDone('words'));
     else mountChallenge();
     if(!mount.querySelector('[data-science-buddy]'))mount.insertAdjacentHTML('afterbegin',scBuddyHTML(id==='poe'?'thinking':id==='words'?'reading':'happy','Let’s work it out together.'));
+    renderNext();window.scrollTo({top:0});
   }
   function mountChallenge() {
     mount.innerHTML = `
@@ -64,7 +74,7 @@ function renderChapterView(container) {
         document.getElementById('chStars').innerHTML = starsHtml(state.stars[ch.id] || 0);
         saveState();
         if (stars >= 2) {
-          done.quiz = 1; saveState(); drawRail();container.querySelector('.sc-chapter-head .sc-bar').outerHTML=scBar(scPercent(ch),'Chapter progress');
+          stageDone('quiz');
           if (!state.completedChapters.includes(ch.id)) {
             state.completedChapters.push(ch.id); saveState();
             addXp(50, `Mastered Ch ${ch.number}: ${ch.title}`);
@@ -76,6 +86,6 @@ function renderChapterView(container) {
     });
   }
   go(now);
-  if (done[now] && now !== 'quiz') stageDone(now,false);
+
 }
 

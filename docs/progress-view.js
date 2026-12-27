@@ -1,89 +1,115 @@
 import {localDay,studyTime,timeLabel} from "./study-time.js";
-const progressKeys = {
-  islamic:"noorquest.v2",
-  urdu:"wordgarden_urdu_v11",
-  math:"g3_math_explorer_stats_v1",
-  science:"wonderlab_g3_science_state_v1",
-  pakistan:"pk_ss_completed"
+const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2"};
+const n=x=>Math.max(0,Math.floor(Number(x)||0));
+const values=x=>Object.values(x||{});
+const count=(x,fn=Boolean)=>values(x).filter(fn).length;
+const sum=(x,fn=n)=>values(x).reduce((a,b)=>a+fn(b),0);
+function read(key){try{return JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{return {}}}
+const storedProgress=id=>read(progressKeys[id]);
+const metric=(label,value,total)=>({label,value:n(value),total:total>0?total:undefined});
+const SUBJECT={
+ islamic:{icon:"📖",color:"#c7984d",wash:"#d9b77a",tag:"Islamic Studies"},
+ urdu:{icon:"🌱",color:"#32a56d",wash:"#79d894",tag:"Urdu"},
+ math:{icon:"✚",color:"#8a78e1",wash:"#b3a7f4",tag:"Math Explorer"},
+ pakistan:{icon:"🇵🇰",color:"#47a7ba",wash:"#83cfda",tag:"Pakistan Adventure"},
+ science:{icon:"🔬",color:"#e69b53",wash:"#fbc68d",tag:"Science"}
 };
-function storedProgress(id) {
-  try { return JSON.parse(localStorage.getItem(progressKeys[id]) || "{}"); }
-  catch { return {}; }
+const stageKeys=["learn","poe","explore","sort","words","tasks","practice","quiz"];
+export function subjectMetrics(id,state=storedProgress(id)){
+ if(id==="islamic"){
+  const lessons=values(state.prog),steps=["learn","quiz","fill","recall","star"];
+  const complete=lessons.filter(x=>steps.every(k=>x?.[k])).length,started=lessons.filter(x=>steps.some(k=>x?.[k])).length;
+  return {primary:metric("Lessons completed",complete,23),details:[metric("Lessons started",started),metric("Chapter challenges passed",count(state.stars,x=>n(x)>=2),7),metric("XP",state.xp),metric("Stars",sum(state.stars))]};
+ }
+ if(id==="urdu"){
+  const profile=state.profiles?.son||{},words=Array.isArray(profile.words)?profile.words:[];
+  const recall=words.filter(w=>n(w.stage)>0||n(w.streak)>0).length,bloom=words.filter(w=>n(w.stage)>=3).length;
+  return {primary:metric("Words recalled",recall,words.length),details:[metric("Full Bloom",bloom,words.length),metric("Points",profile.points),metric("Streak",profile.streak)]};
+ }
+ if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Correct-answer streak",state.streak)]};
+ if(id==="pakistan"){
+  const old=read("pk_ss_completed"),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
+  const chapters=new Set([...legacy.map(String),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>0)]);
+  const activities=sum(state.stages,st=>["learn","quiz","fill","recall","challenge"].filter(k=>st?.[k]).length);
+  return {primary:metric("Chapters with stars",chapters.size,20),details:[metric("Activities completed",activities,100),metric("Stars",sum(state.stars)),metric("XP",state.xp),metric("Best answer streak",state.bestAnswerStreak)]};
+ }
+ const activities=sum(state.stageDone,st=>stageKeys.filter(k=>st?.[k]).length),allDone=count(state.stageDone,st=>stageKeys.every(k=>st?.[k]));
+ const mastered=new Set([...(Array.isArray(state.completedChapters)?state.completedChapters:[]),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>=2)]);
+ return {primary:metric("Activities completed",activities,120),details:[metric("Full chapters finished",allDone,15),metric("Chapter challenges passed",mastered.size,15),metric("Stars",sum(state.stars),45),metric("Best answer streak",state.scienceBest),metric("XP",state.xp)]};
 }
-const countLabel = (count,singular,plural=singular+"s") => count+" "+(count===1?singular:plural);
-function savedProgress(id,state) {
-  if (id === "islamic") {
-    const lessons = Object.values(state.prog || {});
-    const started = lessons.filter(lesson => ["learn","quiz","fill","recall","star"].some(step => lesson[step])).length;
-    const completed = lessons.filter(lesson => ["learn","quiz","fill","recall","star"].every(step => lesson[step])).length;
-    const mastered = Object.values(state.stars || {}).filter(stars => stars>=2).length;
-    return started || mastered ? [countLabel(started,"lesson worked on","lessons worked on"),
-      countLabel(completed,"lesson completed","lessons completed"),countLabel(mastered,"chapter challenge at 2+ stars","chapter challenges at 2+ stars")] : [];
-  }
-  if (id === "urdu") {
-    const words = state.profiles?.son?.words || [];
-    const recalled = words.filter(word => word.stage > 0 || word.streak > 0).length;
-    const bloom = words.filter(word => word.stage >= 3).length;
-    return recalled ? [countLabel(recalled,"word with recall progress","words with recall progress"),
-      countLabel(bloom,"word at Full Bloom","words at Full Bloom")] : [];
-  }
-  if (id === "math") {
-    return state.solved || state.stars ? [countLabel(state.solved || 0,"answer correct","answers correct"),
-      countLabel(state.stars || 0,"star earned","stars earned")] : [];
-  }
-  if (id === "pakistan") {
-    const chapters = Array.isArray(state) ? state : state.completedChapters || [];
-    return chapters.length ? [countLabel(chapters.length,"chapter star earned","chapter stars earned")] : [];
-  }
-  if (id === "science") {
-    const active = new Set([...Object.entries(state.stageDone || {}),...Object.entries(state.tasksDone || {})]
-      .filter(([,stages]) => Object.values(stages || {}).some(Boolean)).map(([chapter]) => chapter));
-    const experiments = Object.values(state.stageDone || {}).filter(stages => stages?.poe).length;
-    const activities = Object.values(state.tasksDone || {}).reduce((total,tasks)=>total+Object.values(tasks || {}).filter(Boolean).length,0);
-    const mastered = Object.values(state.stars || {}).filter(stars => stars>=2).length;
-    return active.size || mastered ? [countLabel(active.size,"chapter worked on","chapters worked on"),
-      countLabel(experiments,"experiment completed","experiments completed"),
-      countLabel(activities,"activity completed","activities completed"),countLabel(mastered,"chapter challenge at 2+ stars","chapter challenges at 2+ stars")] : [];
-  }
-  return [];
+function displayMetric(m){return m.total?m.value+" / "+m.total:String(m.value)}
+function dateLabel(day,opts={weekday:"long",day:"numeric",month:"long"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
+function elapsed(id,day){
+ const stored=studyTime(id,day);
+ const other=id==="islamic"?n(storedProgress(id).time?.[day]):id==="pakistan"?n(storedProgress(id).days?.[day]?.minutes)*60:0;
+ return Math.max(stored,other);
 }
-export function subjectProgressText(subject) {
-  const summary = savedProgress(subject.id,storedProgress(subject.id));
-  const time = timeLabel(studyTime(subject.id,localDay()));
-  return [summary[0] || "Ready to start", time && time+" today"].filter(Boolean).join(" · ");
+const time=seconds=>timeLabel(seconds)||"0 min";
+export function activityEvents(id,day){return values(read("mission-control.activity."+id+"."+day)).filter(e=>e&&typeof e==="object"&&typeof e.result==="string").sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0))}
+export function subjectProgressText(subject){const m=subjectMetrics(subject.id).primary;return displayMetric(m)+" "+m.label.toLowerCase()+" · "+time(elapsed(subject.id,localDay()))+" today";}
+export function recordMathLearning(next){
+ try{
+  const before=storedProgress("math"),correct=Math.max(0,n(next?.solved)-n(before.solved)),stars=Math.max(0,n(next?.stars)-n(before.stars));
+  if(!correct&&!stars)return;
+  const key="mission-control.activity.math."+localDay(),events=read(key),old=events["math-daily-total"]||{};
+  const c=n(old.correct)+correct,s=n(old.stars)+stars;
+  events["math-daily-total"]={topic:"Math practice",result:c+" correct answers · "+s+" stars earned",correct:c,stars:s,at:Date.now()};
+  localStorage.setItem(key,JSON.stringify(events));
+ }catch{}
 }
-
-export function progressSection(subject, day) {
-  const section = document.createElement("section");
-  section.className = "activity-group";
-  const state = storedProgress(subject.id);
-  const heading = document.createElement("h3");
-  heading.textContent = subject.name;
-  const totals = document.createElement("p");
-  totals.className = "progress-totals";
-  const summary = savedProgress(subject.id,state);
-  totals.textContent = summary.length ? summary.join(" · ") : "No saved milestones in this browser yet.";
-  const dayHeading = document.createElement("h4");
-  dayHeading.textContent = "Activity on "+day;
-  const eventKey = "mission-control.activity." + subject.id + "." + day;
-  let events = [];
-  try { events = Object.values(JSON.parse(localStorage.getItem(eventKey) || "{}")); }
-  catch {}
-  const daily = document.createElement(events.length ? "ul" : "p");
-  if (!events.length) daily.textContent = "No dated activity for this day.";
-  for (const event of events.sort((a,b) => b.at-a.at)) {
-    const row = document.createElement("li");
-    const topic = document.createElement("bdi");
-    topic.textContent = event.topic;
-    row.append(topic,document.createTextNode(" · " + event.result));
-    daily.append(row);
-  }
-  section.append(heading,totals,dayHeading,daily);
-  const seconds = Math.max(studyTime(subject.id,day),subject.id === "islamic" ? state.time?.[day] || 0 : 0);
-  if (seconds > 0) {
-    const time = document.createElement("p");
-    time.textContent = "Study time recorded: " + timeLabel(seconds);
-    section.append(time);
-  }
-  return section;
+const element=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+const pct=m=>m.total?Math.max(0,Math.min(100,m.value/m.total*100)):0;
+function progressBar(m,color){
+ const div=element("div","dash-progress");div.setAttribute("role","progressbar");div.setAttribute("aria-label",m.label);div.setAttribute("aria-valuemin","0");div.setAttribute("aria-valuemax",String(m.total));div.setAttribute("aria-valuenow",String(Math.min(m.value,m.total)));
+ const i=element("i");i.style.width=pct(m)+"%";i.style.background=color;div.append(i);return div;
+}
+function renderCard(subject,day){
+ const link=document.querySelector('.dash-worlds [data-subject="'+subject.id+'"]');if(!link)return;
+ const data=subjectMetrics(subject.id),theme=SUBJECT[subject.id];
+ link.style.setProperty("--subject-color",theme.color);link.style.setProperty("--subject-wash",theme.wash);
+ const heading=element("div","dash-card-heading"),icon=element("span","dash-subject-icon",theme.icon),name=element("strong",null,subject.name),arr=element("span","dash-card-arrow","↗");
+ heading.append(icon,name,arr);
+ const primary=element("div","dash-primary-result");primary.append(element("strong",null,displayMetric(data.primary)),element("span",null,data.primary.label));
+ if(data.primary.total)primary.append(progressBar(data.primary,theme.color));
+ const details=element("div","dash-card-details");
+ for(const m of data.details){const x=element("div","dash-small-metric");x.append(element("b",null,displayMetric(m)),element("span",null,m.label));details.append(x)}
+ const footer=element("div","dash-card-foot");footer.append(element("span",null,"◷ "+time(elapsed(subject.id,day))+" on "+dateLabel(day,{day:"numeric",month:"short"})),element("span","dash-open","Open subject →"));
+ link.replaceChildren(heading,primary,details,footer);
+}
+function overviewMetric(icon,value,label,sub){const card=element("div","dash-stat");card.append(element("span","dash-stat-icon",icon),element("strong",null,value),element("span","dash-stat-label",label),element("small",null,sub));return card}
+function daySequence(day){const base=new Date(day+"T12:00:00");return Array.from({length:7},(_,i)=>{let d=new Date(base);d.setDate(d.getDate()-6+i);return localDay(d)})}
+export function progressSection(subject,day){
+ const theme=SUBJECT[subject.id],model=subjectMetrics(subject.id),events=activityEvents(subject.id,day);
+ const row=element("details","dash-activity-group");row.style.setProperty("--subject-color",theme.color);
+ const summary=element("summary","dash-activity-heading");
+ summary.append(element("span","dash-activity-name",theme.icon+" "+subject.name),element("span","dash-activity-summary",displayMetric(model.primary)+" "+model.primary.label.toLowerCase()),element("span","dash-activity-time",time(elapsed(subject.id,day))),element("span","dash-event-count",events.length+" records"));
+ row.append(summary);
+ const content=element("div","dash-event-list");
+ if(!events.length)content.append(element("p","muted","No dated results recorded for this subject on this day."));
+ for(const event of events){const item=element("div","dash-event");const col=element("div");col.append(element("strong",null,String(event.topic||"Learning activity")),element("span",null,event.result));const when=Number(event.at)>0?new Date(event.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"";item.append(col,element("time",null,when));content.append(item)}
+ row.append(content);if(events.length)row.open=true;return row;
+}
+export function renderMissionDashboard(subjects,day){
+ const get=id=>document.getElementById(id);const total=subjects.reduce((a,s)=>a+elapsed(s.id,day),0);
+ const events=subjects.reduce((a,s)=>a+activityEvents(s.id,day).length,0);
+ const active=subjects.filter(s=>elapsed(s.id,day)>0||activityEvents(s.id,day).length>0).length;
+ const ds=daySequence(day),history=ds.map(d=>subjects.reduce((a,s)=>a+elapsed(s.id,d),0)),weekly=history.reduce((a,b)=>a+b,0);
+ get("dashboard-date").textContent=dateLabel(localDay());
+ get("dashboard-mascot").src=get("mission-mascot").value==="red"?"islamic-studies/img/mascot/happy.webp":"urdu/img/happy.webp";
+ const dateName=dateLabel(day,{day:"numeric",month:"short"});
+ get("overview-metrics").replaceChildren(
+  overviewMetric("◷",time(total),"Study time",dateName),
+  overviewMetric("✦",active+"/5","Subjects active",dateName),
+  overviewMetric("✓",String(events),"Recorded outcomes",dateName),
+  overviewMetric("▥",time(weekly),"7-day study time","Ending "+dateName)
+ );
+ subjects.forEach(s=>renderCard(s,day));
+ const chart=element("div","dash-week-chart"),max=Math.max(60,...history);
+ ds.forEach((d,i)=>{const col=element("div","dash-chart-col"+(d===day?" selected":"")),track=element("div","dash-chart-track"),fill=element("div","dash-chart-fill");fill.style.height=(history[i]?Math.max(3,history[i]/max*100):0)+"%";track.append(fill);col.title=dateLabel(d)+": "+time(history[i]);col.setAttribute("aria-label",col.title);col.append(element("span","dash-chart-value",time(history[i])),track,element("span","dash-chart-day",dateLabel(d,{weekday:"short"})),element("small",null,dateLabel(d,{day:"numeric",month:"short"})));chart.append(col)});
+ get("weekly-chart").replaceChildren(chart);
+ const breakdown=element("div","dash-breakdown");
+ for(const s of subjects){const t=elapsed(s.id,day),theme=SUBJECT[s.id],row=element("div","dash-breakdown-row"),heading=element("div","dash-breakdown-heading");heading.append(element("span",null,theme.icon+" "+s.name),element("strong",null,time(t)));row.append(heading,progressBar({label:s.name+" share of study time",value:t,total:total||1},theme.color));breakdown.append(row)}
+ get("day-breakdown").replaceChildren(breakdown);
+ get("report-date-label").textContent=dateLabel(day);
+ get("report").replaceChildren(...subjects.map(s=>progressSection(s,day)));
 }
