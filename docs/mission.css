@@ -87,3 +87,20 @@ body:has(#login:not([hidden])) .theme-control{display:none}
 .world-label{display:grid;gap:2px}
 .world-progress{color:var(--muted);font-size:.78em;line-height:1.2;font-weight:500}
 @media(min-width:701px){.worlds{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Science-only Mission Control strip: compact shell while the Science iframe is active. */
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #top-bar .header-inner{
+ max-width:1240px;gap:3px 6px;padding:3px 9px;justify-content:center;font-size:13px;line-height:1.2
+}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #top-bar .brand-group{gap:4px}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #mascot-tap{width:34px;height:34px;min-height:34px;padding:2px;border-radius:8px}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #mascot-tap img{width:28px;height:28px}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #subject-nav{gap:0;flex-wrap:nowrap;max-width:100%;overflow-x:auto}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #subject-nav button{min-height:36px;padding:4px 6px;font-size:13px;border-radius:8px;white-space:nowrap}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #top-bar .theme-control{margin:0;gap:4px;font-size:0}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #top-bar .theme-control select{font-size:13px;min-height:36px;padding:3px 5px;border-radius:8px;max-width:110px}
+body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #logout{font-size:13px;min-height:36px;padding:4px 6px;border-radius:8px}
+@media(max-width:850px){
+ body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #top-bar .header-inner{gap:3px;justify-content:space-between}
+ body:has(#lesson:not([hidden]) #subject-frame[src^="./wonderlab/"]) #subject-nav{order:4;flex:1 1 100%;width:100%;justify-content:flex-start}
+}

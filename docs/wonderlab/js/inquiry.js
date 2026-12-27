@@ -75,9 +75,10 @@ function mountInquiry(mount, ch, onDone) {
   let myPick = null;
   const ran = new Set();
 
-  const rail = n => `<div class="flex gap-2 mb-5" aria-label="Scientist steps">${STEPS.map(([e, t], i) =>
+  const rail = n => `<div class="sc-inquiry-rail flex gap-2" aria-label="Scientist steps">${STEPS.map(([e, t], i) =>
     `<div class="flex-1 text-center rounded-xl py-2 text-sm font-bold ${i === n ? 'bg-indigo-600 text-white' : i < n ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${e} ${t}</div>`).join('')}</div>`;
-  const wrap = (n, inner) => { mount.innerHTML = `<section class="rounded-2xl border-2 border-indigo-200 bg-white p-5 sm:p-7 card-shadow">${rail(n)}${inner}</section>`; };
+  const companionLines = ['What do you think?', 'Let’s test your prediction!', 'Look at what happened!', 'Let’s explain what we found.'];
+  const wrap = (n, inner) => { mount.innerHTML = `<section class="sc-inquiry rounded-2xl border-2 border-indigo-200 bg-white card-shadow">${rail(n)}${scBuddyHTML(n===0?'thinking':'happy',companionLines[n])}<div class="sc-inquiry-body">${inner}</div></section>`; };
   const optBtn = 'opt text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-white font-semibold text-lg hover:bg-indigo-50 hover:border-indigo-300 transition';
 
   function predict() {
@@ -149,3 +150,4 @@ function mountInquiry(mount, ch, onDone) {
   }
   predict();
 }
+
