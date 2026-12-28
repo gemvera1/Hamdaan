@@ -5,6 +5,7 @@ html[data-mission-mascot] .cheer img,
 html[data-mission-mascot] img[src*="img/mascot/"],
 html[data-mission-mascot] .buddy img,
 html[data-mission-mascot] .hero-buddy {content:var(--mission-mascot);object-fit:contain}
+html[data-mission-mascot="sunflower"] .buddy img[src*="/sunflower/"]{content:normal}
 html[data-mission-mascot] #sparky>svg{display:none}
 html[data-mission-mascot] #sparky .mission-sparky{
   pointer-events:auto;cursor:pointer;flex:none;width:112px;height:112px;
@@ -24,7 +25,9 @@ html[data-mission-mascot] body #buddy #buddyImg{
   html[data-mission-mascot] #sparky .mission-sparky{width:92px;height:92px}
 }
 `;
+const sunflowerAliases = {thinking:'puzzled',curious:'puzzled',calm:'shades',work:'reading',write:'reading',jump:'party',dance:'party',forgive:'happy',nervous:'puzzled',hiding:'puzzled',confused:'puzzled',no:'puzzled',dizzy:'wow',crash:'wow',yum:'happy',tongue:'tease',beggar:'noob',zombie:'sleepy',crossed:'strong'};
 const looks = {
+  sunflower:["happy","sad","proud","wow","party","noob","pro","pro2","master","legend","crying","sleepy","villain","strong","smirk","tease","pakistan","puzzled","shades","reading","angry","rage"],
   red:["reading","thinking","proud","party","wow","calm","sleepy","curious","happy"],
   green:["reading","thinking","proud","party","wow","calm","sleepy","curious","happy",
     "strong","yum","pro","write","angry","no","zombie","crash","puzzled","forgive","hiding",
@@ -39,6 +42,29 @@ const alternates = {
   tongue:"wow",tease:"curious",smirk:"curious",beggar:"curious"
 };
 const words = {
+  happy:"Every day is a new chance to learn.",
+  sad:"It’s okay to feel sad. Take your time.",
+  proud:"Wonderful work! Keep going.",
+  wow:"What an unexpected discovery!",
+  party:"Look how far you have come!",
+  noob:"Everyone starts somewhere. Let’s practise.",
+  pro:"You earned a new rank!",
+  pro2:"Your practice is paying off.",
+  master:"Amazing persistence!",
+  legend:"You reached the highest rank!",
+  crying:"Big feelings are okay. Take a moment.",
+  sleepy:"A little rest can help us learn.",
+  villain:"A pretend villain for a silly story.",
+  strong:"You are getting stronger with practice.",
+  smirk:"Believe in yourself.",
+  tease:"Ready for a playful challenge?",
+  pakistan:"Let’s explore Pakistan!",
+  puzzled:"Try one small step at a time.",
+  shades:"Take it easy. You’ve got this.",
+  reading:"Let’s read together.",
+  angry:"Pause, breathe and try again.",
+  rage:"Big feelings can settle with a break.",
+
   reading:"Let’s read the next question together.",
   thinking:"Take your time. What could you try?",
   proud:"Show me something you figured out!",
@@ -71,14 +97,17 @@ export function bindMascot(frame, assets) {
   }
   function pose(next, message = "") {
     const available = looks[selector.value];
-    mood = available.includes(next) ? next : alternates[next] || "happy";
+    const fallback = selector.value === "sunflower" ? sunflowerAliases[next] : alternates[next];
+    mood = available.includes(next) ? next : available.includes(fallback) ? fallback : "happy";
     image.src = art(mood);
+    const dashboard = document.getElementById("dashboard-mascot");
+    if (dashboard) dashboard.src = art("happy");
     image.onerror = () => {
       image.onerror = null;
       image.src = art("happy");
     };
     if (currentDoc?.documentElement) {
-      currentDoc.documentElement.dataset.missionMascot = selector.value;
+      if (currentDoc.documentElement.dataset.missionMascot !== selector.value) currentDoc.documentElement.dataset.missionMascot = selector.value;
       currentDoc.documentElement.style.setProperty("--mission-mascot","url("+JSON.stringify(art(mood))+")");
     }
     if (!message) return;
@@ -142,7 +171,7 @@ export function bindMascot(frame, assets) {
           const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
           if (node?.matches("#buddyImg,.buddy img,.hero-buddy") && record.attributeName === "src") {
             const reaction = moodOf(node);
-            if (looks.red.includes(reaction) || looks.green.includes(reaction)) pose(reaction);
+            if (Object.values(looks).some(poses => poses.includes(reaction)) || sunflowerAliases[reaction]) pose(reaction);
           }
           if (node?.closest("#sparkyBubble")) {
             const response = node.textContent || "";

@@ -1,6 +1,6 @@
-import {bindMascot} from "./mascot.js?v=2";
+import {bindMascot} from "./mascot.js?v=3";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=17";
+import {startPreview} from "./preview.js?v=18";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
@@ -14,7 +14,7 @@ const subjects = [
 const frame = document.getElementById("subject-frame");
 const date = document.getElementById("reportDay");
 date.value = date.max = localDay();
-bindMascot(frame,{red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp"});
+bindMascot(frame,{red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp",sunflower:"sunflower/happy.webp"});
 let started = false;
 let sessionUid;
 function showSession(user) {

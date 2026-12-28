@@ -11,9 +11,11 @@ const MX_POSES=['happy','thinking','proud','dance','jump','shades','strong','wow
 const MX_RED={strong:'proud',dance:'party',jump:'party',shades:'proud',forgive:'calm',puzzled:'thinking',write:'reading',pro:'proud',pro2:'proud',master:'party',legend:'party'};
 function shell(){try{return window.parent!==window?window.parent.missionShell:null}catch{return null}}
 function selectedMascot(){try{return document.documentElement.dataset.missionMascot||localStorage.getItem('mission-control.mascot')||'green'}catch{return 'green'}}
-function mascotSrc(pose){return selectedMascot()==='red'?'../islamic-studies/img/mascot/'+(MX_RED[pose]||pose)+'.webp':'../urdu/img/'+pose+'.webp'}
+const MX_SUNFLOWER={"thinking":"puzzled","dance":"party","jump":"party","calm":"shades","forgive":"happy","write":"reading","curious":"puzzled","confused":"puzzled","nervous":"puzzled","zombie":"sleepy"};
+const MX_SUNFLOWER_POSES=["happy","sad","proud","wow","party","noob","pro","pro2","master","legend","crying","sleepy","villain","strong","smirk","tease","pakistan","puzzled","shades","reading","angry","rage"];
+function mascotSrc(pose){if(selectedMascot()==='sunflower')return '../sunflower/'+(MX_SUNFLOWER[pose]||(MX_SUNFLOWER_POSES.includes(pose)?pose:'happy'))+'.webp';return selectedMascot()==='red'?'../islamic-studies/img/mascot/'+(MX_RED[pose]||pose)+'.webp':'../urdu/img/'+pose+'.webp'}
 function imgMarkup(pose,cls='mx-buddy-img'){return '<img class="'+cls+'" src="'+mascotSrc(pose)+'" alt="Your learning companion" data-pose="'+pose+'">'}
-function imageFallback(img){if(img.dataset.fallback)return;img.dataset.fallback='1';img.src=selectedMascot()==='red'?'../islamic-studies/img/mascot/happy.webp':'../urdu/img/happy.webp'}
+function imageFallback(img){if(img.dataset.fallback)return;img.dataset.fallback='1';img.src=mascotSrc('happy')}
 document.addEventListener('error',e=>{if(e.target?.matches?.('img[data-pose],#math-mascot,#rank-art'))imageFallback(e.target)},true);
 function mascot(pose,line){
  mood=pose;const img=$('math-mascot');delete img.dataset.fallback;img.src=mascotSrc(pose);img.dataset.pose=pose;
@@ -215,7 +217,7 @@ function showWorkedHint(question){
   document.body.append(dialog);
   dialog.showModal();
 }
-const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=MX_POSES[mascotTurn++%MX_POSES.length];mascot(p,p==='strong'?'You are getting stronger!':'I’m here with you!')},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=MX_POSES[mascotTurn++%MX_POSES.length];if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']);document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
+const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=(selectedMascot()==='sunflower'?MX_SUNFLOWER_POSES:MX_POSES)[mascotTurn++%(selectedMascot()==='sunflower'?MX_SUNFLOWER_POSES:MX_POSES).length];mascot(p,p==='strong'?'You are getting stronger!':'I’m here with you!')},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=(selectedMascot()==='sunflower'?MX_SUNFLOWER_POSES:MX_POSES)[mascotTurn++%(selectedMascot()==='sunflower'?MX_SUNFLOWER_POSES:MX_POSES).length];if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']);document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.nav){navigate(d.nav);return}

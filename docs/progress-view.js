@@ -101,7 +101,7 @@ export function renderMissionDashboard(subjects,day){
  const active=subjects.filter(s=>elapsed(s.id,day)>0||activityEvents(s.id,day).length>0).length;
  const ds=daySequence(day),history=ds.map(d=>subjects.reduce((a,s)=>a+elapsed(s.id,d),0)),weekly=history.reduce((a,b)=>a+b,0);
  get("dashboard-date").textContent=dateLabel(localDay());
- get("dashboard-mascot").src=get("mission-mascot").value==="red"?"islamic-studies/img/mascot/happy.webp":"urdu/img/happy.webp";
+ get("dashboard-mascot").src=({red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp",sunflower:"sunflower/happy.webp"})[get("mission-mascot").value]||"urdu/img/happy.webp";
  const dateName=dateLabel(day,{day:"numeric",month:"short"});
  get("overview-metrics").replaceChildren(
   overviewMetric("◷",time(total),"Study time",dateName),

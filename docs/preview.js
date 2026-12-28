@@ -1,6 +1,6 @@
 import {bindNavigation} from "./navigation.js?v=5";
 import {bindTheme} from "./theme.js?v=2";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=6";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=7";
 import {bindStudyTime,localDay} from "./study-time.js?v=5";
 
 export function startPreview(subjects,{guest=false}={}) {
