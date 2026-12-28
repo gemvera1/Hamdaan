@@ -1,3 +1,4 @@
+import {bindPace} from "./pace.js?v=1";
 import {bindNavigation} from "./navigation.js?v=5";
 import {bindTheme} from "./theme.js?v=2";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=7";
@@ -12,6 +13,7 @@ export function startPreview(subjects,{guest=false}={}) {
   const status = get("status");
   const report = get("parent-report");
   let active;
+  const pace = bindPace(subjects,frame,open,home);
   const navigation = bindNavigation(subjects,open,home);
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
@@ -33,7 +35,7 @@ export function startPreview(subjects,{guest=false}={}) {
     const route = localStorage.getItem("mission.preview.route." + subject.id) || "";
     frame.title = subject.name;
     theme.show(subject.id);
-    clock.show(subject.id);
+    clock.show(subject.id);pace.open(subject.id);
     frame.src = "./" + subject.folder + "/" + "?v=nav8"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
@@ -43,7 +45,7 @@ export function startPreview(subjects,{guest=false}={}) {
   }
   function home() {
     active=undefined;
-    theme.show();clock.show();frame.removeAttribute("src");
+    theme.show();clock.show();pace.home();frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
     report.hidden=false;title.textContent=guest?"Welcome, learner!":"Welcome, Hamdaan!";
     get("learner-prompt").textContent=guest?"Guest mode · your learning progress is separate and saved on this browser.":`Your learning journey across all ${subjects.length} subjects.`;
@@ -56,7 +58,7 @@ export function startPreview(subjects,{guest=false}={}) {
     window.scrollTo({top:0,behavior:"instant"});
   }
   function showReport() {
-    report.hidden=false;renderReport();get("reportDay").scrollIntoView({block:"start",behavior:"smooth"});
+    pace.showParent();report.hidden=false;renderReport();get("reportDay").scrollIntoView({block:"start",behavior:"smooth"});
   }
   function renderReport() {
     const day=get("reportDay").value||localDay();
