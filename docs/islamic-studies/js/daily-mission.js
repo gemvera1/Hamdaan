@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const GOAL=1200, IDLE=90000;
+  const embedded=window.top!==window; // Mission Control provides the flexible session clock.
   const STEPS=[['learn','Learn'],['quiz','Understand'],['fill','Practise'],['recall','Recall'],['star','Check mastery']];
   const state=()=>S.dailyStudy||(S.dailyStudy={days:{},cursor:null});
   const todayKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -19,7 +20,7 @@
       if(now-persistAt>10000){save();persistAt=now}
     }
     lastTick=now;
-    const clock=$('#dm-time'); if(clock){clock.textContent=fmt(d.seconds)+' / 20m';const p=$('#dm-time-progress');if(p)p.value=Math.min(GOAL,d.seconds)}
+    const clock=$('#dm-time'); if(clock){clock.textContent=embedded?'Time recorded':fmt(d.seconds)+' / 20m';const p=$('#dm-time-progress');if(p)p.value=Math.min(GOAL,d.seconds)}
     const finish=$('#dm-finish');if(finish)finish.hidden=!ready();
   }
   function touch(){tick();lastAction=Date.now()}
@@ -47,9 +48,9 @@
     const button=d.finished?'View today’s result':c?'Continue learning':'Start today’s lesson';
     const node=document.createElement('section');node.className='card dm-home';node.id='daily-learning-mission';
     node.innerHTML='<div class="dm-home-head"><div><span class="dm-kicker">ISLAMIC STUDIES · DAILY MISSION</span><h1>Today’s learning</h1><p>Chapter '+esc(l.ch)+' · '+esc(l.title)+'</p></div><img src="img/mascot/reading.webp" alt="Your learning buddy"></div>'+
-      '<div class="dm-home-progress"><strong>'+fmt(d.seconds)+' / 20 min</strong><progress value="'+Math.min(GOAL,d.seconds)+'" max="'+GOAL+'"></progress></div>'+
+      (embedded?'':'<div class="dm-home-progress"><strong>'+fmt(d.seconds)+' / 20 min</strong><progress value="'+Math.min(GOAL,d.seconds)+'" max="'+GOAL+'"></progress></div>')+
       '<div class="dm-path">'+STEPS.map((x,i)=>'<div><span>'+String(i+1)+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
-      '<p class="dm-help">Read and listen, practise, recall, then check what you understood. Aim for 20 minutes of active learning; you can pause any time.</p>'+
+      '<p class="dm-help">Read and listen, practise, recall, then check what you understood. '+(embedded?'Learn at your pace. You can pause or stop any time.':'Aim for 20 minutes of active learning; you can pause any time.')+'</p>'+
       '<div class="dm-home-actions"><a class="btn" id="dm-start" href="'+(d.finished?'#/mission/results':'#/mission')+'">'+button+' →</a><a class="btn alt" href="#/mission/results">My results</a><a class="btn alt" href="#/journey">All chapters</a></div>';
     return node;
   }
@@ -66,7 +67,7 @@
     const accuracy=d.attempted?Math.round(100*d.firstCorrect/d.attempted):0;
     const review=d.review.slice(-12).reverse();
     pageShell('<section class="card dm-results"><span class="dm-kicker">TODAY’S ISLAMIC STUDIES</span><h1>'+(d.finished?'Mission completed!':'Learning results')+'</h1>'+
-      '<div class="dm-results-grid"><div><strong>'+fmt(d.seconds)+'</strong><span>Active learning</span></div><div><strong>'+d.firstCorrect+'/'+d.attempted+'</strong><span>First-attempt correct</span></div><div><strong>'+(d.attempted?accuracy+'%':'—')+'</strong><span>Accuracy</span></div><div><strong>'+d.recalled+'/'+d.recallTotal+'</strong><span>Self-reported recall</span></div></div>'+
+      '<div class="dm-results-grid"><div><strong>'+(embedded?'Recorded':fmt(d.seconds))+'</strong><span>Active learning</span></div><div><strong>'+d.firstCorrect+'/'+d.attempted+'</strong><span>First-attempt correct</span></div><div><strong>'+(d.attempted?accuracy+'%':'—')+'</strong><span>Accuracy</span></div><div><strong>'+d.recalled+'/'+d.recallTotal+'</strong><span>Self-reported recall</span></div></div>'+
       '<p>'+d.activities+' activities completed · '+d.lessons.length+' lessons finished today.</p>'+(d.badges?.length?'<p><b>Badges earned:</b> '+d.badges.map(esc).join(' · ')+'</p>':'')+
       '<h2>What to review</h2>'+(review.length?'<ul>'+review.map(q=>'<li><b>'+esc(q.question)+'</b><br><span>'+esc(q.answer)+'</span></li>').join('')+'</ul>':'<p class="muted">No missed answers recorded today.</p>')+
       '<h2>Next step</h2><p>'+(d.finished?'Well done. Come back tomorrow to continue '+(l?esc(l.title):'your chapter')+'.':'Continue the guided mission. You can take a break without losing your saved progress.')+'</p>'+
@@ -75,7 +76,7 @@
   function frame(content,footer,phaseLabel){
     const c=current(), d=day(),l=lesson();
     const index=STEPS.findIndex(s=>s[0]===c.phase);
-    pageShell('<section class="dm-session" aria-label="Guided Islamic Studies lesson"><header class="dm-session-head"><div class="dm-top"><a class="btn alt sm" href="#/mission/results">Pause</a><div><span class="dm-kicker">'+esc(l.code)+' · '+esc(phaseLabel||STEPS[Math.max(index,0)][1])+'</span><strong>'+esc(l.title)+'</strong></div><span id="dm-time">'+fmt(d.seconds)+' / 20m</span></div><progress id="dm-time-progress" max="'+GOAL+'" value="'+Math.min(GOAL,d.seconds)+'"></progress><div class="dm-steps" aria-label="Lesson stages">'+STEPS.map((s,i)=>'<span class="'+(i===index?'current':i<index?'done':'')+'">'+s[1]+'</span>').join('')+'</div></header><div class="dm-content" id="dm-content">'+content+'</div><footer class="dm-actions">'+footer+'<button class="btn alt sm" id="dm-finish" '+(ready()?'':'hidden')+'>Finish today</button></footer></section>');
+    pageShell('<section class="dm-session" aria-label="Guided Islamic Studies lesson"><header class="dm-session-head"><div class="dm-top"><a class="btn alt sm" href="#/mission/results">Pause</a><div><span class="dm-kicker">'+esc(l.code)+' · '+esc(phaseLabel||STEPS[Math.max(index,0)][1])+'</span><strong>'+esc(l.title)+'</strong></div><span id="dm-time" '+(embedded?'hidden':'')+'>'+(embedded?'Time recorded':fmt(d.seconds)+' / 20m')+'</span></div><progress '+(embedded?'hidden':'')+' id="dm-time-progress" max="'+GOAL+'" value="'+Math.min(GOAL,d.seconds)+'"></progress><div class="dm-steps" aria-label="Lesson stages">'+STEPS.map((s,i)=>'<span class="'+(i===index?'current':i<index?'done':'')+'">'+s[1]+'</span>').join('')+'</div></header><div class="dm-content" id="dm-content">'+content+'</div><footer class="dm-actions">'+footer+'<button class="btn alt sm" id="dm-finish" '+(ready()?'':'hidden')+'>Finish today</button></footer></section>');
     const f=$('#dm-finish');if(f)f.onclick=()=>{tick();if(!ready())return;d.finished=true;d.finishedAt=Date.now();active=false;save();if(typeof lqDay==='function'){lqDay().learn=1;save()}go('#/mission/results')};
   }
   function resetPhase(phase){
@@ -110,7 +111,7 @@
     const assessed=['quiz','fill','star','review'].includes(c.phase)?'<p><b>'+c.first+' / '+c.bank.length+'</b> correct on your first attempt.</p>':'';
     const title=passed?'Activity complete!':'Let’s review what was difficult';
     const misses=c.missed.length?'<p>We’ll practise the ideas you missed again.</p>':'';
-    frame('<div class="dm-win"><img src="img/mascot/'+(passed?'proud':'thinking')+'.webp" alt=""><h2>'+title+'</h2>'+assessed+misses+'<p class="muted">'+fmt(d.seconds)+' of active learning today. '+(ready()?'Your daily target is reached.':'Keep learning at your pace.')+'</p></div>','<button class="btn" id="dm-next">'+(c.phase==='star'?(passed?'Next lesson':'Review missed questions'):'Next activity')+' →</button>','Activity result');
+    frame('<div class="dm-win"><img src="img/mascot/'+(passed?'proud':'thinking')+'.webp" alt=""><h2>'+title+'</h2>'+assessed+misses+'<p class="muted">'+(embedded?'Keep learning at your pace.':fmt(d.seconds)+' of active learning today. '+(ready()?'Your daily target is reached.':'Keep learning at your pace.'))+'</p></div>','<button class="btn" id="dm-next">'+(c.phase==='star'?(passed?'Next lesson':'Review missed questions'):'Next activity')+' →</button>','Activity result');
     $('#dm-next').onclick=advancePhase;
   }
   function readingPages(code){
