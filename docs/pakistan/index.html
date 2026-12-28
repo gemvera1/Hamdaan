@@ -933,6 +933,7 @@ function rankPreview(n){let rank=RANKS.find(r=>r.n===n);if(rank)showRank(rank,tr
 function mascotTap(){
  if(!buddyEnabled())return;let now=Date.now();quickMascotTaps=now-lastMascotTap<1500?quickMascotTaps+1:1;lastMascotTap=now;mascotTaps++;
  if(validMode()==='quiet'){mascotReact('happy','Hello! Ready when you are.',true,true);return}
+ if(S.mascot==='sunflower'&&(quickMascotTaps>=5||mascotTaps%5===0)){const angry=quickMascotTaps>=6,id='sunflower-'+(angry?(quickMascotTaps>=10?'rage':'angry'):'noob');buddyCurrent=makeReaction(angry?'frustrated':'play',angry?'Whoa, tickles! Give me a moment!':'Hehe, cheeky noob! Just teasing!',true,id);buddyPending=buddyCurrent;trackPose(id);updateCoach();scheduleCompanionIdle();return;}
  let role=quickMascotTaps>=6?'frustrated':mascotTaps%5===0?'silly':['celebrate','play','correct','wow'][mascotTaps%4];
  let message=quickMascotTaps>=6?'Whoa, tickles! Give me a moment!':mascotTaps%5===0?'Hehe! You found my silly side!':'Shabash! Let’s do this together!';
  mascotReact(role,message,true,true);scheduleCompanionIdle()

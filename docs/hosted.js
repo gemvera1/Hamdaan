@@ -1,4 +1,4 @@
-import {bindMascot} from "./mascot.js?v=3";
+import {bindMascot} from "./mascot.js?v=4";
 import {connectAccount} from "./account-login.js";
 import {startPreview} from "./preview.js?v=18";
 import {localDay} from "./study-time.js?v=5";

@@ -41,9 +41,12 @@ const turns = {};
 let next = null, row = 0, miss = 0, taps = 0, quick = 0, lastTap = 0, idle, shown = '', intro = false;
 // pictures with their own background are shown as rounded cards
 const CARDS = ['pro2', 'master', 'legend', 'beggar', 'forgive', 'hiding', 'nervous', 'shades', 'crossed', 'tongue'];
+const isSunflower=()=>{try{return (document.documentElement.dataset.missionMascot||localStorage.getItem('mission-control.mascot'))==='sunflower'}catch{return false}};
+const sunflowerMoods={happy:'happy',party:'party',think:'puzzled',proud:'proud',read:'reading',wow:'wow',calm:'shades',strong:'strong',yum:'happy',pro:'pro',write:'reading',angry:'angry',no:'puzzled',zombie:'sleepy',crash:'wow',puzzled:'puzzled',forgive:'happy',hiding:'puzzled',nervous:'puzzled',shades:'shades',crossed:'strong',tongue:'tease',dance:'party',jump:'party',confused:'puzzled',sad:'sad',dizzy:'wow',sleepy:'sleepy',tease:'tease',smirk:'smirk',beggar:'noob',pro2:'pro2',master:'master',legend:'legend',noob:'noob',rage:'rage'};
+const artFor=mood=>isSunflower()?'../sunflower/'+(sunflowerMoods[mood]||'happy')+'.webp':PIC[mood];
 const show = (guide, mood, line) => {
   const img = guide.querySelector('img');
-  img.src = PIC[mood];
+  img.src = artFor(mood);
   img.classList.toggle('as-card', CARDS.includes(mood));
   guide.querySelector('span').textContent = line;
 };
@@ -73,7 +76,7 @@ function react(good) {
   const goal = [10, 20, 30, 50].find(n => n > row && n - row <= 3);
   next = [mood, pick(SAY[mood]) + (good && goal ? ` ${goal - row} more to ${RANKS[goal][1]}` : '')];
   set(...next);
-  if (RANKS[row]) WG.celebrate?.(`🏆 ${RANKS[row][1]}`, `${row} right answers in a row! شاباش!`, PIC[RANKS[row][0]]);
+  if (RANKS[row]) WG.celebrate?.(`🏆 ${RANKS[row][1]}`, `${row} right answers in a row! شاباش!`, artFor(RANKS[row][0]));
 }
 WG.mascot = set;
 WG.react = react;
@@ -111,6 +114,10 @@ function makeBuddy(mood, line) {
     quick = now - lastTap < 1500 ? quick + 1 : 1;
     lastTap = now;
     taps++;
+    if (isSunflower()) {
+      if (quick >= 6) return set(quick >= 10 ? 'rage' : 'angry', 'Whoa, tickles! Give me a moment!');
+      if (quick === 5 || taps % 5 === 0) return set('noob', 'Hehe, cheeky noob! Just teasing!');
+    }
     if (quick >= 6) return set('angry', 'Hmph! Stop poking me!');
     if (taps % 5 === 0) return set(['tease', 'smirk', 'tongue'][(taps / 5 - 1) % 3], 'Hehe, just teasing!');
     set(pick(['party', 'dance', 'jump']), 'شاباش! You can do it!'); WG.speakUrdu('شاباش', 'shabash');
@@ -149,11 +156,11 @@ new MutationObserver(() => {
 // a different welcome each time on the practice menu, and a fitting pose at the end
 const lobby = document.getElementById('session-lobby'), complete = document.getElementById('session-complete');
 new MutationObserver(() => {
-  if (!lobby.classList.contains('hidden')) lobby.querySelector('.hero-buddy').src = PIC[pick(['happy', 'dance', 'jump', 'proud'])];
+  if (!lobby.classList.contains('hidden')) lobby.querySelector('.hero-buddy') .src = artFor(pick(['happy', 'dance', 'jump', 'proud']));
 }).observe(lobby, { attributes: true, attributeFilter: ['class'] });
 new MutationObserver(() => {
   if (complete.classList.contains('hidden')) return;
   const score = parseInt(document.getElementById('complete-accuracy').textContent, 10);
-  complete.querySelector('.hero-buddy').src = PIC[score >= 90 ? 'strong' : score >= 60 ? 'dance' : 'calm'];
+  complete.querySelector('.hero-buddy').src = artFor(score >= 90 ? 'strong' : score >= 60 ? 'dance' : 'calm');
 }).observe(complete, { attributes: true, attributeFilter: ['class'] });
 })();

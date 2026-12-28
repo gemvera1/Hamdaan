@@ -83,7 +83,7 @@ export function bindMascot(frame, assets) {
   const key = "mission-control.mascot";
   let observer;
   let currentDoc;
-  let turn = 0;
+  let turn = 0, taps = 0, quick = 0, lastTap = 0;
   let timer;
   let mood = "happy";
   let selected = "red";
@@ -120,6 +120,13 @@ export function bindMascot(frame, assets) {
   }
   function tap() {
     const options = looks[selector.value];
+    const now = Date.now();
+    quick = now - lastTap < 1500 ? quick + 1 : 1;
+    lastTap = now; taps++;
+    if (selector.value === 'sunflower') {
+      if (quick >= 6) { pose(quick >= 10 ? 'rage' : 'angry', 'Whoa, tickles! Give me a moment!'); return; }
+      if (quick === 5 || taps % 5 === 0) { pose('noob', 'Hehe, cheeky noob! Just teasing!'); return; }
+    }
     const next = options[turn++ % options.length];
     pose(next,words[next] || next.charAt(0).toUpperCase() + next.slice(1) + "!");
   }
@@ -185,7 +192,7 @@ export function bindMascot(frame, assets) {
   }
   selector.addEventListener("change",() => {
     try { localStorage.setItem(key,selector.value); } catch {}
-    turn = 0;
+    turn = taps = quick = lastTap = 0;
     pose("happy");
   });
   talk.addEventListener("click",tap);
