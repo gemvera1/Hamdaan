@@ -1,6 +1,6 @@
 import {bindMascot} from "./mascot.js?v=4";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=20";
+import {startPreview} from "./preview.js?v=21";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
@@ -26,7 +26,7 @@ function showSession(user) {
   if (!user || started) return;
   sessionUid = user.uid;
   started = true;
-  startPreview(subjects);
+  startPreview(subjects,{parentAllowed:true});
   window.missionShell.googleSession = () => sessionUid;
 }
 const cdn = "https://www.gstatic.com/firebasejs/10.12.2/";
