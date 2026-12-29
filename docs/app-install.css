@@ -1,0 +1,19 @@
+#privacy-footer .app-footer-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px}
+#app-install-button{font-size:.9rem;border-color:var(--accent);color:var(--accent);background:var(--card);padding-inline:14px}
+#app-install-dialog{width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 20px 70px #001c1740}
+#app-install-dialog::backdrop{background:#041d19a6}
+#app-install-dialog .app-install-heading{display:flex;align-items:center;gap:14px;margin:0 0 15px}
+#app-install-dialog .app-install-heading img{width:64px;height:64px;border-radius:17px;flex:none}
+#app-install-dialog h2{font-size:1.35rem;line-height:1.2}
+#app-install-dialog p,#app-install-dialog li{font-size:.96rem;line-height:1.45}
+#app-install-dialog ol{padding-inline-start:24px;margin:12px 0}
+#app-install-dialog .app-close{width:100%;background:var(--accent);color:white;border-color:var(--accent);margin-top:16px}
+#app-install-dialog .app-copy-link{width:100%;margin-top:10px}
+#app-install-dialog .app-install-note{font-size:.82rem;margin-top:12px;color:var(--muted)}
+@media(display-mode:standalone){
+  #app-install-button{display:none!important}
+  #top-bar{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  body:has(#lesson[hidden]) main{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  #privacy-footer{padding-bottom:max(18px,env(safe-area-inset-bottom,0px))!important}
+  #subject-frame{height:calc(100dvh - var(--lesson-offset,64px) - env(safe-area-inset-bottom,0px))}
+}
