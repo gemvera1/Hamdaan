@@ -70,46 +70,83 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
 
 
 async function experience(admin,change){
- const dash=document.getElementById('dashboard');
- const modes=adventureLabels;
- let current=Object.hasOwn(modes,localStorage.getItem('hamdaan.homeStyle'))?localStorage.getItem('hamdaan.homeStyle'):'classic';
- function apply(mode){current=mode;change(mode)}
- apply(current);
+ const dash=document.getElementById('dashboard'),modes=adventureLabels;
+ const sharedKey='hamdaan.homeStyle',localKey='hamdaan.homeStyle.local';
+ const valid=mode=>typeof mode==='string'&&Object.hasOwn(modes,mode);
+ const getSaved=key=>{try{return localStorage.getItem(key)}catch{return null}};
+ const put=(key,value)=>{try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}};
+ let shared=valid(getSaved(sharedKey))?getSaved(sharedKey):'classic';
+ let override=valid(getSaved(localKey))?getSaved(localKey):null;
+ let current=null,api,ref,request=0,connected=false,pending=false;
+ function apply(mode){if(!valid(mode)||mode===current)return;current=mode;change(mode)}
+ apply(override||shared);
 
- const menu=document.createElement('select'),note=document.createElement('small');
+ // The appearance is deliberately independent of the cloud write. A local
+ // override is explicit, survives reload, and never claims to be shared.
+ const device=document.createElement('details');device.id='experience-device-control';
+ const summary=document.createElement('summary');summary.textContent='Dashboard appearance on this device';
+ const deviceLabel=document.createElement('label');deviceLabel.htmlFor='experience-local-choice';deviceLabel.textContent='Theme on this browser';
+ const localMenu=document.createElement('select');localMenu.id='experience-local-choice';
+ localMenu.add(new Option('Follow parent’s shared theme','follow'));
+ for(const [k,v] of Object.entries(modes))localMenu.add(new Option(v,k));
+ const deviceNote=document.createElement('small');deviceNote.setAttribute('role','status');
+ device.append(summary,deviceLabel,localMenu,deviceNote);dash.append(device);
+
+ const menu=document.createElement('select');menu.id='experience-shared-choice';
+ const note=document.createElement('small');note.setAttribute('role','status');
+ const retry=document.createElement('button');retry.type='button';retry.textContent='Retry sharing this theme';retry.hidden=true;
+ const follow=document.createElement('button');follow.type='button';follow.textContent='Use shared theme on this device';follow.hidden=true;
+ const preview=document.createElement('button');preview.type='button';preview.textContent='Open selected theme';preview.onclick=()=>document.querySelector('.apr-tabs button:first-child')?.click();
  if(admin){
-   const label=document.createElement('label');label.id='experience-control';label.textContent='Dashboard experience';
-   for(const [k,v] of Object.entries(modes))menu.add(new Option(v,k));
-   menu.value=current;menu.disabled=true;note.setAttribute('role','status');note.textContent='Connecting to shared settings…';
-   label.append(menu,note);document.querySelector('#pace-parent .pace-parent-heading').after(label);
+  const panel=document.createElement('div');panel.id='experience-control';
+  const label=document.createElement('label');label.htmlFor=menu.id;label.textContent='Dashboard experience';
+  for(const [k,v] of Object.entries(modes))menu.add(new Option(v,k));
+  panel.append(label,menu,note,preview,retry,follow);document.querySelector('#pace-parent .pace-parent-heading').after(panel);
  }
- const failed=()=>{menu.disabled=true;note.textContent='Cannot sync right now. Reconnect and reload to try again.'};
+ function render(message){
+  localMenu.value=override||'follow';menu.value=current||shared;
+  deviceNote.textContent=override?'Local choice: '+modes[override]+'. Other devices can follow the parent’s shared theme ('+modes[shared]+').':'Following the shared theme: '+modes[shared]+'. You can choose a local appearance here without changing anyone else’s device.';
+  retry.hidden=!override||pending;follow.hidden=!override;
+  if(admin)note.textContent=message||(override?'Applied on this browser: '+modes[override]+'. Shared theme remains '+modes[shared]+'.':connected?'Shared theme: '+modes[shared]+' across devices.':'Using last saved theme. Shared settings are not connected.');
+ }
+ render();
+ function localChoice(mode){
+  ++request;pending=false;override=valid(mode)?mode:null;put(localKey,override);apply(override||shared);render();
+ }
+ localMenu.onchange=()=>localChoice(localMenu.value);
+ follow.onclick=()=>localChoice(null);
+ function receive(mode){
+  if(!valid(mode))return;shared=mode;put(sharedKey,mode);if(!override)apply(shared);render(pending?'Applied on this browser. Waiting for the shared save.':undefined);
+ }
+ function failed(){connected=false;render(override?'Theme is applied here. Shared settings are unavailable; other devices have not been changed.':'Shared settings are unavailable. You can still choose a theme on this device.')}
+ async function tryShare(mode){
+  if(!admin||!valid(mode))return;
+  const attempt=++request;override=mode;put(localKey,mode);apply(mode);pending=!!(api&&ref&&connected);
+  render(pending?'Applied here. Saving this theme for all devices…':'Applied here. Shared settings are unavailable, so this choice is local.');
+  if(!pending)return;
+  try{
+   // The server retains its existing authorization and validation. Do not
+   // bypass a denied write by using another record or changing permissions.
+   await api.setDoc(ref,{mode});
+   if(attempt!==request)return;
+   pending=false;shared=mode;put(sharedKey,mode);override=null;put(localKey,null);apply(mode);
+   render('Saved for all devices: '+modes[mode]+'. Return to Learn to see the new theme.');
+  }catch(error){
+   if(attempt!==request)return;
+   pending=false;const denied=error?.code==='permission-denied'||error?.code==='firestore/permission-denied';
+   render(denied?'Theme applied on this browser. Firebase rejected the shared setting; other devices are unchanged.':'Theme applied on this browser. The shared save failed; other devices are unchanged.');
+  }
+ }
+ menu.onchange=()=>void tryShare(menu.value);retry.onclick=()=>{if(override)void tryShare(override)};
  try{
-   const [appApi,dbApi]=await Promise.all([import(cdn+'firebase-app.js'),import(cdn+'firebase-firestore.js')]);
-   const app=appApi.getApps().length?appApi.getApp():appApi.initializeApp(window.WG.FIREBASE);
-   const ref=dbApi.doc(dbApi.getFirestore(app),'dashboardSettings','experience');
-   let saving=false;
-   function receive(mode){
-     if(!Object.hasOwn(modes,mode))return;
-     try{localStorage.setItem('hamdaan.homeStyle',mode)}catch{}
-     if(current!==mode)apply(mode);
-     menu.value=mode;
-   }
-   dbApi.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-     if(snap.metadata.hasPendingWrites||saving)return;
-     if(snap.metadata.fromCache){failed();return}
-     receive(snap.data()?.mode??'classic');menu.disabled=false;
-     note.textContent='Shared across all devices, including guest dashboards.';
-   },failed);
-   if(admin)menu.onchange=async()=>{
-     const mode=menu.value;if(saving||menu.disabled||!Object.hasOwn(modes,mode))return;
-     saving=true;menu.disabled=true;note.textContent='Saving for all devices…';
-     try{
-       await dbApi.setDoc(ref,{mode});receive(mode);
-       note.textContent='Saved for all devices. Return to adventures to play.';
-     }catch{menu.value=current;note.textContent='Change failed. Check your connection and admin sign-in.'}
-     finally{saving=false;menu.disabled=false}
-   };
+  const [appApi,dbApi]=await Promise.all([import(cdn+'firebase-app.js'),import(cdn+'firebase-firestore.js')]);
+  const app=appApi.getApps().length?appApi.getApp():appApi.initializeApp(window.WG.FIREBASE);
+  api=dbApi;ref=dbApi.doc(dbApi.getFirestore(app),'dashboardSettings','experience');
+  dbApi.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+   if(snap.metadata?.hasPendingWrites)return;
+   if(snap.metadata?.fromCache){failed();return}
+   connected=true;receive(snap.data()?.mode??'classic');
+  },failed);
  }catch{failed()}
 }
 

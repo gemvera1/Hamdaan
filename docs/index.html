@@ -5,7 +5,7 @@ html[data-mission-guest="true"] #login{display:none!important}
 html[data-mission-guest="true"]:not([data-mission-ready]) #privacy-footer{display:none!important}
 #dashboard.alt:not(.pace-parent-mode)>:is(.dash-hero,.dash-subjects,#pace-today),#dashboard.pace-parent-mode #experience{display:none!important}
 #lesson:not([hidden])~#privacy-footer,body:has(#lesson:not([hidden]))>#privacy-footer{display:none!important}
-#experience-control{display:grid;gap:8px;margin:14px 0}#experience-control select{padding:12px;font:inherit;border-radius:12px;background:var(--card);color:var(--ink)}
+#experience-control{display:grid;gap:8px;margin:14px 0}#experience-control select,#experience-device-control select{padding:10px 12px;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:100%}#experience-control button{min-height:44px}#experience-device-control{margin-top:4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0 12px;align-self:stretch}#experience-device-control summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.86rem;font-weight:650}#experience-device-control summary:after{content:" +";margin-left:auto}#experience-device-control[open] summary:after{content:" −"}#experience-device-control[open]{padding-bottom:12px}#experience-device-control label,#experience-device-control select,#experience-device-control small{display:block;width:100%;margin-top:6px}#experience-device-control label,#experience-device-control small{font-size:.79rem;color:var(--muted)}#dashboard[data-progress-view=parent] #experience-device-control{display:none!important}
 </style><script src="guest-storage.js?v=20261229-recovery1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -98,7 +98,7 @@ html[data-mission-guest="true"]:not([data-mission-ready]) #privacy-footer{displa
 <footer id="privacy-footer" style="text-align:center;padding:8px 16px 18px"><a href="privacy.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;min-height:44px;align-items:center;color:inherit;text-decoration:underline">Privacy and grown-up information</a></footer>
 <script>window.WG = {};</script>
 <script src="firebase-web.js?v=20261229-audit4"></script>
-<script type="module" src="hosted.js?v=20261229-voyages1"></script>
+<script type="module" src="hosted.js?v=20261229-theme-fix1"></script>
 </body>
 </html>
 
