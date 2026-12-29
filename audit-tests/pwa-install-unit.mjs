@@ -12,7 +12,7 @@ for(const icon of manifest.icons){
   assert.equal(data.readUInt32BE(16),w);
   assert.equal(data.readUInt32BE(20),h);
 }
-assert.match(read('index.html'),/rel="manifest" href="manifest.webmanifest"/);
+assert.match(read('index.html'),/rel="manifest" href="manifest\.webmanifest(?:\?[^"]*)?"/);
 assert.match(read('index.html'),/src="hosted.js\?v=20261229-theme-fix1"/);
 for(const subject of ['islamic-studies','urdu','math-explorer','pakistan','wonderlab','english']){
   assert.ok(fs.existsSync('docs/'+subject+'/index.html'));
