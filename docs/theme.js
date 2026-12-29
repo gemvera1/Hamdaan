@@ -1,3 +1,4 @@
+import {adventureThemes} from "./adventure-modes.js?v=20261229-voyages1";
 const presets = {
   light:    {page:"#f3f7f5",card:"#ffffff",soft:"#eaf1ee",raised:"#dde8e3",line:"#cfdcd6",ink:"#14302a",muted:"#3d5a52",accent:"#0a7a5c",wash:"#d9f3ea",fill:"#0a7a5c"},
   cream:    {page:"#f6efe0",card:"#fffaf0",soft:"#f1e7d0",raised:"#e8dabb",line:"#dccfae",ink:"#3b2f1e",muted:"#5a4a33",accent:"#0a6b50",wash:"#dcefdc",fill:"#0a6b50"},
@@ -75,8 +76,8 @@ export function bindTheme(frame) {
   catch {}
   selector.value = Object.hasOwn(presets,saved) ? saved : "light";
   let active,mode='classic';
-  const choiceFor=()=>mode==='star'?'dusk':mode==='grow'?'mint':selector.value;
-  const palette=()=>mode==='classic'?presets[selector.value]:mode==='star'?{...presets.dusk,page:'#101333',card:'#202650',soft:'#303766',raised:'#343977',line:'#535d92',accent:'#99ddff',fill:'#5c44bc',wash:'#34356c'}:{...presets.mint,page:'#eff5dc',card:'#fffef4',soft:'#e2f2d6',line:'#c1d7b3',fill:'#196445',accent:'#186341'};
+  const choiceFor=()=>adventureThemes[mode]?.choice||(mode==='star'?'dusk':mode==='grow'?'mint':selector.value);
+  const palette=()=>adventureThemes[mode]?.palette||(mode==='classic'?presets[selector.value]:mode==='star'?{...presets.dusk,page:'#101333',card:'#202650',soft:'#303766',raised:'#343977',line:'#535d92',accent:'#99ddff',fill:'#5c44bc',wash:'#34356c'}:{...presets.mint,page:'#eff5dc',card:'#fffef4',soft:'#e2f2d6',line:'#c1d7b3',fill:'#196445',accent:'#186341'});
   function applySubject() {
     if (!active) return;
     try {

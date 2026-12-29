@@ -1,0 +1,215 @@
+/* Racing Circuit -- a complete dashboard skin, independent of the original themes.
+   The actual activity, navigation, selected mascot and curriculum ratios remain shared. */
+html[data-adventure=race] {
+  --sky: #202f3a;
+  --glow: #0c956c;
+  --action: #84e3aa;
+  --txt: #102f25;
+  --scenery: linear-gradient(90deg,#20303b 0%,#20303bf0 42%,#20303b9e 57%,#20303b12 100%), url("hero.svg") right center / auto 100% no-repeat;
+  --race-gold: #f8cc63;
+  --race-red: #d03945;
+  --race-carbon: repeating-linear-gradient(135deg,#30404a 0 1px,#24343e 1px 4px);
+}
+html[data-adventure=race] body:not([data-mission-subject]) {
+  background-image: radial-gradient(ellipse at 50% 10%,#f8fbfce6,transparent 64%),linear-gradient(110deg,#cfdce2,#eef3f4 38%,#e4ebee 70%,#cfdce2);
+  background-attachment: fixed;
+}
+/* Metallic cockpit header with the high-contrast red/gold circuit livery. */
+html[data-adventure=race] #top-bar {
+  background: var(--race-carbon);
+  color:#f7faf9;
+  border-color:#4e6874;
+  box-shadow:0 3px 7px #132d3938;
+}
+html[data-adventure=race] #top-bar .header-inner {position:relative}
+html[data-adventure=race] #top-bar .brand {color:#f8fbf7}
+html[data-adventure=race] #top-bar .brand-group {position:relative;z-index:1}
+html[data-adventure=race] #top-bar .brand-group::after {
+  content:"";display:block;position:absolute;pointer-events:none;
+  right:-28px;top:-6px;bottom:-6px;width:19px;
+  transform:skew(-28deg);
+  background:linear-gradient(90deg,#b42e36 0 32%,#e6c25b 32% 55%,#aebec3 55% 68%,transparent 68%);
+  opacity:.75;
+}
+html[data-adventure=race] #top-bar :is(label,small) {color:#f0f4f4}
+html[data-adventure=race] #top-bar :is(select,button):not(#mascot-tap):not(#logout) {
+  color:#f4f7f4;background:#2c404b;border-color:#718a96;
+}
+html[data-adventure=race] #top-bar #logout {
+  background:linear-gradient(#e3605b,#a51d2c);
+  border:1px solid #ff9c86;color:#fff;border-radius:9px;box-shadow:inset 0 0 0 2px #741b2638;
+}
+/* The learner/progress/parent tabs remain actual buttons. The selected tab is
+   a characteristic red start-light, not an unlabelled decoration. */
+html[data-adventure=race] .apr-tabs button {
+  color:#f8fcfb;background:var(--race-carbon);
+  border:1px solid #8498a1;border-radius:9px;
+  box-shadow:inset 0 0 0 2px #0e26386b,0 2px 4px #132c372b;
+}
+html[data-adventure=race] .apr-tabs button[aria-current=page] {
+  color:#fff;background:linear-gradient(155deg,#d9675c,#9f202d);
+  border-color:#b2801f;box-shadow:inset 0 0 0 1px #f7cc65,inset 0 -3px #73232c,0 2px 5px #90222a4d;
+}
+html[data-adventure=race] #experience .scene {
+  background:var(--scenery);
+  border:2px solid #8095a0;
+  border-radius:15px;
+  box-shadow:0 0 0 3px #31434e,0 8px 17px #21354147;
+  color:#f8fbfa;
+  min-height:clamp(245px,25vw,365px);
+  padding:clamp(22px,3.1vw,44px) 5% 57px;
+}
+html[data-adventure=race] #experience .scene::before {
+  inset:0;z-index:-1;
+  background-image:
+    linear-gradient(135deg,#f5f0d7 0 9%,#253640 9% 18%,#dfc155 18% 24%,#ca3542 24% 30%,transparent 30%),
+    linear-gradient(315deg,#f5f0d7 0 8%,#253640 8% 16%,#dfc155 16% 22%,#ca3542 22% 28%,transparent 28%);
+  background-size:140px 70px;
+  background-position:top left,bottom right;
+  background-repeat:no-repeat;
+}
+html[data-adventure=race] #experience .scene::after {
+  inset:8px;z-index:-1;border:1px solid #8299a262;border-radius:10px;
+}
+html[data-adventure=race] #experience .brief {
+  position:relative;z-index:2;width:62%;
+}
+html[data-adventure=race] #experience .brief :is(h1,p) {color:#f7fbf8;text-shadow:0 2px 4px #13252b9e}
+html[data-adventure=race] #experience .brief small {
+  display:inline-block;padding:3px 8px;font-size:clamp(.69rem,1.1vw,.82rem);
+  line-height:1.4;letter-spacing:1.3px;color:#f9dfa2;border:1px solid #738e99;border-radius:5px;
+  background:#293c46ed;
+}
+html[data-adventure=race] #experience .brief h1 {font-weight:850;letter-spacing:-.04em;line-height:1.05}
+html[data-adventure=race] #experience .brief p {color:#eef5f5}
+html[data-adventure=race] #experience .actions button {
+  min-height:44px;color:#f5fbf8;background:#293d49;border:1px solid #a6b8be;
+  border-radius:7px;box-shadow:inset 0 0 0 1px #0f242c5e;
+}
+html[data-adventure=race] #experience .actions .start {
+  color:#102c21;background:linear-gradient(#a1ecc0,#6cda97);
+  border:1px solid #8ef3b5;box-shadow:0 0 9px #72eda544,inset 0 -3px #14754738;
+}
+html[data-adventure=race] #experience .actions button:last-child {
+  color:#352704;background:linear-gradient(#ffdd87,#e7aa39);
+  border-color:#fceb9a;box-shadow:inset 0 -3px #9b5e113a;
+}
+html[data-adventure=race] #experience .guide {
+  width:32%;height:77%;right:5%;top:5%;z-index:1;
+  isolation:isolate;
+}
+html[data-adventure=race] #experience .guide img {
+  position:relative;z-index:1;object-fit:contain;
+  filter:drop-shadow(0 5px 0 #1d34436b) drop-shadow(0 12px 12px #122a33a3);
+}
+html[data-adventure=race] #experience .guide::before {
+  content:"";position:absolute;inset:18% 62% 5% -8%;
+  background:url("flag.svg") center / contain no-repeat;transform:rotate(-11deg);z-index:0;
+  pointer-events:none;
+}
+html[data-adventure=race] #experience .guide::after {
+  content:"";position:absolute;width:34%;height:23%;right:-5%;bottom:0;
+  background:url("helmet.svg") center / contain no-repeat;pointer-events:none;z-index:2;
+  filter:drop-shadow(0 2px 4px #10253185);
+}
+html[data-adventure=race] #experience .journey-caption {
+  color:#eef8f2;margin-top:14px;font-size:.79rem;font-weight:750;letter-spacing:.03em;
+}
+html[data-adventure=race] #experience .trail {
+  left:5%;right:5%;bottom:21px;height:12px;background:#192b35;
+  border:1px solid #9ab0b5;border-radius:4px;box-shadow:inset 0 2px 4px #0e2026;
+}
+html[data-adventure=race] #experience .trail div {
+  background:repeating-linear-gradient(90deg,#6ddd9e 0 14px,#80ebb04d 14px 16px),linear-gradient(90deg,#28b97c,#9cf0b8);
+  box-shadow:0 0 7px #5ce99e80;border-radius:3px;min-width:0;
+}
+html[data-adventure=race] #experience .trail b {
+  color:#f4f4e4;font-size:22px;filter:drop-shadow(0 2px 3px #182e35);
+}
+/* Each course is an original racing illustration instead of recoloured subject
+   thumbnails. The DOM still carries the original subject label and fallback img. */
+html[data-adventure=race] #experience .places button[data-world=math] {--race-art:url("math.svg")}
+html[data-adventure=race] #experience .places button[data-world=science] {--race-art:url("science.svg")}
+html[data-adventure=race] #experience .places button[data-world=english] {--race-art:url("english.svg")}
+html[data-adventure=race] #experience .places button[data-world=urdu] {--race-art:url("urdu.svg")}
+html[data-adventure=race] #experience .places button[data-world=islamic] {--race-art:url("islamic.svg")}
+html[data-adventure=race] #experience .places button[data-world=pakistan] {--race-art:url("pakistan.svg")}
+html[data-adventure=race] #experience .places button {
+  border:2px solid #80929b;border-radius:12px;
+  background:
+    linear-gradient(132deg,transparent 0 83%,#c33442 83% 86%,#e1c761 86% 88%,transparent 88%) bottom left / 45px 28px no-repeat,
+    repeating-linear-gradient(135deg,#30404a 0 1px,#263740 1px 4px);
+  color:#f8fafa;gap:8px;padding-bottom:12px;box-shadow:0 3px 7px #223b4545;
+}
+html[data-adventure=race] #experience .places button[aria-pressed=true] {
+  border-color:#baf1c3;box-shadow:0 0 0 2px #1b8d62,0 4px 9px #224c4c2f;
+}
+html[data-adventure=race] #experience .land {
+  height:clamp(116px,12vw,176px);background-color:#a2bfc9;
+  background-image:var(--race-art);background-repeat:no-repeat;background-size:cover;background-position:center;
+  border-bottom:2px solid #6c828e;
+}
+html[data-adventure=race] #experience .land img {
+  opacity:0; /* source remains intact; original circuit vectors layer above it */
+}
+html[data-adventure=race] #experience .land i {
+  display:grid;place-items:center;bottom:6px;right:6px;width:28px;height:28px;
+  border-radius:50%;border:2px solid #304a50;background:#fff5d7;padding:1px;color:#26393d;
+  font-size:16px;line-height:1;
+}
+html[data-adventure=race] #experience .places strong {color:#fff;line-height:1.3;padding-inline:8px}
+html[data-adventure=race] #experience .place-progress {
+  display:flex;align-items:center;gap:8px;justify-content:space-between;width:86%;
+}
+html[data-adventure=race] #experience .place-progress .progress-value {color:#b1efc7;min-width:4ch;font-size:.8rem;text-align:right;white-space:nowrap}
+html[data-adventure=race] #experience .growth {
+  height:9px;background:#15242e;border:1px solid #849aa5;border-radius:4px;
+}
+html[data-adventure=race] #experience .place-progress .growth {width:auto;flex:1}
+html[data-adventure=race] #experience .growth span {
+  background:repeating-linear-gradient(90deg,#8ae5b1 0 9px,#4cc388 9px 11px);border-radius:3px;
+}
+html[data-adventure=race] #experience .pickline h2 {color:#152e39}
+html[data-adventure=race] #experience #filter {background:#eff5f5;color:#24404c;border-color:#8fa6ad}
+html[data-adventure=race] #experience :is(button,[role=button]):focus-visible,
+html[data-adventure=race] .apr-tabs button:focus-visible {outline:3px solid #e7aa38;outline-offset:3px}
+/* Retain the original worksheet fonts, readers, spacing and content. Only a
+   narrow, non-layout racing accent is added to subject frame cards and notebook. */
+html[data-adventure=race] body[data-mission-subject] :is(.mx-hero,.hero-gradient,.mx-chapter-banner,.sc-spread,.book-spread,.urdu-reader,.dm-reading) {
+  box-shadow:0 4px 9px #19313d24,inset 0 3px #c7474a!important;
+}
+html[data-adventure=race] #pace-session {
+  background:#293b46;color:#f9faf7;border-color:#8097a0;
+}
+html[data-adventure=race] #pace-session button {min-height:44px;color:#f7fcfa;background:#314957;border-color:#9aaeb4}
+html[data-adventure=race] #pace-session :is(#pace-pause,#pace-break):focus-visible {outline:2px solid #f6ce6e}
+@media(max-width:900px){
+  html[data-adventure=race] #top-bar .brand-group::after {display:none}
+}
+@media(max-width:650px){
+  html[data-adventure=race] #experience .scene {
+    background:linear-gradient(90deg,#20303b 0%,#20303df5 38%,#20303baf 57%,#20303b50 100%),url("hero.svg") right center / auto 100% no-repeat;
+    min-height:275px;padding:17px 14px 52px;border-radius:11px;
+  }
+  html[data-adventure=race] #experience .brief {width:100%}
+  html[data-adventure=race] #experience .brief h1,
+  html[data-adventure=race] #experience .brief p {width:65%}
+  html[data-adventure=race] #experience .brief small {max-width:65%;white-space:normal;letter-spacing:.5px}
+  html[data-adventure=race] #experience .brief p {font-size:15px;line-height:1.4;margin-bottom:12px}
+  html[data-adventure=race] #experience .guide {width:34%;height:42%;right:3%;top:10px}
+  html[data-adventure=race] #experience .guide::before {inset:21% 61% 14% -9%}
+  html[data-adventure=race] #experience .guide::after {right:0;bottom:2%;width:36%}
+  html[data-adventure=race] #experience .actions button {min-height:44px;padding:6px 9px;font-size:.84rem;line-height:1.2}
+  html[data-adventure=race] #experience .journey-caption {font-size:.73rem}
+  html[data-adventure=race] #experience .land {height:105px}
+  html[data-adventure=race] #experience .places button {gap:5px;padding-bottom:10px}
+  html[data-adventure=race] #experience .place-progress {width:90%;gap:4px}
+  html[data-adventure=race] #experience .place-progress .progress-value {font-size:.73rem}
+}
+@media(max-width:365px){
+  html[data-adventure=race] #experience .land {height:91px}
+  html[data-adventure=race] #experience .brief h1 {font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-adventure=race] #experience :is(button,img){animation:none!important;transition:none!important;transform:none!important}
+}

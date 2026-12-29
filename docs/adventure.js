@@ -1,3 +1,5 @@
+import {adventureThemes,adventureLabels} from './adventure-modes.js?v=20261229-voyages1';
+import {progressRows} from './progress-charts.js?v=20261229-charts1';
 import {activityEvents} from './progress-view.js?v=20261229-devices1';
 const paths={
  math:['Maths','Number patterns, puzzles and problem solving','wonderlab/img/measure.webp','All chapters','[data-nav="chapters"]','Play games','[data-nav="play"]','#b18fff'],
@@ -8,10 +10,12 @@ const paths={
  pakistan:['Pakistan Studies','Explore places, people and history','islamic-studies/img/menu/city.webp','Chapters','#/chapters','Picture quiz','#/picturequiz','#67c7aa']
 };
 const get=id=>document.getElementById(id);
-export function adventures(frame,pace,theme,launch){
+export function adventures(frame,pace,theme,launch,readReport){
  let mode='classic',pending,selected,route,subject,prev,filter='all';
  const dash=get('dashboard'),root=document.documentElement;
  const hub=document.createElement('div');hub.id='experience';dash.prepend(hub);hub.hidden=true;
+ const decoration=document.createElement('link');decoration.rel='stylesheet';decoration.id='adventure-theme-decoration';decoration.disabled=true;document.head.append(decoration);
+ const brand=get('brand'),originalBrand=brand.textContent;
  const tool=document.createElement('button');tool.id='fieldbook';tool.hidden=true;
  get('pace-session').insertBefore(tool,get('pace-pause'));
  const book=document.createElement('dialog');book.id='journal';book.setAttribute('aria-labelledby','journal-title');
@@ -37,38 +41,62 @@ export function adventures(frame,pace,theme,launch){
  noteKey='adventure.notes.text.'+subject;try{note.value=(localStorage.getItem(noteKey)||'').slice(0,800)}catch{note.value=''};
  ink(false);book.showModal()};
  function set(next){
+ if(!Object.hasOwn(adventureLabels,next))next='classic';
  if(!dash.hidden&&mode===next&&!hub.hidden){render();return}
  if(dash.hidden){pending=next;return}
  mode=next;pending=null;root.dataset.adventure=mode;hub.hidden=mode==='classic';dash.classList.toggle('alt',!hub.hidden);
- theme.experience(mode);tool.hidden=hub.hidden;tool.textContent=mode==='star'?'Logbook':'Sketch';
+ const design=adventureThemes[mode];decoration.disabled=!design;if(design)decoration.href=new URL('themes/'+mode+'/theme.css?v=20261229-voyages1',location.href).href;
+ brand.textContent=design?"Hamdaan's Mission Control":originalBrand;
+ if(design)brand.dataset.adventureSubtitle=design.subtitle;else delete brand.dataset.adventureSubtitle;
+ theme.experience(mode);tool.hidden=hub.hidden;tool.textContent=design?.journal||(mode==='star'?'Logbook':'Sketch');
  if(!hub.hidden)render()
+ }
+ const percent=r=>r?.known?(r.pct>0&&r.pct<1?"<1%":Math.round(r.pct)+"%"):"—";
+ function reportRows(){try{return Object.fromEntries(progressRows(readReport?.()).map(r=>[r.id,r]))}catch{return {}}}
+ function refresh(){
+  if(dash.hidden||hub.hidden||!adventureThemes[mode]||!hub.querySelector('.scene'))return;
+  const rows=reportRows(),r=rows[selected],value=percent(r),trail=hub.querySelector('.trail');
+  if(trail){trail.querySelector('div').style.width=(r?.pct??0)+'%';trail.querySelector('b').style.left=Math.min(97,Math.max(3,r?.pct??0))+'%';trail.setAttribute('aria-valuenow',String(Math.round(r?.pct??0)));trail.setAttribute('aria-valuetext',r?.known?value+' curriculum progress':'No comparable curriculum total recorded');hub.querySelector('.hero-progress-value').textContent=value}
+  for(const b of hub.querySelectorAll('.places [data-world]')){
+   const row=rows[b.dataset.world],v=percent(row);b.querySelector('.growth span').style.width=(row?.pct??0)+'%';b.querySelector('.progress-value').textContent=v;b.setAttribute('aria-label',paths[b.dataset.world][0]+', '+(row?.known?v+' curriculum progress':'no comparable curriculum total recorded'));
+  }
  }
  function render(){
  if(mode==='classic')return;
- const snap=pace.snapshot(),star=mode==='star',picks=Array.from(get('pace-picks').children,b=>b.id.slice(10)),last=localStorage.getItem('mission.preview.last');
+ const snap=pace.snapshot(),star=mode==='star',design=adventureThemes[mode],picks=Array.from(get('pace-picks').children,b=>b.id.slice(10)).filter(id=>Object.hasOwn(paths,id)),last=localStorage.getItem('mission.preview.last');
  if(!Object.hasOwn(paths,selected))selected=Object.hasOwn(paths,last)?last:picks[0]||'math';
- const ids=Object.keys(paths),s=paths[selected],art=get('dashboard-mascot').getAttribute('src');
- const pct=Math.min(100,100*snap.total/snap.goal);
- hub.innerHTML=`<section class="scene"><div class="brief"><small>${star?'STAR EXPLORER':'GROW CLUB'}</small><h1>${s[0]}</h1><p>${s[1]}</p><div class="actions"><button class="start">${last===selected?'Continue':'Open subject'} →</button><button>${s[3]}</button><button>${s[5]}</button></div></div><button class="guide" aria-label="Talk to your mascot"><img alt="" style="animation-iteration-count:1" src="${art}"></button><div class="trail" role="progressbar" aria-label="Today's study time journey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><div style="width:${pct}%"></div><b style="left:${Math.min(97,Math.max(3,pct))}%">${star?'🚀':'🐝'}</b></div></section>
- <div class="pickline"><h2>${star?'Pick a planet':'Choose a garden'}</h2><button id="filter">${filter==='all'?'Today’s picks':'All subjects'}</button></div>
- <div class="places"></div>`;
- const actions=hub.querySelectorAll('.actions button');[undefined,s[4],s[6]].forEach((r,i)=>actions[i].onclick=()=>launch(selected,r));
- hub.querySelector('.guide').onclick=()=>{get('mascot-tap').click();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hub.querySelector('.guide img').animate([{transform:'rotate(-10deg)'},{transform:'translateY(-12px) rotate(8deg)'},{transform:'none'}],{duration:440})};
- get('filter').onclick=()=>{filter=filter==='all'?'today':'all';if(filter==='today'&&!picks.includes(selected))selected=picks[0];render()};
+ const ids=Object.keys(paths),s=paths[selected],art=get('dashboard-mascot').getAttribute('src'),rows=design?reportRows():{};
+ hub.dataset.buddy=get('mission-mascot').value;
+ const pct=design?(rows[selected]?.pct??0):Math.min(100,100*snap.total/snap.goal),caption=design?design.mission+' // '+design.sector+' '+String(ids.indexOf(selected)+1).padStart(2,'0'):(star?'STAR EXPLORER':'GROW CLUB');
+ hub.innerHTML='';const scene=document.createElement('section');scene.className='scene';
+ const brief=document.createElement('div');brief.className='brief';
+ const small=document.createElement('small');small.textContent=caption;
+ const heading=document.createElement('h1');heading.textContent=s[0];
+ const lead=document.createElement('p');lead.textContent=s[1];
+ const actions=document.createElement('div');actions.className='actions';
+ [last===selected?'Continue →':'Open subject →',s[3],s[5]].forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(i===0)b.className='start';b.onclick=()=>launch(selected,[undefined,s[4],s[6]][i]);actions.append(b)});
+ brief.append(small,heading,lead,actions);scene.append(brief);
+ const guide=document.createElement('button');guide.className='guide';guide.type='button';guide.setAttribute('aria-label','Talk to your mascot');const img=document.createElement('img');img.alt='';img.src=art;img.style.animationIterationCount='1';guide.append(img);
+ guide.onclick=()=>{get('mascot-tap').click();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{transform:'rotate(-10deg)'},{transform:'translateY(-12px) rotate(8deg)'},{transform:'none'}],{duration:440})};scene.append(guide);
+ if(design){const caption=document.createElement('div');caption.className='journey-caption';const label=document.createElement('span');label.textContent='Curriculum progress';const v=document.createElement('strong');v.className='hero-progress-value';v.textContent=percent(rows[selected]);caption.append(label,v);scene.append(caption)}
+ const trail=document.createElement('div');trail.className='trail';trail.setAttribute('role','progressbar');trail.setAttribute('aria-label',design?s[0]+' curriculum progress':"Today's study time journey");trail.setAttribute('aria-valuemin','0');trail.setAttribute('aria-valuemax','100');trail.setAttribute('aria-valuenow',String(Math.round(pct)));trail.setAttribute('aria-valuetext',design?(rows[selected]?.known?percent(rows[selected]):'No comparable curriculum total recorded'):Math.round(pct)+'%');const fill=document.createElement('div');fill.style.width=pct+'%';const token=document.createElement('b');token.style.left=Math.min(97,Math.max(3,pct))+'%';token.textContent=design?.token||(star?'🚀':'🌱');trail.append(fill,token);scene.append(trail);hub.append(scene);
+ const pickline=document.createElement('div');pickline.className='pickline';const intro=document.createElement('div'),h=document.createElement('h2');h.textContent=design?.choose||(star?'Pick a planet':'Choose a garden');intro.append(h);if(design){const sub=document.createElement('p');sub.className='pick-subtitle';sub.textContent=filter==='all'?design.all:picks.length+' suggested subjects today';intro.append(sub)}const f=document.createElement('button');f.id='filter';f.type='button';f.textContent=filter==='all'?"Today's picks":"All subjects";f.onclick=()=>{filter=filter==='all'&&picks.length?'today':'all';if(filter==='today'&&!picks.includes(selected))selected=picks[0];render()};pickline.append(intro,f);hub.append(pickline);
+ const places=document.createElement('div');places.className='places';hub.append(places);
  for(const id of filter==='all'?ids:picks){
- const item=paths[id],b=document.createElement('button'),ratio=Math.min(1,snap.bySubject[id]/(snap.settings.times[id]*60));
- b.setAttribute('aria-pressed',selected===id);b.setAttribute('aria-label',item[0]+', '+Math.round(ratio*100)+' percent of today’s goal');b.dataset.world=id;b.style.setProperty('--tone',item[7]);
- b.innerHTML=`<span class="land"><img alt="" src="${item[2]}"><i>${star?['✧','✦','⭐','🌟'][Math.floor(ratio*3)]:['🌱','🌿','🌷','🌻'][Math.floor(ratio*3)]}</i></span><strong>${item[0]}</strong><span class="growth"><span style="width:${ratio*100}%"></span></span>`;
- const outcomes=activityEvents(id,snap.date);if(outcomes.length){const mark=document.createElement('span');mark.className='earned';mark.textContent=star?'★':'🌼';mark.title='Learning activity recorded today';mark.setAttribute('aria-label',mark.title);b.append(mark)}
- b.onclick=()=>{if(selected===id)return launch(id);selected=id;render();hub.querySelector('.start').focus({preventScroll:true});hub.scrollIntoView({block:'start'})};
- hub.querySelector('.places').append(b)
+ const item=paths[id],b=document.createElement('button'),ratio=design?(rows[id]?.pct??0)/100:Math.min(1,snap.bySubject[id]/(snap.settings.times[id]*60));
+ b.type='button';b.setAttribute('aria-pressed',selected===id);b.setAttribute('aria-label',item[0]+', '+(design?(rows[id]?.known?percent(rows[id])+' curriculum progress':'no comparable curriculum total recorded'):Math.round(ratio*100)+" percent of today's goal"));b.dataset.world=id;b.style.setProperty('--tone',item[7]);
+ const land=document.createElement('span');land.className='land';const pic=document.createElement('img');pic.alt='';pic.src=item[2];pic.loading='lazy';pic.decoding='async';const emblem=document.createElement('i');emblem.textContent=design?.token||(star?['✦','🪐','🌟','🚀'][Math.floor(ratio*3)]:['🌱','🌿','🌼','🌻'][Math.floor(ratio*3)]);land.append(pic,emblem);const title=document.createElement('strong');title.textContent=item[0];const growth=document.createElement('span');growth.className='growth';const progress=document.createElement('span');progress.style.width=ratio*100+'%';growth.append(progress);b.append(land,title);
+ if(design){const row=document.createElement('span');row.className='place-progress';const v=document.createElement('span');v.className='progress-value';v.textContent=percent(rows[id]);row.append(growth,v);b.append(row)}else b.append(growth);
+ const outcomes=activityEvents(id,snap.date);if(outcomes.length){const mark=document.createElement('span');mark.className='earned';mark.textContent=design?'✓':star?'★':'🌟';mark.title='Learning activity recorded today';mark.setAttribute('aria-label',mark.title);b.append(mark)}
+ b.onclick=()=>{if(selected===id)return launch(id);selected=id;render();hub.querySelector('.start').focus({preventScroll:true});hub.scrollIntoView({block:'start'})};places.append(b)
  }
  }
  frame.addEventListener('load',()=>{
  const doc=frame.contentDocument;if(!doc?.body||!subject||frame.contentWindow.location.href==='about:blank')return;
  if(mode==='classic')return;
  doc.documentElement.dataset.adventure=mode;
- const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('adventure.css?v=1',location.href).href;doc.head.append(css);
+ const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('adventure.css?v=20261229-voyages1',location.href).href;doc.head.append(css);
+ if(adventureThemes[mode]){const themed=doc.createElement('link');themed.rel='stylesheet';themed.href=new URL('themes/'+mode+'/theme.css?v=20261229-voyages1',location.href).href;doc.head.append(themed)}
  if(subject==='math')numberTray(doc);
  const action=route;route=null;
  if(action==='storybook')frame.contentWindow.go?.('storybook');
@@ -80,11 +108,12 @@ export function adventures(frame,pace,theme,launch){
  if(!subject||mode==='classic'||dash.hidden===false)return;
  const snap=pace.snapshot(),level=Math.min(3,Math.floor(3*snap.elapsed/snap.target));
  if(prev===level)return;prev=level;
+ if(adventureThemes[mode]){badge.textContent=adventureThemes[mode].token;return}
  badge.textContent=(mode==='star'?['🚀','🌙','⭐','🌟']:['🌱','🌿','🌷','🌻'])[level];
  if(level&&!matchMedia('(prefers-reduced-motion: reduce)').matches)badge.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:600})
  }
  setInterval(progress,1500);
- return {set,prepare(id,target){subject=selected=id;route=target;prev=null;if(mode==='classic')badge.textContent='✦';else badge.textContent=mode==='star'?'🚀':'🌱'},home(){subject=null;filter='all';if(pending)set(pending);else render()}}
+ return {set,refresh,prepare(id,target){subject=selected=id;route=target;prev=null;if(mode==='classic')badge.textContent='✦';else if(adventureThemes[mode])badge.textContent=adventureThemes[mode].token;else badge.textContent=mode==='star'?'🚀':'🌱'},home(){subject=null;filter='all';if(pending)set(pending);else render()}}
 }
 function numberTray(doc){
  let current,expanded=false;

@@ -1,8 +1,10 @@
+import {combined} from "./account-progress.js?v=20261229-charts1";
+import {captureProgress} from "./progress-view.js?v=20261229-devices1";
 import {mountAccountProgress} from "./account-progress.js?v=20261229-charts1";
-import {adventures} from './adventure.js?v=20261229-devices1';
+import {adventures} from './adventure.js?v=20261229-voyages1';
 import {bindPace} from "./pace.js?v=20261229-audit4";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
-import {bindTheme} from "./theme.js?v=20261229-audit4";
+import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-devices1";
 import {bindStudyTime,localDay} from "./study-time.js?v=20261229-audit4";
 
@@ -37,7 +39,8 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
       if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
     }
   };
-  const world=adventures(frame,pace,theme,(id,target)=>open(subjects.find(s=>s.id===id),target));
+  const world=adventures(frame,pace,theme,(id,target)=>open(subjects.find(s=>s.id===id),target),()=>account?.sync?combined(account.sync.devices()):captureProgress(subjects));
+ account?.sync?.subscribe(()=>world.refresh());
   // Top-level entries make Back usable even on browsers that replace the
   // initial about:blank iframe entry instead of creating nested history.
   const historySubject=id=>{try{history.pushState({...history.state,missionSubject:id},"",location.href)}catch{}};

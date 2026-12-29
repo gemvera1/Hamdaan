@@ -1,0 +1,182 @@
+/* Cyber Mission — all graphics original, local SVG; only active for this adventure. */
+html[data-adventure=cyber]{
+  --sky:#0d2633;--glow:#49f4b7;--action:#4af0b1;--txt:#092b29;
+  --scenery:#0b1928;--cyber-blue:#58dbef;--cyber-border:#31576a;
+}
+html[data-adventure=cyber] body:not([data-mission-subject]){
+  background-color:#08121f;
+  background-image:radial-gradient(ellipse at 91% 11%,#19594b66,transparent 35%),radial-gradient(ellipse at 3% 82%,#126e7955,transparent 33%),repeating-linear-gradient(0deg,#c1f5fa04 0 1px,transparent 1px 4px),linear-gradient(125deg,#08121f,#0d1e2b 55%,#091520)!important;
+  background-attachment:fixed;
+}
+html[data-adventure=cyber] #top-bar{
+  background:linear-gradient(110deg,#111c2d,#142c37)!important;
+  color:#e6f7f5;
+  border-bottom:1px solid #3d6675;
+  box-shadow:0 5px 20px #0005;
+}
+html[data-adventure=cyber] #brand{color:#eafffa;font-weight:800}
+html[data-adventure=cyber] #mascot-tap{
+  border:1px solid #44e3a9;border-radius:10px;background:#154237;
+  box-shadow:0 0 14px #43efa54d;
+}
+html[data-adventure=cyber] #logout:not([hidden]){
+  background:#58333b;color:#fff3f2;border:1px solid #c77071;
+  box-shadow:0 0 12px #ef65613d;border-radius:8px;
+}
+html[data-adventure=cyber] .apr-tabs button{
+  color:#e3f9f7;background:linear-gradient(155deg,#142d3a,#102130);
+  border:1px solid #355a6d;border-radius:7px;min-height:44px;
+}
+html[data-adventure=cyber] .apr-tabs button[aria-current=page]{
+  color:#a6ffe2;background:linear-gradient(100deg,#154a39,#103732);
+  border-color:#44eab4;box-shadow:inset 0 0 0 1px #43e2a95c,0 0 12px #41e5a64f;
+}
+html[data-adventure=cyber] #experience .scene{
+  background-color:#091726;
+  background-image:linear-gradient(90deg,#0a1826f2 0%,#0a1b2ce0 36%,#0a1b2c69 61%,#0a1c2700 78%),url("hero.svg");
+  background-size:auto,cover;background-position:center;
+  border:2px solid #3ac8d9;border-radius:15px;
+  box-shadow:0 0 0 3px #1f647361,0 0 24px #39cde743,inset 0 0 22px #24c9d11b;
+  color:#e9f8f5;min-height:250px;padding-bottom:64px;
+}
+html[data-adventure=cyber] #experience .scene::before{
+  inset:6px;z-index:2;pointer-events:none;border:1px solid #45dad633;border-radius:10px;
+  background:linear-gradient(135deg,#52f9c6 0 3px,transparent 3px) left top/28px 28px no-repeat;
+}
+html[data-adventure=cyber] #experience .scene::after{
+  inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,#58f4ce 0 7px,transparent 7px) top left/48px 48px no-repeat,
+             linear-gradient(225deg,#61e6ff 0 7px,transparent 7px) top right/48px 48px no-repeat,
+             linear-gradient(45deg,#58f4ce 0 7px,transparent 7px) bottom left/48px 48px no-repeat,
+             linear-gradient(315deg,#61e6ff 0 7px,transparent 7px) bottom right/48px 48px no-repeat;
+}
+html[data-adventure=cyber] #experience .brief{position:relative;z-index:3}
+html[data-adventure=cyber] #experience .brief small{
+  display:inline-block;background:#173e36;color:#9bffda;border:1px solid #408c7c;
+  border-radius:5px;padding:4px 8px;letter-spacing:1px;font-family:ui-monospace,Consolas,monospace;font-weight:700;
+}
+html[data-adventure=cyber] #experience .brief h1{
+  color:#91ffd3;text-shadow:0 0 15px #44eab851;letter-spacing:-.035em;
+}
+html[data-adventure=cyber] #experience .brief p{color:#d3e6e9;max-width:43ch}
+html[data-adventure=cyber] #experience .guide{
+  z-index:3;isolation:isolate;filter:drop-shadow(0 0 12px #36f5b45c);
+}
+html[data-adventure=cyber] #experience .guide::before{
+  content:"";position:absolute;inset:5% 0 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse,#26d9a421,transparent 64%);
+  border:1px dashed #60fff76b;border-radius:50%;
+}
+html[data-adventure=cyber] #experience .guide::after{
+  content:"";position:absolute;inset:1% -4% -3%;pointer-events:none;
+  border-inline:2px solid #45ebac66;border-block:1px solid #45afff33;
+  clip-path:polygon(0 0,25% 0,25% 8%,8% 8%,8% 30%,0 30%,0 0,100% 0,100% 30%,92% 30%,92% 8%,75% 8%,75% 0,100% 0,100% 100%,75% 100%,75% 92%,92% 92%,92% 70%,100% 70%,100% 100%,0 100%,0 70%,8% 70%,8% 92%,25% 92%,25% 100%,0 100%);
+}
+html[data-adventure=cyber] #experience .guide img{
+  filter:drop-shadow(0 5px 3px #031b26) drop-shadow(0 0 14px #49f7c985);
+}
+html[data-adventure=cyber] #experience .actions button{
+  background:linear-gradient(150deg,#234252,#112e40);color:#e9fcfa;
+  border:1px solid #54818f;border-radius:8px;min-height:44px;
+  box-shadow:0 2px 7px #0004;
+}
+html[data-adventure=cyber] #experience .actions .start{
+  background:linear-gradient(100deg,#51f7b6,#43d5ae);color:#07352c;border-color:#8affed;
+  box-shadow:0 0 14px #38e5ae69;
+}
+html[data-adventure=cyber] #experience .actions button:last-child:not(.start){
+  color:#09263c;background:linear-gradient(100deg,#64e3f7,#3bc4e7);border-color:#b0f7ff;
+  box-shadow:0 0 12px #37c8fa4d;
+}
+html[data-adventure=cyber] #experience .journey-caption{
+  color:#a8e0d7;font-size:.8rem;font-weight:700;letter-spacing:.015em;
+}
+html[data-adventure=cyber] #experience .trail{
+  background:#173343;border:1px solid #3a6778;height:12px;
+  box-shadow:inset 0 1px 4px #020a11;
+}
+html[data-adventure=cyber] #experience .trail div{
+  background:linear-gradient(90deg,#22d7b6,#5ef6a9,#57dff4);
+  box-shadow:0 0 12px #43e7ad8c;
+}
+html[data-adventure=cyber] #experience .trail b{
+  text-shadow:0 0 7px #67f8c2;
+}
+html[data-adventure=cyber] #experience .pickline h2{color:#ebfffb}
+html[data-adventure=cyber] #experience #filter{
+  min-height:44px;border:1px solid #3e6576;border-radius:8px;
+  background:#172c3b;color:#dcf9ef;
+}
+html[data-adventure=cyber] #experience .places button{
+  position:relative;min-height:44px;background:linear-gradient(135deg,#152b3b,#102330);
+  border:1px solid #39657a;border-radius:11px;color:#effffb;
+  box-shadow:0 6px 14px #0005;overflow:hidden;padding-bottom:12px;
+}
+html[data-adventure=cyber] #experience .places button[aria-pressed=true]{
+  border:2px solid #51efbb;box-shadow:0 0 14px #45efb34f,inset 0 0 0 1px #3fb4a855;
+}
+html[data-adventure=cyber] #experience .places button:focus-visible,
+html[data-adventure=cyber] #experience .actions button:focus-visible,
+html[data-adventure=cyber] .apr-tabs button:focus-visible{
+  outline:3px solid #b1ffe9;outline-offset:3px;
+}
+html[data-adventure=cyber] #experience .land{
+  height:clamp(112px,11.8vw,174px);background-color:#0c2534;
+  background-repeat:no-repeat;background-position:center;background-size:cover;
+  border-bottom:1px solid #4a8291;isolation:isolate;
+}
+html[data-adventure=cyber] #experience .places [data-world=math] .land{background-image:url("math.svg")}
+html[data-adventure=cyber] #experience .places [data-world=science] .land{background-image:url("science.svg")}
+html[data-adventure=cyber] #experience .places [data-world=english] .land{background-image:url("english.svg")}
+html[data-adventure=cyber] #experience .places [data-world=urdu] .land{background-image:url("urdu.svg")}
+html[data-adventure=cyber] #experience .places [data-world=islamic] .land{background-image:url("islamic.svg")}
+html[data-adventure=cyber] #experience .places [data-world=pakistan] .land{background-image:url("pakistan.svg")}
+html[data-adventure=cyber] #experience .places [data-world] .land img{opacity:0}
+html[data-adventure=cyber] #experience .land i{
+  right:7px;bottom:7px;border-radius:6px;border:1px solid #60dfb9;
+  background:#143c37;color:#b2ffe9;box-shadow:0 0 8px #42e9a843;
+  font-size:17px;line-height:1;padding:6px;
+}
+html[data-adventure=cyber] #experience .places strong{color:#ebfff7}
+html[data-adventure=cyber] #experience .growth{
+  background:#193747;border:1px solid #376174;height:8px;
+}
+html[data-adventure=cyber] #experience .growth span{
+  background:linear-gradient(90deg,#32cabe,#64f6a8);
+  box-shadow:0 0 7px #4be7b85c;
+}
+html[data-adventure=cyber] #experience .progress-value{
+  color:#a1ffe1;font-size:.76rem;font-weight:800;font-variant-numeric:tabular-nums;
+}
+html[data-adventure=cyber] .apr-panel{border-color:#3c6a78;box-shadow:0 0 20px #238a7630}
+html[data-adventure=cyber] .apr-radar-card,
+html[data-adventure=cyber] .apr-percentage-card,
+html[data-adventure=cyber] .apr-week,
+html[data-adventure=cyber] .apr-subject{
+  background-color:#102330;border-color:#355d6b;
+}
+html[data-adventure=cyber] .apr-radar-shape{stroke:#49ecb3;fill:#2ae8ac;fill-opacity:.18}
+html[data-adventure=cyber] .apr-radar-dot{fill:#6effce;stroke:#0c2731}
+html[data-adventure=cyber] .apr-percentage-fill{background:linear-gradient(90deg,#42debb,#5ef4ab,#62dffc)}
+html[data-adventure=cyber] #pace-session{background:#0f2a37;color:#ecfffa}
+html[data-adventure=cyber] #journal{border-color:#49d7bd;box-shadow:0 0 18px #40cbb83f}
+/* Do not restyle subject typography or globally hide its lesson controls. */
+html[data-adventure=cyber] body[data-mission-subject] :is(.mx-hero,.mx-chapter-banner,.hero-gradient,.book-spread,.urdu-reader,.dm-reading,.sc-spread,.card,.panel,.tile,.ch-card,.sheet){
+  box-shadow:0 6px 12px #05152030,inset 0 2px #45d5ba80!important;
+}
+@media(max-width:740px){
+  html[data-adventure=cyber] #experience .scene{background-position:center,65% center;padding-bottom:64px}
+  html[data-adventure=cyber] #experience .guide{isolation:isolate}
+  html[data-adventure=cyber] #experience .land{height:clamp(91px,23vw,155px)}
+  html[data-adventure=cyber] #experience .land i{font-size:13px;padding:4px}
+  html[data-adventure=cyber] #experience .brief small{font-size:10px;letter-spacing:.03em;padding:3px 5px}
+}
+@media(max-width:390px){
+  html[data-adventure=cyber] #experience .actions button{font-size:12px;padding-inline:9px}
+  html[data-adventure=cyber] #experience .scene{padding-bottom:67px}
+  html[data-adventure=cyber] #experience .progress-value{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-adventure=cyber] #experience .guide img{animation:none!important}
+  html[data-adventure=cyber] #experience button{transition:none!important}
+}

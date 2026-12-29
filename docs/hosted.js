@@ -1,6 +1,7 @@
+import {adventureLabels} from "./adventure-modes.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20261229-charts1";
+import {startPreview} from "./preview.js?v=20261229-voyages1";
 import {createProgressSync} from "./account-progress.js?v=20261229-charts1";
 import {localDay} from "./study-time.js?v=20261229-audit4";
 
@@ -70,7 +71,7 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
 
 async function experience(admin,change){
  const dash=document.getElementById('dashboard');
- const modes={classic:'Classic',star:'Star Explorer',grow:'Grow Club'};
+ const modes=adventureLabels;
  let current=Object.hasOwn(modes,localStorage.getItem('hamdaan.homeStyle'))?localStorage.getItem('hamdaan.homeStyle'):'classic';
  function apply(mode){current=mode;change(mode)}
  apply(current);

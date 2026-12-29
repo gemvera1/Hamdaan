@@ -1,0 +1,183 @@
+/* Time Machine Explorer: original bronze clockwork and historical dossier art. */
+html[data-adventure=time] {
+  --sky:#f1e4c4;
+  --glow:#226287;
+  --action:#365d77;
+  --txt:#fff7dd;
+  --time-brass:#a27a3d;
+  --time-deep:#49341d;
+  --scenery:linear-gradient(90deg,#f8e6bb 0%,#f8e6bbf8 42%,#f8e6bbbf 53%,#f8e6bb13 100%),url("hero.svg") right center / auto 100% no-repeat;
+}
+html[data-adventure=time] body:not([data-mission-subject]) {
+  background-image:radial-gradient(ellipse at 48% 23%,#fff7dfb8,transparent 74%),
+    repeating-linear-gradient(45deg,#9f794908 0 1px,transparent 1px 5px),
+    linear-gradient(90deg,#bca481,#f2e4c4 19%,#f6e9ca 81%,#bca481);
+  background-attachment:fixed;
+}
+html[data-adventure=time] #top-bar {
+  background:linear-gradient(0deg,#d8bd8c,#f7e7bd);
+  color:#35291b;border-color:#a07b49;
+  box-shadow:0 3px 9px #563d2633;
+}
+html[data-adventure=time] #top-bar .brand,html[data-adventure=time] #top-bar :is(label,small) {color:#40301e}
+html[data-adventure=time] #top-bar :is(select,button):not(#mascot-tap):not(#logout) {
+  background:#f7ebce;color:#392b1b;border-color:#9c7b4e;
+}
+html[data-adventure=time] #top-bar #logout {
+  background:linear-gradient(#855a31,#643b22);color:#fff5df;border-color:#b68c50;box-shadow:inset 0 0 0 1px #dcb779;
+}
+html[data-adventure=time] #top-bar .brand-group::before {
+  content:"";width:14px;height:14px;position:absolute;pointer-events:none;
+  background:radial-gradient(circle,#eee0b0 0 29%,#92714b 30% 48%,#d0a769 49% 70%,transparent 71%);
+  top:0;left:0;opacity:.7;
+}
+html[data-adventure=time] .apr-tabs button {
+  background:linear-gradient(#f8e8c2,#d2b17d);color:#402b18;border:1px solid #96754a;
+  border-radius:8px;box-shadow:inset 0 0 0 2px #f9e4b855,inset 0 -3px #976c452e,0 2px 4px #523f272d;
+}
+html[data-adventure=time] .apr-tabs button[aria-current=page] {
+  background:linear-gradient(#49718b,#2c5069);color:#fff5da;border-color:#b89959;
+  box-shadow:0 0 0 1px #8a6535,inset 0 0 0 1px #d5b56e,inset 0 -3px #112b3a4a;
+}
+html[data-adventure=time] #experience .scene {
+  background:var(--scenery);color:#3e2b1a;isolation:isolate;
+  border:3px solid #987144;border-radius:12px;
+  box-shadow:0 0 0 2px #d9b673,0 5px 15px #634a303f,inset 0 0 14px #8e67453d;
+  min-height:clamp(260px,24vw,355px);
+  padding:clamp(24px,3vw,42px) 5% 67px;
+}
+html[data-adventure=time] #experience .scene::before {
+  inset:0;z-index:-1;
+  background:
+    radial-gradient(circle at 16px 16px,#594024 0 3px,#e9c583 4px 7px,#906c44 8px,transparent 9px),
+    radial-gradient(circle at calc(100% - 16px) 16px,#594024 0 3px,#e9c583 4px 7px,#906c44 8px,transparent 9px),
+    radial-gradient(circle at 16px calc(100% - 16px),#594024 0 3px,#e9c583 4px 7px,#906c44 8px,transparent 9px),
+    radial-gradient(circle at calc(100% - 16px) calc(100% - 16px),#594024 0 3px,#e9c583 4px 7px,#906c44 8px,transparent 9px);
+}
+html[data-adventure=time] #experience .scene::after {
+  inset:10px;border:1px dashed #9b754fa6;border-radius:6px;z-index:-1;
+}
+html[data-adventure=time] #experience .brief {width:61%;position:relative;z-index:2}
+html[data-adventure=time] #experience .brief small {
+  display:inline-block;padding:4px 10px;letter-spacing:1.2px;line-height:1.4;
+  font-size:clamp(.67rem,1.1vw,.85rem);border:1px solid #9d7844;border-radius:5px;
+  background:#f4e3af;color:#57401e;box-shadow:inset 0 0 0 1px #fff4cd;
+}
+html[data-adventure=time] #experience .brief :is(h1,p) {color:#382b1b}
+html[data-adventure=time] #experience .brief h1 {font-weight:840;text-shadow:0 1px 0 #f5e8bd;letter-spacing:-.04em}
+html[data-adventure=time] #experience .brief p {color:#513e28}
+html[data-adventure=time] #experience .actions {gap:8px}
+html[data-adventure=time] #experience .actions button {
+  min-height:44px;color:#3b2817;background:linear-gradient(#fff3d3,#e1c38a);
+  border:1px solid #967049;border-radius:7px;box-shadow:inset 0 0 0 1px #f8e2ad,inset 0 -2px #a57a3d44;
+}
+html[data-adventure=time] #experience .actions .start {
+  color:#fff8df;background:linear-gradient(#4b7690,#2d526c);
+  border:1px solid #a8894e;box-shadow:inset 0 0 0 1px #efce83,inset 0 -3px #17394b55;
+}
+html[data-adventure=time] #experience .actions button:last-child {
+  color:#3d2813;background:linear-gradient(#f1dc91,#d6a853);border-color:#a67c40;
+}
+html[data-adventure=time] #experience .guide {
+  right:7%;top:4%;width:30%;height:79%;z-index:1;isolation:isolate;
+}
+html[data-adventure=time] #experience .guide img {
+  position:relative;z-index:1;filter:drop-shadow(0 5px 0 #6b573f55) drop-shadow(0 0 13px #d6f8f4a6);
+}
+html[data-adventure=time] #experience .guide::after {
+  content:"";position:absolute;width:34%;height:32%;bottom:3%;right:-5%;
+  background:url("watch.svg") center / contain no-repeat;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 2px 4px #382b1c86);
+}
+html[data-adventure=time] #experience .journey-caption {
+  font-size:.79rem;font-weight:780;color:#433019;letter-spacing:.03em;
+  text-shadow:0 1px 1px #f7edc8;
+}
+html[data-adventure=time] #experience .trail {
+  left:5%;right:5%;bottom:22px;height:10px;
+  border:1px solid #89663c;border-radius:4px;background:#d1bb88;
+  box-shadow:inset 0 1px 3px #71522c44;
+}
+html[data-adventure=time] #experience .trail div {
+  background:repeating-linear-gradient(90deg,transparent 0 13px,#d5c3894d 13px 14px),linear-gradient(90deg,#407491,#6fa4b3);
+  border-radius:3px;box-shadow:inset 0 0 0 1px #b1d4d863;
+}
+html[data-adventure=time] #experience .trail b {
+  filter:drop-shadow(0 1px 3px #4a331f);color:#5d3e1d;font-size:22px;
+}
+html[data-adventure=time] #experience .places button[data-world=math]{--time-art:url("math.svg")}
+html[data-adventure=time] #experience .places button[data-world=science]{--time-art:url("science.svg")}
+html[data-adventure=time] #experience .places button[data-world=english]{--time-art:url("english.svg")}
+html[data-adventure=time] #experience .places button[data-world=urdu]{--time-art:url("urdu.svg")}
+html[data-adventure=time] #experience .places button[data-world=islamic]{--time-art:url("islamic.svg")}
+html[data-adventure=time] #experience .places button[data-world=pakistan]{--time-art:url("pakistan.svg")}
+html[data-adventure=time] #experience .places button {
+  background:linear-gradient(0deg,#ddc7a1,#fff2d2 48%,#f3e3c0);
+  color:#39291c;border:2px solid #a78352;gap:7px;
+  border-radius:10px;padding:5px 5px 11px;
+  box-shadow:0 3px 6px #553b292b,inset 0 0 0 1px #edd1a1;
+}
+html[data-adventure=time] #experience .places button[aria-pressed=true] {
+  border-color:#4d7a96;box-shadow:0 0 0 2px #bc9858,0 4px 7px #66523644;
+}
+html[data-adventure=time] #experience .land {
+  background-color:#ddc8a4;background-image:var(--time-art);
+  background-size:cover;background-position:center;overflow:hidden;
+  border-radius:6px;border:1px solid #ae9063;height:clamp(114px,12vw,170px);
+}
+html[data-adventure=time] #experience .land img {opacity:0}
+html[data-adventure=time] #experience .land i {
+  background:#f8e9c0;border:1px solid #88643b;color:#4b381f;
+  border-radius:50%;display:grid;place-items:center;font-size:16px;
+  width:28px;height:28px;padding:2px;right:5px;bottom:4px;
+  box-shadow:0 1px 4px #3b2d2055;
+}
+html[data-adventure=time] #experience .places strong {color:#3a291a;font-weight:790;line-height:1.3}
+html[data-adventure=time] #experience .place-progress {width:86%;display:flex;align-items:center;gap:8px}
+html[data-adventure=time] #experience .progress-value {
+  font-variant-numeric:tabular-nums;font-size:.8rem;line-height:1.3;
+  font-weight:780;min-width:4ch;white-space:nowrap;text-align:right;color:#4b3720;
+}
+html[data-adventure=time] #experience .growth {
+  height:8px;background:#ceb58c;border:1px solid #94734a;border-radius:4px;
+}
+html[data-adventure=time] #experience .place-progress .growth {width:auto;flex:1;min-width:0}
+html[data-adventure=time] #experience .growth span {background:linear-gradient(90deg,#38617d,#56889f);border-radius:3px}
+html[data-adventure=time] #experience #filter {background:#f5e6bf;color:#46301d;border-color:#ae8852}
+html[data-adventure=time] #experience .pickline h2 {color:#3d2b1b}
+html[data-adventure=time] #experience button:focus-visible,
+html[data-adventure=time] .apr-tabs button:focus-visible {outline:3px solid #235e91;outline-offset:3px}
+html[data-adventure=time] #pace-session {
+  color:#3e2c1c;background:#e8d5ac;border-color:#b18b54;
+}
+html[data-adventure=time] #pace-session button {
+  min-height:44px;background:#f5e6bf;color:#463320;border-color:#a78556;
+}
+html[data-adventure=time] body[data-mission-subject] :is(.mx-hero,.hero-gradient,.mx-chapter-banner,.sc-spread,.book-spread,.urdu-reader,.dm-reading) {
+  box-shadow:0 3px 7px #72543129,inset 0 3px #a9854c!important;
+}
+@media(max-width:650px){
+  html[data-adventure=time] #experience .scene {
+    background:linear-gradient(90deg,#f8e6bb 0%,#f8e6bbfa 42%,#f8e6bbbf 58%,#f8e6bb44 100%),url("hero.svg") right center / auto 100% no-repeat;
+    padding:19px 14px 60px;min-height:275px;
+  }
+  html[data-adventure=time] #experience .brief {width:100%}
+  html[data-adventure=time] #experience .brief h1,html[data-adventure=time] #experience .brief p {width:64%}
+  html[data-adventure=time] #experience .brief small {max-width:65%;font-size:.71rem;letter-spacing:.4px}
+  html[data-adventure=time] #experience .brief h1 {font-size:clamp(29px,7.1vw,40px)}
+  html[data-adventure=time] #experience .brief p {font-size:15px;line-height:1.4;margin-bottom:12px}
+  html[data-adventure=time] #experience .guide {width:35%;height:43%;right:2.5%;top:9px}
+  html[data-adventure=time] #experience .guide::after {width:31%;height:29%;right:0;bottom:4%}
+  html[data-adventure=time] #experience .actions button {min-height:44px;padding:6px 9px;font-size:.84rem;line-height:1.15}
+  html[data-adventure=time] #experience .land {height:105px}
+  html[data-adventure=time] #experience .places button {padding:4px 4px 9px;gap:5px}
+  html[data-adventure=time] #experience .place-progress {width:94%;gap:4px}
+  html[data-adventure=time] #experience .progress-value {font-size:.73rem}
+}
+@media(max-width:365px) {
+  html[data-adventure=time] #experience .land {height:91px}
+  html[data-adventure=time] #experience .brief h1 {font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-adventure=time] #experience :is(button,img){animation:none!important;transition:none!important;transform:none!important}
+}

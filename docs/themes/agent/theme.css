@@ -1,0 +1,159 @@
+:root[data-adventure="agent"]{
+  --sky:#1c242b;--glow:#f08d7c;--action:#8f3f34;--txt:#fff7e9;
+  --scenery:radial-gradient(ellipse at 76% 22%,#4b5253 0,transparent 55%),linear-gradient(110deg,#20292f,#26343b 68%,#1a2227);
+  --agent-gold:#e6bc78;--agent-red:#f39785;--agent-ink:#fff3dc;--agent-muted:#d0d7d5;
+}
+html[data-adventure="agent"] body:not([data-mission-subject]){
+  background:#171d22 url("backdrop.svg") center top/cover no-repeat fixed;
+  color:var(--ink)
+}
+html[data-adventure="agent"] #top-bar{
+  color:#fff3dc;background:repeating-linear-gradient(130deg,#252b30 0 3px,#292f35 3px 6px)!important;
+  border-bottom:2px solid #505c63;box-shadow:0 3px 10px #0005
+}
+html[data-adventure="agent"] #top-bar .brand{color:#fff3dc!important}
+html[data-adventure="agent"] #logout{
+  color:#fff7e8!important;background:linear-gradient(#a54a3e,#7e342c)!important;
+  border:1px solid #d08070!important;border-radius:8px;
+  box-shadow:0 0 10px #cf60552b,inset 0 0 0 2px #e69b7833
+}
+html[data-adventure="agent"] .apr-tabs button{
+  color:#f7ecdc!important;background:linear-gradient(180deg,#39434a,#222d34)!important;
+  border:1px solid #69767c!important;border-radius:8px!important;
+  min-height:44px;box-shadow:inset 0 0 0 2px #8a98961a,0 3px 7px #0003
+}
+html[data-adventure="agent"] .apr-tabs button[aria-current="page"]{
+  color:#fff4dd!important;background:linear-gradient(180deg,#a64b3e,#773128)!important;
+  border-color:#e5b173!important;box-shadow:inset 0 0 0 2px #f3d3914a,0 0 12px #d2745a35
+}
+html[data-adventure="agent"] #experience .scene{
+  background:var(--scenery);color:var(--agent-ink);position:relative;
+  min-height:268px;padding:clamp(21px,3vw,42px) 4.5% 74px;
+  border:2px solid #8a9698;border-radius:14px;
+  box-shadow:inset 0 0 0 3px #606e733d,0 5px 20px #0006
+}
+html[data-adventure="agent"] #experience .scene::before{
+  z-index:-1;inset:0 0 0 auto;width:58%;height:100%;
+  background:url("hero.svg") center right/cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);
+  mask-image:linear-gradient(90deg,transparent,#000 34%)
+}
+html[data-adventure="agent"] #experience .scene::after{
+  z-index:3;inset:6px;background:
+    linear-gradient(#e7bd80,#e7bd80) left top/21px 2px no-repeat,
+    linear-gradient(#e7bd80,#e7bd80) left top/2px 21px no-repeat,
+    linear-gradient(#e7bd80,#e7bd80) right top/21px 2px no-repeat,
+    linear-gradient(#e7bd80,#e7bd80) right top/2px 21px no-repeat,
+    linear-gradient(#c76d5e,#c76d5e) left bottom/21px 2px no-repeat,
+    linear-gradient(#c76d5e,#c76d5e) left bottom/2px 21px no-repeat,
+    linear-gradient(#c76d5e,#c76d5e) right bottom/21px 2px no-repeat,
+    linear-gradient(#c76d5e,#c76d5e) right bottom/2px 21px no-repeat;
+  pointer-events:none
+}
+html[data-adventure="agent"] #experience .brief{width:68%;position:relative;z-index:1}
+html[data-adventure="agent"] #experience .brief small{
+  letter-spacing:1.6px;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;
+  font-size:.76rem;font-weight:700;display:inline-block;border-radius:4px;
+  padding:4px 9px;color:#f5ce9d;background:#222c32;border:1px solid #b38d60
+}
+html[data-adventure="agent"] #experience .brief h1{
+  color:#fff3dd;font-weight:750;letter-spacing:-.035em;
+  text-shadow:0 2px 5px #0008;margin-block:6px 8px
+}
+html[data-adventure="agent"] #experience .brief p{color:#d6dbd7;font-size:clamp(15px,1.5vw,20px)}
+html[data-adventure="agent"] #experience .actions button,
+html[data-adventure="agent"] #experience #filter{
+  min-height:44px;border:1px solid #8a9698;border-radius:8px;
+  background:linear-gradient(180deg,#414d54,#28343c);color:#fcead0;
+  box-shadow:inset 0 0 0 2px #b8c3bf17,0 3px 6px #0004
+}
+html[data-adventure="agent"] #experience .actions button:first-child{
+  color:#fff7e6;background:linear-gradient(180deg,#a94c3e,#80362d);
+  border:1px solid #d98a71;box-shadow:0 3px 7px #0005,inset 0 0 0 2px #edb88f26
+}
+html[data-adventure="agent"] #experience .actions button:nth-child(3){
+  color:#2c231b;background:linear-gradient(#f7d794,#d6a95c);border-color:#d4b37a
+}
+html[data-adventure="agent"] #experience .guide{
+  width:25%;height:73%;top:5%;right:4.5%;z-index:2;overflow:visible;border:0;background:none;box-shadow:none
+}
+html[data-adventure="agent"] #experience .guide img{object-fit:contain;filter:drop-shadow(0 6px 8px #0008)}
+html[data-adventure="agent"] #experience .guide::after{
+  position:absolute;pointer-events:none;content:"";z-index:2;width:60%;height:30%;
+  top:-4%;left:50%;transform:translate(-50%,-6%) rotate(-5deg);background:url("hat.svg") center/contain no-repeat
+}
+html[data-adventure="agent"] #experience[data-buddy="red"] .guide::after{width:54%;top:1%;transform:translate(-50%,-8%)}
+html[data-adventure="agent"] #experience[data-buddy="sunflower"] .guide::after{width:55%;top:0;transform:translate(-50%,0) rotate(3deg)}
+html[data-adventure="agent"] #experience .trail{
+  height:10px;border-radius:5px;bottom:20px;
+  background:#18242d;border:1px solid #9b8e7d;box-shadow:inset 0 1px 3px #0008
+}
+html[data-adventure="agent"] #experience .trail div,
+html[data-adventure="agent"] #experience .growth span{
+  background:linear-gradient(90deg,#e88070,#ebbd70);
+  box-shadow:0 0 8px #dc927a40
+}
+html[data-adventure="agent"] #experience .journey-caption{color:#e8d0a2;font-weight:700;font-size:.8rem}
+html[data-adventure="agent"] #experience .trail b{filter:drop-shadow(0 2px 2px #0008)}
+html[data-adventure="agent"] #experience .pickline{color:#f1e7d8}
+html[data-adventure="agent"] #experience .places button{
+  color:#fff0da;background:linear-gradient(180deg,#39444a,#253037);
+  border:2px solid #6f7b80;border-radius:9px;gap:7px;padding:4px 4px 11px;
+  box-shadow:inset 0 0 0 1px #b7c4c21a,0 3px 8px #0005
+}
+html[data-adventure="agent"] #experience .places button[aria-pressed="true"]{
+  border-color:#dd9c76;
+  box-shadow:0 0 0 1px #c37761,0 0 14px #e2836238,inset 0 0 0 2px #f1b87829
+}
+html[data-adventure="agent"] #experience .places .land{
+  height:clamp(108px,12vw,164px);border-radius:5px;border:1px solid #738085;overflow:hidden;background:#2e3f47
+}
+html[data-adventure="agent"] #experience .land::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background-position:center;background-repeat:no-repeat;background-size:cover;transition:transform .25s ease
+}
+html[data-adventure="agent"] #experience .places button:hover .land::after{transform:scale(1.045)}
+html[data-adventure="agent"] #experience [data-world="math"] .land::after{background-image:url("math.svg")}
+html[data-adventure="agent"] #experience [data-world="science"] .land::after{background-image:url("science.svg")}
+html[data-adventure="agent"] #experience [data-world="english"] .land::after{background-image:url("english.svg")}
+html[data-adventure="agent"] #experience [data-world="urdu"] .land::after{background-image:url("urdu.svg")}
+html[data-adventure="agent"] #experience [data-world="islamic"] .land::after{background-image:url("islamic.svg")}
+html[data-adventure="agent"] #experience [data-world="pakistan"] .land::after{background-image:url("pakistan.svg")}
+html[data-adventure="agent"] #experience .land i{
+  z-index:2;color:#ffe4b7;background:#38464a;border:1px solid #ac9070;padding:4px;font-size:20px;box-shadow:0 2px 4px #0006
+}
+html[data-adventure="agent"] #experience .places strong{font-weight:700;line-height:1.2;color:#fff0d9}
+html[data-adventure="agent"] #experience .place-progress{width:100%;padding:0 7px;gap:7px;color:#efd0a6}
+html[data-adventure="agent"] #experience .place-progress .growth{
+  background:#16232b;border:1px solid #6e807f;height:10px;border-radius:5px;min-width:0
+}
+html[data-adventure="agent"] #experience .progress-value{font-weight:700;color:#f1ca91}
+html[data-adventure="agent"] #experience .places .earned{z-index:3;background:#f4ce87;color:#493328;border:1px solid #a58a5b}
+html[data-adventure="agent"] .apr-panel{border-color:#657379;box-shadow:0 3px 14px #0004;background:var(--card);color:var(--ink)}
+html[data-adventure="agent"] #pace-session{
+  background:linear-gradient(#39434b,#253038)!important;border-color:#637177;color:#f5e7d4
+}
+html[data-adventure="agent"] body[data-mission-subject] :is(.mx-hero,.mx-chapter-banner,.hero-gradient,.book-spread,.urdu-reader,.dm-reading,.sc-spread,.card,.panel,.tile,.ch-card,.sheet){
+  border-color:#647178!important;box-shadow:0 4px 15px #0003
+}
+html[data-adventure="agent"] body[data-mission-subject] :is(.mx-hero,.hero-gradient){
+  background:linear-gradient(110deg,#29373e,#39484d)!important;color:#f6e6d0!important
+}
+html[data-adventure="agent"] #journal canvas{background:repeating-linear-gradient(#fff8e9 0 23px,#d6c6ab 23px 24px)}
+html[data-adventure="agent"] #experience button:focus-visible,
+html[data-adventure="agent"] .apr-tabs button:focus-visible{outline:3px solid #f7c77a!important;outline-offset:3px}
+@media(max-width:680px){
+  html[data-adventure="agent"] #experience .scene{padding:18px 4% 65px;min-height:248px}
+  html[data-adventure="agent"] #experience .brief{width:100%}
+  html[data-adventure="agent"] #experience .brief h1,
+  html[data-adventure="agent"] #experience .brief p{width:67%}
+  html[data-adventure="agent"] #experience .brief small{font-size:.65rem;letter-spacing:.5px}
+  html[data-adventure="agent"] #experience .guide{right:2%;top:7%;height:45%;width:32%}
+  html[data-adventure="agent"] #experience .scene::before{width:49%;height:65%;background-position:right center}
+  html[data-adventure="agent"] #experience .places .land{height:clamp(90px,26vw,130px)}
+  html[data-adventure="agent"] #experience .places button{gap:5px;padding:3px 3px 8px}
+  html[data-adventure="agent"] #experience .places strong{font-size:clamp(13px,3.6vw,15px)}
+  html[data-adventure="agent"] #experience .land i{font-size:16px;bottom:4px;right:5px;padding:3px}
+  html[data-adventure="agent"] #experience .place-progress{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){html[data-adventure="agent"] #experience .land::after{transition:none}}

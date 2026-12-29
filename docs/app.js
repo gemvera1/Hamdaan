@@ -1,7 +1,7 @@
 import {firebaseConfig} from "./firebase-config.js?v=20261229-audit4";
 import {mergeProgress} from "./merge.mjs?v=20261229-audit4";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
-import {bindTheme} from "./theme.js?v=20261229-audit4";
+import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
 
@@ -324,7 +324,7 @@ async function start() {
 const localPreview = ["127.0.0.1","localhost"].includes(location.hostname)
   && new URLSearchParams(location.search).has("preview");
 if (localPreview) {
-  import("./preview.js?v=20261229-charts1").then(module => module.startPreview(subjects))
+  import("./preview.js?v=20261229-voyages1").then(module => module.startPreview(subjects))
     .catch(() => status("The local preview could not start."));
 } else {
   start().catch(() => status("The sign-in service could not start. Check your connection and Firebase setup."));

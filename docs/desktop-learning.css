@@ -224,3 +224,14 @@
     font-size:clamp(24px,1.6vw,31px)!important;line-height:1.4;padding:9px 12px;margin:7px 0;
   }
 }
+
+/* A short landscape laptop window has less height after the shell toolbar.
+   Use its width for the Urdu picture and verse; keep the original Nastaliq
+   text size and the 44px paging controls. Portrait and iPad rules stay intact. */
+@media (min-width:1101px) and (max-width:1439px) and (max-height:740px) and (orientation:landscape){
+ html[data-exercise-subject="urdu"][data-book-reading] :is(main,#view-poem){max-width:min(1020px,94vw)!important}
+ html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:12px}
+ html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .reader-illustration{width:100%;max-height:min(32vh,210px);object-fit:contain}
+ html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .urdu-pages{min-width:0}
+ html[data-exercise-subject="urdu"][data-book-reading] .urdu-reader .reader-turns{grid-column:1/-1}
+}

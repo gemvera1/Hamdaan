@@ -1,0 +1,145 @@
+/* Enchanted Library. A storybook-inspired, original vector book collection.
+   Theme is decorative only. Existing curriculum, mascot, chart data and controls stay intact. */
+html[data-adventure=library]{
+ --sky:#302143;--glow:#e5bb73;--action:#e0b56a;--txt:#2f1d3c;
+ --scenery:linear-gradient(100deg,#35234d,#261932);--library-gold:#dfb977;
+ --library-ink:#fff1d4;--library-purple:#352349;--library-border:#95724c
+}
+html[data-adventure=library] body:not([data-mission-subject]):not(:has(#lesson:not([hidden]))){
+ background:#21162f url("library-wall.svg") center / cover fixed no-repeat!important
+}
+html[data-adventure=library] #top-bar{
+ background:linear-gradient(180deg,#412a54,#2c1e3c);
+ color:#fff1d4;border-bottom:2px solid #a67c45;
+ box-shadow:0 3px 10px #160b2266
+}
+html[data-adventure=library] #top-bar .brand{color:#fff1d4}
+html[data-adventure=library] #top-bar #mascot-tap{
+ background:#503962;border:1px solid #d3a968;box-shadow:inset 0 0 0 2px #281b3b;border-radius:9px
+}
+html[data-adventure=library] #top-bar :is(select,#focus-home,#focus-subject,#focus-menu){
+ background:#352448;color:#fff0d2;border:1px solid #b28c54;border-radius:7px
+}
+html[data-adventure=library] #top-bar #logout{
+ color:#fff3e6;background:linear-gradient(180deg,#985063,#753748);border:1px solid #d9a35f;border-radius:7px;
+ box-shadow:inset 0 0 0 2px #54293d
+}
+html[data-adventure=library] #top-bar #logout:hover{background:#ac5c6b}
+html[data-adventure=library] #experience .scene{
+ min-height:clamp(238px,28vw,315px);padding:clamp(19px,3.6vw,45px) 5% 59px;color:#fff1d4;
+ background:linear-gradient(90deg,#35224c 0%,#34214bec 44%,#2d1b3d80 66%,#24162f00 100%),
+ url("hero-library.svg") right center / auto 100% no-repeat,linear-gradient(135deg,#4e3063,#21142e);
+ border:2px solid #d5ac67;border-radius:20px;box-shadow:inset 0 0 0 4px #2e1e42,inset 0 0 0 5px #b78a4f,0 0 22px #c18a3c30,0 7px 15px #120d1b55
+}
+html[data-adventure=library] #experience .scene::before{
+ inset:8px;border:1px solid #e4c68b33;border-radius:12px;background:transparent;
+ box-shadow:inset 0 0 22px #17102360;z-index:0
+}
+html[data-adventure=library] #experience .scene::after{
+ width:17px;height:17px;right:9px;top:9px;border:2px solid #dfbb76;border-radius:3px;transform:rotate(45deg);
+ background:#6c4a64;box-shadow:0 0 8px #dca85b77;z-index:0
+}
+html[data-adventure=library] #experience .brief{position:relative;z-index:2}
+html[data-adventure=library] #experience .brief small{
+ max-width:100%;display:inline-block;border:1px solid #c09d69;padding:3px 9px;border-radius:20px;background:#332148;color:#f0d39c;
+ font-weight:800;letter-spacing:1.2px;font-size:clamp(.65rem,1.3vw,.78rem);line-height:1.25
+}
+html[data-adventure=library] #experience .brief h1{
+ font-family:Georgia,"Times New Roman",serif;font-weight:800;font-size:clamp(31px,5.4vw,61px);
+ letter-spacing:-.025em;color:#ffecc7;text-shadow:0 2px #291a39
+}
+html[data-adventure=library] #experience .brief p{color:#f1e2cf;line-height:1.35}
+html[data-adventure=library] #experience .guide{
+ right:3%;top:10%;height:73%;width:29%;background:radial-gradient(ellipse at 50% 42%,#dfa85a35 0,transparent 68%);
+ border:none;box-shadow:none;border-radius:0
+}
+html[data-adventure=library] #experience .guide img{
+ object-fit:contain;filter:drop-shadow(0 0 7px #d8ae694f) drop-shadow(0 5px 7px #150d2560)
+}
+html[data-adventure=library] #experience :is(.actions button,.actions .start,#filter),
+html[data-adventure=library] .apr-tabs button{
+ min-height:44px;color:#fff2d5;border:1px solid #c8a466;border-radius:9px;background:linear-gradient(180deg,#654c7c,#473359);
+ box-shadow:inset 0 0 0 2px #37274f,0 2px 5px #170e2750;font-weight:800
+}
+html[data-adventure=library] #experience .actions .start,
+html[data-adventure=library] .apr-tabs button[aria-current=page]{
+ color:#37233c;border-color:#9d703e;background:linear-gradient(180deg,#f5db9b,#dcb16d);
+ box-shadow:inset 0 0 0 2px #f3d99c,inset 0 -3px #b08245,0 0 12px #e5b76d35;text-shadow:none
+}
+html[data-adventure=library] #experience .actions button:nth-child(3){
+ background:linear-gradient(180deg,#89633d,#69452e);color:#ffecd1;border-color:#d5ab68;box-shadow:inset 0 0 0 2px #5d402e
+}
+html[data-adventure=library] #experience :is(.actions button,#filter):hover,html[data-adventure=library] .apr-tabs button:hover{filter:brightness(1.08)}
+html[data-adventure=library] #experience .trail,
+html[data-adventure=library] #experience .growth{
+ background:#20152f;border:1px solid #c3a067;border-radius:10px;box-shadow:inset 0 1px 2px #100a20;height:10px
+}
+html[data-adventure=library] #experience .trail{bottom:20px}
+html[data-adventure=library] #experience .trail div,
+html[data-adventure=library] #experience .growth span{
+ border-radius:9px;background:linear-gradient(90deg,#a98acf,#e6c17e 83%,#f6df9d);
+ box-shadow:inset 0 1px #f8e3a788,0 0 6px #e5c18877
+}
+html[data-adventure=library] #experience .trail b{font-size:23px;filter:drop-shadow(0 0 3px #d3a65d)}
+html[data-adventure=library] #experience .journey-caption{color:#f3d9a2;font-size:.75rem;font-weight:750}
+html[data-adventure=library] #experience .pickline{color:#fff1d4;margin-top:22px;text-shadow:0 1px 2px #130c22}
+html[data-adventure=library] #experience .pickline h2{font-family:Georgia,"Times New Roman",serif;font-weight:800;color:#ffecc4}
+html[data-adventure=library] #experience .places button{
+ background:linear-gradient(180deg,#443257,#312440);color:#fff0d1;border:2px solid #b6935e;border-radius:11px;
+ box-shadow:inset 0 0 0 2px #291d38,0 5px 11px #110a2077;
+ gap:6px;padding:0 0 12px;font-size:clamp(15px,1.6vw,20px)
+}
+html[data-adventure=library] #experience .places button[aria-pressed=true]{
+ border-color:#f3d58b;box-shadow:inset 0 0 0 2px #c9a06e,0 0 0 1px #f6daa1,0 0 15px #deb86c75
+}
+html[data-adventure=library] #experience .places button .land{
+ height:clamp(108px,12.5vw,170px);background:var(--library-book,#392a4c) center / cover no-repeat;
+ border-bottom:1px solid #c19c64;overflow:hidden
+}
+html[data-adventure=library] #experience .places button[data-world=math]{--library-book:url("math.svg")}
+html[data-adventure=library] #experience .places button[data-world=science]{--library-book:url("science.svg")}
+html[data-adventure=library] #experience .places button[data-world=english]{--library-book:url("english.svg")}
+html[data-adventure=library] #experience .places button[data-world=urdu]{--library-book:url("urdu.svg")}
+html[data-adventure=library] #experience .places button[data-world=islamic]{--library-book:url("islamic.svg")}
+html[data-adventure=library] #experience .places button[data-world=pakistan]{--library-book:url("pakistan.svg")}
+html[data-adventure=library] #experience .places .land img{opacity:0}
+html[data-adventure=library] #experience .places .land i{
+ border-radius:50%;border:1px solid #cca768;background:#fff3d7;color:#5b3b2e;
+ box-shadow:0 2px 4px #160e30a0;z-index:2
+}
+html[data-adventure=library] #experience .places strong{color:#fff1d4;font-size:clamp(14px,1.6vw,19px);font-weight:800;line-height:1.25;text-align:center}
+html[data-adventure=library] #experience .place-progress{display:flex;align-items:center;gap:8px;width:90%}
+html[data-adventure=library] #experience .place-progress .growth{width:auto;flex:1;min-width:0}
+html[data-adventure=library] #experience .progress-value{color:#f6d59b;font-weight:850;font-variant-numeric:tabular-nums;font-size:.75rem}
+html[data-adventure=library] .apr-panel{
+ border:2px solid #caab70;border-radius:15px;box-shadow:inset 0 0 0 3px #94703f38,0 5px 17px #120b2080
+}
+html[data-adventure=library] .apr-panel :is(.apr-admin,.apr-figure,.apr-radar-card,.apr-percentage-card,.apr-week,.apr-subject){box-shadow:inset 0 1px #e6c68940}
+html[data-adventure=library] .apr-track i,html[data-adventure=library] .apr-percentage-fill{background:linear-gradient(90deg,#8362a7,#d1ab68 88%,#f5d889)}
+html[data-adventure=library] #pace-session{background:var(--card);border-bottom-color:#b6965d}
+html[data-adventure=library] body[data-mission-subject] :is(.sc-spread,.mx-card,.mx-run,.mx-problem,.mx-feedback,.card,.panel,.sheet,.dm-reading,.tile,.book-spread,.urdu-reader){
+ box-shadow:inset 0 2px #c6a469,0 3px 0 #8f765026!important;border-radius:12px!important
+}
+@media(max-width:650px){
+ html[data-adventure=library] #experience .scene{min-height:0;padding:24px 13px 48px;border-radius:13px;background:linear-gradient(90deg,#35224c 0%,#34214be8 47%,#2d1b3d96 69%,#24162f44 100%),url("hero-library.svg") right top / auto 84% no-repeat,#312040}
+ html[data-adventure=library] #experience .guide{width:31%;height:43%;right:2%;top:10%}
+ html[data-adventure=library] #experience .brief h1{font-size:clamp(29px,8vw,39px)}
+ html[data-adventure=library] #experience .brief p{margin-bottom:12px}
+ html[data-adventure=library] #experience .actions{gap:5px}
+ html[data-adventure=library] #experience .actions button,html[data-adventure=library] #experience .actions .start{min-height:44px;padding:6px 8px;font-size:12px}
+ html[data-adventure=library] #experience .trail{left:5%;right:5%;bottom:13px}
+ html[data-adventure=library] #experience .places button{gap:6px;padding-bottom:10px;border-radius:9px}
+ html[data-adventure=library] #experience .places button .land{height:94px}
+ html[data-adventure=library] #experience .places .land i{right:4px;bottom:4px;padding:2px}
+ html[data-adventure=library] #experience .places strong{font-size:14px}
+ html[data-adventure=library] .apr-tabs button{min-height:44px;padding:7px 5px}
+}
+@media(max-width:365px){
+ html[data-adventure=library] #experience .places button .land{height:79px}
+ html[data-adventure=library] #experience .places strong{font-size:13px}
+ html[data-adventure=library] #experience .guide{height:40%;width:30%}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-adventure=library] #experience .guide img{animation:none}
+ html[data-adventure=library] #experience button{transition:none}
+}

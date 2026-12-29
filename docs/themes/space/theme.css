@@ -1,0 +1,84 @@
+/* Local Space Command fallback. Art is original vector mission-module graphics. */
+html[data-adventure=space]{--sky:#132744;--glow:#7feaff;--action:#50e2d7;--txt:#082c3b;--scenery:#122d4a}
+html[data-adventure=space] body:not([data-mission-subject]){
+ background-color:#07121f;
+ background-image:radial-gradient(ellipse at 13% 88%,#356ca445,transparent 42%),radial-gradient(ellipse at 88% 10%,#396d9866,transparent 35%),radial-gradient(circle at 21px 37px,#d9efff66 0 1px,transparent 1.5px),radial-gradient(circle at 71px 17px,#acdeff30 0 1px,transparent 1.2px),linear-gradient(125deg,#081322,#101d32 55%,#0b1829)!important;
+ background-attachment:fixed;background-size:auto,auto,89px 91px,103px 131px,auto!important;
+}
+html[data-adventure=space] #top-bar{background:linear-gradient(105deg,#111c30,#1a3850)!important;color:#edfaff;border-bottom:1px solid #416d88;box-shadow:0 4px 19px #0005}
+html[data-adventure=space] #brand{color:#edfbff;font-weight:800}
+html[data-adventure=space] #mascot-tap{background:#25445a;border:1px solid #7fc9dd;border-radius:50%;box-shadow:0 0 10px #55d7f25c}
+html[data-adventure=space] #logout:not([hidden]){background:#603642;color:#fff3f4;border:1px solid #d47a7b;box-shadow:0 0 12px #e65a6b40;border-radius:9px}
+html[data-adventure=space] .apr-tabs button{background:linear-gradient(140deg,#17354c,#12283e);color:#e9faff;border:1px solid #3b6783;min-height:44px;border-radius:10px}
+html[data-adventure=space] .apr-tabs [aria-current=page]{color:#062733;background:linear-gradient(100deg,#71c8ff,#66eff5);border-color:#b5f7ff;box-shadow:0 0 14px #56b8fc6b}
+html[data-adventure=space] #experience .scene{
+ background-color:#102941;background-image:linear-gradient(90deg,#0b2033f7 0%,#0b2134c4 36%,#0e263f1c 70%),url("hero.svg");background-size:auto,cover;background-position:center;
+ border:2px solid #68cce4;border-radius:24px;box-shadow:0 0 0 2px #28506966,0 0 31px #53bff44f,inset 0 0 20px #64cde42e;color:#e9faff;
+ padding-bottom:64px;min-height:250px;
+}
+html[data-adventure=space] #experience .scene::before{content:"";inset:5px;pointer-events:none;border:1px solid #7eeaff3d;border-radius:18px;z-index:2}
+html[data-adventure=space] #experience .brief{position:relative;z-index:3}
+html[data-adventure=space] #experience .brief small{display:inline-block;padding:4px 8px;color:#c1f4ff;background:#1d4059b5;border:1px solid #3f718d;border-radius:9px;letter-spacing:1px;font-weight:800}
+html[data-adventure=space] #experience .brief h1{color:#c5f9ff;text-shadow:0 0 17px #62dcf66b;letter-spacing:-.035em}
+html[data-adventure=space] #experience .brief p{color:#d4e5f4;max-width:43ch}
+html[data-adventure=space] #experience .guide{z-index:3;isolation:isolate;filter:drop-shadow(0 0 12px #70d5ff44)}
+/* Astronaut visor: transparent opening preserves the mascot the learner selected. */
+html[data-adventure=space] #experience .guide::before{
+ content:"";position:absolute;inset:0% 0% 9%;pointer-events:none;z-index:-1;border-radius:49%;
+ border:7px solid #a4d9eb;background:radial-gradient(ellipse at 28% 23%,#dcfaff56,transparent 45%),radial-gradient(ellipse,#4ebce12c,transparent 64%);
+ box-shadow:0 0 0 3px #254f75,0 0 0 6px #71bdd9a3,0 0 22px #a8daff65,inset 0 0 11px #62c8f3;
+}
+html[data-adventure=space] #experience .guide::after{
+ content:"";position:absolute;bottom:1%;left:13%;right:13%;height:13%;pointer-events:none;
+ border-top:3px solid #c5e7f4;border-bottom:3px solid #456784;border-radius:15px;
+ background:linear-gradient(90deg,#4b748d,#e1f4fb 25%,#bddcea 55%,#61889f);
+ box-shadow:0 3px 5px #0007;
+}
+html[data-adventure=space] #experience .guide img{filter:drop-shadow(0 5px 5px #061527) drop-shadow(0 0 8px #80c9ce55)}
+html[data-adventure=space] #experience .actions button{min-height:44px;background:linear-gradient(150deg,#285474,#15324b);color:#eafbff;border:1px solid #54819e;border-radius:9px}
+html[data-adventure=space] #experience .actions .start{background:linear-gradient(100deg,#73f0d4,#54ccd9);border-color:#aaf8eb;color:#0a3440;box-shadow:0 0 12px #42dbe367}
+html[data-adventure=space] #experience .actions button:last-child:not(.start){color:#4a2f08;background:linear-gradient(100deg,#ffd98b,#f7b952);border-color:#ffe9ab;box-shadow:0 0 12px #ffbf4f55}
+html[data-adventure=space] #experience .journey-caption{color:#c0dae9;font-weight:700;font-size:.8rem}
+html[data-adventure=space] #experience .trail{background:#1b3b55;border:1px solid #457e96;height:12px;box-shadow:inset 0 1px 6px #041421}
+html[data-adventure=space] #experience .trail div{background:linear-gradient(90deg,#49a7ff,#62d5f5,#89ffd3);box-shadow:0 0 12px #64c8ffab}
+html[data-adventure=space] #experience .trail b{text-shadow:0 0 10px #8cf6ff}
+html[data-adventure=space] #experience .pickline h2{color:#edf9ff}
+html[data-adventure=space] #experience #filter{min-height:44px;color:#e6faff;background:#1d354d;border:1px solid #557d9a;border-radius:9px}
+html[data-adventure=space] #experience .places button{
+ background:linear-gradient(135deg,#16334e,#142840);border:1px solid #416c89;border-radius:14px;color:#edfbff;overflow:hidden;min-height:44px;box-shadow:0 6px 17px #0005;padding-bottom:12px
+}
+html[data-adventure=space] #experience .places [aria-pressed=true]{border:2px solid #8be7ff;box-shadow:0 0 14px #66cdff65}
+html[data-adventure=space] #experience .land{height:clamp(110px,11.5vw,174px);background-color:#132b49;background-size:cover;background-position:center;background-repeat:no-repeat;border-bottom:1px solid #4b7896}
+html[data-adventure=space] #experience [data-world=math] .land{background-image:url("math.svg")}
+html[data-adventure=space] #experience [data-world=science] .land{background-image:url("science.svg")}
+html[data-adventure=space] #experience [data-world=english] .land{background-image:url("english.svg")}
+html[data-adventure=space] #experience [data-world=urdu] .land{background-image:url("urdu.svg")}
+html[data-adventure=space] #experience [data-world=islamic] .land{background-image:url("islamic.svg")}
+html[data-adventure=space] #experience [data-world=pakistan] .land{background-image:url("pakistan.svg")}
+html[data-adventure=space] #experience [data-world] .land img{opacity:0}
+html[data-adventure=space] #experience .land i{background:#17384f;color:#dcf7ff;border:1px solid #80c8e5;border-radius:50%;padding:5px;font-size:17px;line-height:1;box-shadow:0 0 9px #9de7ff60}
+html[data-adventure=space] #experience .places strong{color:#f1fbff}
+html[data-adventure=space] #experience .growth{background:#1e3a51;border:1px solid #426c88;height:8px}
+html[data-adventure=space] #experience .growth span{background:linear-gradient(90deg,#5bb1ff,#79ddff,#8af5e7);box-shadow:0 0 7px #68c9f66b}
+html[data-adventure=space] #experience .progress-value{color:#b0ebff;font-size:.76rem;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-adventure=space] #experience button:focus-visible,html[data-adventure=space] .apr-tabs button:focus-visible{outline:3px solid #d5f6ff;outline-offset:3px}
+html[data-adventure=space] .apr-panel{border-color:#4b7794;box-shadow:0 0 21px #409dce30}
+html[data-adventure=space] .apr-radar-card,html[data-adventure=space] .apr-percentage-card,html[data-adventure=space] .apr-week,html[data-adventure=space] .apr-subject{background:#132a44;border-color:#3c6483}
+html[data-adventure=space] .apr-radar-shape{stroke:#7ce3ff;fill:#6fd8f9;fill-opacity:.2}
+html[data-adventure=space] .apr-radar-dot{fill:#b3f2ff;stroke:#16344c}
+html[data-adventure=space] .apr-percentage-fill{background:linear-gradient(90deg,#5caeff,#72e6fc,#a7ffd9)}
+html[data-adventure=space] #pace-session{background:#132b45;color:#e8f9ff}
+html[data-adventure=space] #journal{border-color:#7cdaf7;box-shadow:0 0 20px #65b7e33f}
+html[data-adventure=space] body[data-mission-subject] :is(.mx-hero,.mx-chapter-banner,.hero-gradient,.book-spread,.urdu-reader,.dm-reading,.sc-spread,.card,.panel,.tile,.ch-card,.sheet){box-shadow:0 5px 13px #10264035,inset 0 2px #68d5ef80!important}
+@media(max-width:740px){
+ html[data-adventure=space] #experience .scene{background-position:center,65% center;padding-bottom:64px}
+ html[data-adventure=space] #experience .land{height:clamp(91px,23vw,155px)}
+ html[data-adventure=space] #experience .land i{font-size:13px;padding:4px}
+ html[data-adventure=space] #experience .guide::before{border-width:4px}
+ html[data-adventure=space] #experience .brief small{font-size:10px;letter-spacing:.03em;padding:3px 5px}
+}
+@media(max-width:390px){
+ html[data-adventure=space] #experience .actions button{font-size:12px;padding-inline:9px}
+ html[data-adventure=space] #experience .progress-value{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){html[data-adventure=space] #experience .guide img{animation:none!important}html[data-adventure=space] #experience button{transition:none!important}}
