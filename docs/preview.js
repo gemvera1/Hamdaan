@@ -1,9 +1,9 @@
-import {mountAccountProgress} from "./account-progress.js?v=20261229-audit4";
-import {adventures} from './adventure.js?v=20261229-audit4';
+import {mountAccountProgress} from "./account-progress.js?v=20261229-recovery1";
+import {adventures} from './adventure.js?v=20261229-recovery1';
 import {bindPace} from "./pace.js?v=20261229-audit4";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-audit4";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-audit4";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-recovery1";
 import {bindStudyTime,localDay} from "./study-time.js?v=20261229-audit4";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
@@ -52,7 +52,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    if(!adopt){const dest="./" + subject.folder + "/" + "?v=nav-20261229-audit4"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+    if(!adopt){const dest="./" + subject.folder + "/" + "?v=nav-20261229-recovery1"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
       if(historyEntry)frame.src=dest;else frame.contentWindow.location.replace(new URL(dest,location.href).href);
     }
     get("dashboard").hidden = true;

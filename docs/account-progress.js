@@ -1,4 +1,4 @@
-import {captureProgress} from "./progress-view.js?v=20261229-audit4";
+import {captureProgress} from "./progress-view.js?v=20261229-recovery1";
 import {localDay,timeLabel} from "./study-time.js?v=20261229-audit4";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
@@ -56,6 +56,35 @@ export function combined(devices,choice="all"){
  }
  return {metrics,history};
 }
+// Keep explicitly recovered history separate from the active lesson state.
+const RECOVERED_KEY="mission-report-legacy-summary-v1";
+export function mergeBrowserReports(current,previous){
+ if(!previous)return current;
+ const merged=combined({current:{report:current},previous:{report:previous}});
+ // Both reports are from the same browser. An earlier partial import may have
+ // copied the same date, so overlapping totals use the larger known value.
+ for(const [day,items] of Object.entries(merged.history))for(const [id,item] of Object.entries(items)){
+  const now=current.history?.[day]?.[id],old=previous.history?.[day]?.[id];
+  if(now&&old){item.seconds=Math.max(num(now.seconds),num(old.seconds));item.count=Math.max(num(now.count),num(old.count));}
+  const seen=new Set();item.recent=item.recent.filter(e=>{const key=JSON.stringify([e.at,e.topic,e.result]);if(seen.has(key))return false;seen.add(key);return true}).slice(0,6);
+ }
+ for(const day of Object.keys(merged.history).sort().slice(0,-365))delete merged.history[day];
+ while(new TextEncoder().encode(JSON.stringify(merged)).length>85000){let found=false;outer:for(const d of Object.keys(merged.history).sort())for(const row of Object.values(merged.history[d]))if(row.recent.length){row.recent.pop();found=true;break outer}if(!found)break}
+ return merged;
+}
+export function captureAccountProgress(subjects,storage=localStorage){
+ const current=captureProgress(subjects,storage);let recovered=null;
+ try{recovered=safeReport(storage.getItem(RECOVERED_KEY))}catch{}
+ return mergeBrowserReports(current,recovered);
+}
+export function recoverPreviousBrowserReport(subjects){
+ const archived=window.missionLegacyReportStorage?.();if(!archived)return {ok:false,reason:"Earlier records are not available for this account on this browser."};
+ let report;try{report=captureProgress(subjects,archived)}catch{return {ok:false,reason:"Earlier browser records could not be read safely. Existing work is unchanged."}}
+ if(!Object.keys(report.history).length&&!Object.values(report.metrics).some(m=>num(m.primary?.value)||m.details?.some(d=>num(d.value))))return {ok:false,reason:"No recorded learning outcomes or time were found in the earlier browser records."};
+ let before;try{before=localStorage.getItem(RECOVERED_KEY);localStorage.setItem(RECOVERED_KEY,JSON.stringify(report));if(!window.missionClaimLegacy?.()){if(before==null)localStorage.removeItem(RECOVERED_KEY);else localStorage.setItem(RECOVERED_KEY,before);return {ok:false,reason:"Could not safely associate the records with this account."}}}catch{return {ok:false,reason:"Browser storage is unavailable; existing work has not been reset."}}
+ let copied=0;try{copied=window.missionImportLegacy?.()||0}catch{}
+ return {ok:true,copied,days:Object.keys(report.history).length};
+}
 export function createProgressSync(user,subjects,api,db){
  const key="mission-report-device";
  let deviceId=localStorage.getItem(key);
@@ -65,13 +94,13 @@ export function createProgressSync(user,subjects,api,db){
  const notify=()=>listeners.forEach(f=>f());
  const ref=api.doc(db,"progress",user.uid);
  function devices(){
-  return {...decodeDevices(remote),[deviceId]:{report:captureProgress(subjects),updatedAt:Date.now(),local:true}};
+  return {...decodeDevices(remote),[deviceId]:{report:captureAccountProgress(subjects),updatedAt:Date.now(),local:true}};
  }
  async function flush(force=false){
   if(closed)return;
   if(inFlight){await inFlight;return flush(force)}
   let payload;
-  try{payload=JSON.stringify(captureProgress(subjects))}catch{status="Browser storage could not be read.";notify();return}
+  try{payload=JSON.stringify(captureAccountProgress(subjects))}catch{status="Browser storage could not be read.";notify();return}
   if(!force&&payload===sent)return;
   status="Saving progress…";notify();
   inFlight=Promise.resolve().then(async()=>{
@@ -122,16 +151,17 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
  const deviceWrap=el("label","","Devices"),device=el("select");device.onchange=()=>{choice=device.value;render()};deviceWrap.append(device);filter.append(dateWrap,deviceWrap);
  const migrate=el("div","apr-import");migrate.hidden=true;let canImport=window.missionLegacyAvailable?.()===true;
  if(canImport){
-  migrate.hidden=false;migrate.append(el("p","","Previous learning records from this browser are available. Only import them if they belong to this account. Existing account records will not be overwritten."),makeButton("Import my previous browser progress",async()=>{
-   if(!window.confirm("Import the previous unassigned learning records on this browser into "+(user.email||"this account")+"? Only continue if these are yours."))return;
-   const n=window.missionImportLegacy?.()||0;
-   canImport=false;migrate.hidden=true;
-   if(n){void sync?.flush(true);render()}
-  }));
+  const feedback=el("p","apr-muted");feedback.setAttribute("role","status");
+  migrate.hidden=false;migrate.append(el("p","","Previous unassigned learning records from this browser are available. Recover their progress only if they belong to this account. Current lesson records will not be overwritten, and guest records are not included."),makeButton("Recover my previous browser progress",async()=>{
+   if(!window.confirm("Recover the previous unassigned learning records on this browser into "+(user.email||"this account")+"? Only continue if these are your records, not another learner's or shared guest records."))return;
+   const result=recoverPreviousBrowserReport(subjects);
+   if(!result.ok){feedback.textContent=result.reason;return}
+   canImport=false;migrate.hidden=true;void sync?.flush(true);render();
+  }),feedback);
  }
  panel.append(header,adminBlock,migrate,filter,note,content);
  function ownerName(id,data){if(id===user.uid)return user.displayName||user.email||"My account";return data?.missionIdentity?.name||data?.missionIdentity?.email||data?.email||"Earlier account "+id.slice(0,8)}
- function ownDevices(){return sync?sync.devices():{local:{report:captureProgress(subjects),updatedAt:Date.now(),local:true}}}
+ function ownDevices(){return sync?sync.devices():{local:{report:captureAccountProgress(subjects),updatedAt:Date.now(),local:true}}}
  function renderList(){
   if(view!=="parent")return;
   const focused=list.contains(document.activeElement)?document.activeElement?.dataset.aprFocus:null;
@@ -189,6 +219,8 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    date.value=day;
    const report=combined(devices,choice),total=sumDay(report,day,"seconds"),events=sumDay(report,day,"count"),week=sevenDays(day).reduce((n,d)=>n+sumDay(report,d,"seconds"),0),active=subjects.filter(s=>num(report.history[day]?.[s.id]?.seconds)||num(report.history[day]?.[s.id]?.count)).length;
    note.textContent=!keys.length?"This earlier account has no report from the updated website yet. Progress will appear after its next sign-in.":choice==="all"&&keys.length>1?"Combined recorded device time and outcomes (simultaneous sessions may overlap); curriculum figures show the best recorded total across browsers to avoid double-counting completed skills. Select a browser for its exact record.":"Study time and learning outcomes from recorded activity. Older unrecorded activity is not estimated.";
+   const recordedDates=Object.keys(report.history).sort();if(recordedDates.length)note.textContent+=" Recorded on "+recordedDates.length+" date"+(recordedDates.length===1?"":"s")+" ("+dateName(recordedDates[0],{day:"numeric",month:"short",year:"numeric"})+" to "+dateName(recordedDates.at(-1),{day:"numeric",month:"short",year:"numeric"})+").";
+   if(isOwn&&localStorage.getItem(RECOVERED_KEY))note.textContent+=" Earlier browser progress is included. Overlapping records use the best recorded totals, rather than counting the same work twice.";
    const figures=el("div","apr-figures");figures.append(figure("Study time",format(total),dateName(day)),figure("Subjects active",active+" / 6",dateName(day)),figure("Recorded outcomes",String(events),dateName(day)),figure("7-day study",format(week),"Ending "+dateName(day)));
    const grid=el("div","apr-subjects");grid.append(...subjects.map(s=>reportCard(s,report,view==="mine")));
    content.replaceChildren(figures,chart(report),el("h2","","All six subjects"),grid);

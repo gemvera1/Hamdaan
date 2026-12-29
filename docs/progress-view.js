@@ -4,8 +4,8 @@ const n=x=>Math.max(0,Math.floor(Number(x)||0));
 const values=x=>Object.values(x||{});
 const count=(x,fn=Boolean)=>values(x).filter(fn).length;
 const sum=(x,fn=n)=>values(x).reduce((a,b)=>a+fn(b),0);
-function read(key){try{return JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{return {}}}
-const storedProgress=id=>read(progressKeys[id]);
+function read(key,storage=localStorage){try{return JSON.parse(storage.getItem(key)||"{}")||{}}catch{return {}}}
+const storedProgress=(id,storage=localStorage)=>read(progressKeys[id],storage);
 const metric=(label,value,total)=>({label,value:n(value),total:total>0?total:undefined});
 const SUBJECT={
  islamic:{icon:"📖",color:"#c7984d",wash:"#d9b77a",tag:"Islamic Studies"},
@@ -16,7 +16,7 @@ const SUBJECT={
  english:{icon:"📚",color:"#2588a4",wash:"#8ed7e4",tag:"English"}
 };
 const stageKeys=["learn","poe","explore","sort","words","tasks","practice","quiz"];
-export function subjectMetrics(id,state=storedProgress(id)){
+export function subjectMetrics(id,state=storedProgress(id),storage=localStorage){
  if(id==="islamic"){
   const lessons=values(state.prog),steps=["learn","quiz","fill","recall","star"];
   const complete=lessons.filter(x=>steps.every(k=>x?.[k])).length,started=lessons.filter(x=>steps.some(k=>x?.[k])).length;
@@ -34,7 +34,7 @@ export function subjectMetrics(id,state=storedProgress(id)){
   return {primary:metric("Sessions completed",sessions,180),details:[metric("SLOs practised",count(ev,x=>x?.practised),167),metric("SLOs independent",count(ev,x=>x?.independentAt>0),167),metric("SLOs retained",count(ev,x=>x?.retainedAt>0),167),metric("XP",state.xp)]};
  }
  if(id==="pakistan"){
-  const old=read("pk_ss_completed"),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
+  const old=read("pk_ss_completed",storage),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
   const chapters=new Set([...legacy.map(String),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>0)]);
   const activities=sum(state.stages,st=>["learn","quiz","fill","recall","challenge"].filter(k=>st?.[k]).length);
   return {primary:metric("Chapters with stars",chapters.size,20),details:[metric("Activities completed",activities,100),metric("Stars",sum(state.stars)),metric("XP",state.xp),metric("Best answer streak",state.bestAnswerStreak)]};
@@ -45,13 +45,15 @@ export function subjectMetrics(id,state=storedProgress(id)){
 }
 function displayMetric(m){return m.total?m.value+" / "+m.total:String(m.value)}
 function dateLabel(day,opts={weekday:"long",day:"numeric",month:"long"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
-function elapsed(id,day){
- const stored=studyTime(id,day);
- const other=id==="islamic"?Math.max(n(storedProgress(id).time?.[day]),n(storedProgress(id).dailyStudy?.days?.[day]?.seconds)):id==="pakistan"?n(storedProgress(id).days?.[day]?.minutes)*60:0;
- return Math.max(stored,other);
+function elapsed(id,day,storage=localStorage){
+ const stored=studyTime(id,day,storage);
+ const state=storedProgress(id,storage);
+ const other=id==="islamic"?Math.max(n(state.time?.[day]),n(state.dailyStudy?.days?.[day]?.seconds)):id==="pakistan"?n(state.days?.[day]?.minutes)*60:0;
+ const pace=n(read("mission-control.pace.v1.day."+day,storage).seconds?.[id]);
+ return Math.max(stored,other,pace);
 }
 const time=seconds=>timeLabel(seconds)||"0 min";
-export function activityEvents(id,day){return values(read("mission-control.activity."+id+"."+day)).filter(e=>e&&typeof e==="object"&&typeof e.result==="string").sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0))}
+export function activityEvents(id,day,storage=localStorage){return values(read("mission-control.activity."+id+"."+day,storage)).filter(e=>e&&typeof e==="object"&&typeof e.result==="string").sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0))}
 export function subjectProgressText(subject){const m=subjectMetrics(subject.id).primary;return displayMetric(m)+" "+m.label.toLowerCase()+" · "+time(elapsed(subject.id,localDay()))+" today";}
 export function recordMathLearning(next){
  try{
@@ -123,23 +125,23 @@ export function renderMissionDashboard(subjects,day){
 
 // Account reports contain only measurements and short recorded outcomes, not
 // user-created pictures, notebook contents, full learning state or passwords.
-export function captureProgress(subjects){
+export function captureProgress(subjects,storage=localStorage){
  const day=localDay(),days=new Set([day]);
- for(let i=0;i<localStorage.length;i++){
-  const key=localStorage.key(i)||"",m=key.match(/^mission-control\.(?:activity|study-time)\.[^.]+\.(\d{4}-\d{2}-\d{2})$/);
+ for(let i=0;i<storage.length;i++){
+  const key=storage.key(i)||"",m=key.match(/^mission-control\.(?:(?:activity|study-time)\.[^.]+|pace\.v1\.day)\.(\d{4}-\d{2}-\d{2})$/);
   if(m)days.add(m[1]);
  }
  for(const s of subjects){
-  const st=storedProgress(s.id);
+  const st=storedProgress(s.id,storage);
   for(const source of [st.days,st.studyDays,st.time,st.dailyStudy?.days])for(const d of Object.keys(source||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(d))days.add(d);
  }
  const ordered=[...days].filter(d=>d<=day).sort().slice(-365);
- const metrics=Object.fromEntries(subjects.map(s=>[s.id,subjectMetrics(s.id)]));
+ const metrics=Object.fromEntries(subjects.map(s=>[s.id,subjectMetrics(s.id,storedProgress(s.id,storage),storage)]));
  const history={};
  for(const d of ordered){
   const row={};
   for(const s of subjects){
-   const seconds=n(elapsed(s.id,d)),events=activityEvents(s.id,d);
+   const seconds=n(elapsed(s.id,d,storage)),events=activityEvents(s.id,d,storage);
    if(!seconds&&!events.length)continue;
    // Keep exact counts and seconds, plus the latest recorded outcomes.
    const count=events.length;

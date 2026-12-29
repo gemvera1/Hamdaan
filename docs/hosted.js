@@ -1,7 +1,7 @@
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20261229-audit4";
-import {createProgressSync} from "./account-progress.js?v=20261229-audit4";
+import {startPreview} from "./preview.js?v=20261229-recovery1";
+import {createProgressSync} from "./account-progress.js?v=20261229-recovery1";
 import {localDay} from "./study-time.js?v=20261229-audit4";
 
 const subjects = [

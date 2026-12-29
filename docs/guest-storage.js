@@ -6,7 +6,7 @@
     try { native[name] = window[name]; } catch {}
   }
   const subjects = new Set(["noorquest.v2","wordgarden_urdu_v11","g3_math_explorer_stats_v1","wonderlab_g3_science_state_v1","pak-explorer.v2","pk_ss_completed","wordquest_english_state_v1"]);
-  function learningKey(k) {return subjects.has(k)||/^mission-control\.(activity|study-time)\./.test(k)}
+  function learningKey(k) {return subjects.has(k)||/^mission-control\.(activity|study-time|pace\.v1\.day)\./.test(k)}
   let guest = new URLSearchParams(location.search).get("guest")==="1";
   let inherited;
   try {
@@ -64,9 +64,17 @@
   // Old, unlabelled local records are never automatically assigned to a new
   // account. A learner can explicitly import their own previous browser work.
   function legacyKeys(){const s=native.localStorage;return s?Array.from({length:s.length},(_,i)=>s.key(i)).filter(k=>k&&learningKey(k)):[]}
-  window.missionLegacyAvailable=()=>legacyKeys().some(k=>localStorage.getItem(k)==null);
+  const claimKey="mission.legacy.claim.v1",summaryKey="mission-report-legacy-summary-v1";
+  const canRecover=()=>{try{const uid=window.missionAccountUid;const claimed=native.localStorage?.getItem(claimKey);return !!uid&&!guest&&(!claimed||claimed===uid)}catch{return false}};
+  // The unassigned records are not automatically read or sent by a signed-in account.
+  // Expose a narrow read-only adapter only to the explicit browser-recovery action.
+  window.missionLegacyAvailable=()=>canRecover()&&legacyKeys().length>0&&!localStorage.getItem(summaryKey);
+  window.missionLegacyReportStorage=()=>{
+    if(!canRecover())return null;const keys=legacyKeys();return {get length(){return keys.length},key:i=>keys[i]??null,getItem:k=>keys.includes(k)?native.localStorage.getItem(k):null};
+  };
+  window.missionClaimLegacy=()=>{if(!canRecover())return false;try{native.localStorage.setItem(claimKey,window.missionAccountUid);return true}catch{return false}};
   window.missionImportLegacy=()=>{
-    if(!window.missionAccountUid||guest)return 0;
+    if(!canRecover())return 0;
     let count=0;
     for(const k of legacyKeys()){
       if(localStorage.getItem(k)!=null)continue;
