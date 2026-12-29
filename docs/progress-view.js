@@ -27,7 +27,7 @@ export function subjectMetrics(id,state=storedProgress(id)){
   const recall=words.filter(w=>n(w.stage)>0||n(w.streak)>0).length,bloom=words.filter(w=>n(w.stage)>=3).length;
   return {primary:metric("Words recalled",recall,words.length),details:[metric("Full Bloom",bloom,words.length),metric("Points",profile.points),metric("Streak",profile.streak)]};
  }
- if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Skills mastered",count(state.topicResults,x=>x?.mastered),40),metric("Chapters completed",count(state.chapterResults,x=>x?.complete),13),metric("Best correct streak",Math.max(n(state.bestStreak),n(state.streak))),metric("Practice sessions",state.qualifiedSessions)]};
+ if(id==="math")return {primary:metric("Correct answers",state.solved),details:[metric("Stars earned",state.stars),metric("Skills mastered",count(state.topicResults,x=>x?.mastered),40),metric("Chapters completed",count(state.chapterResults,x=>x?.complete),13),metric("Best correct streak",Math.max(n(state.bestStreak),n(state.streak))),metric("Practice sessions",state.qualifiedSessions),metric("Answers tracked",state.trackedAttempts),metric("Tracked correct",state.trackedCorrect)]};
  if(id==="english"){
   const m=state.mastery||{}, ev=m.evidence||{};
   const sessions=sum(state.units,u=>count(u?.course,x=>x?.done))+count(m.phases,x=>x?.done)+count(m.checkpoints,x=>x?.done);
@@ -120,3 +120,41 @@ export function renderMissionDashboard(subjects,day){
  get("report").replaceChildren(...subjects.map(s=>progressSection(s,day)));
 }
 
+
+// Account reports contain only measurements and short recorded outcomes, not
+// user-created pictures, notebook contents, full learning state or passwords.
+export function captureProgress(subjects){
+ const day=localDay(),days=new Set([day]);
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i)||"",m=key.match(/^mission-control\.(?:activity|study-time)\.[^.]+\.(\d{4}-\d{2}-\d{2})$/);
+  if(m)days.add(m[1]);
+ }
+ for(const s of subjects){
+  const st=storedProgress(s.id);
+  for(const source of [st.days,st.studyDays,st.time,st.dailyStudy?.days])for(const d of Object.keys(source||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(d))days.add(d);
+ }
+ const ordered=[...days].filter(d=>d<=day).sort().slice(-365);
+ const metrics=Object.fromEntries(subjects.map(s=>[s.id,subjectMetrics(s.id)]));
+ const history={};
+ for(const d of ordered){
+  const row={};
+  for(const s of subjects){
+   const seconds=n(elapsed(s.id,d)),events=activityEvents(s.id,d);
+   if(!seconds&&!events.length)continue;
+   // Keep exact counts and seconds, plus the latest recorded outcomes.
+   const count=events.length;
+   const recent=ordered.indexOf(d)>=ordered.length-21?events.slice(0,6).map(e=>({topic:String(e.topic||"Learning activity").slice(0,100),result:String(e.result).slice(0,160),at:n(e.at)})):[];
+   row[s.id]={seconds,count,recent};
+  }
+  if(Object.keys(row).length)history[d]=row;
+ }
+ const report={metrics,history};
+ // Bound document growth without dropping any recorded time or outcome counts.
+ // Details beyond this bounded sample are still available on the original device.
+ while(new TextEncoder().encode(JSON.stringify(report)).length>85000){
+  let found=false;
+  outer:for(const d of Object.keys(history))for(const row of Object.values(history[d]))if(row.recent.length){row.recent.pop();found=true;break outer}
+  if(!found)break;
+ }
+ return report;
+}

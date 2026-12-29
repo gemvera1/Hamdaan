@@ -1,0 +1,46 @@
+/* A single, responsive progress workspace shared by all dashboard themes. */
+.apr-tabs{order:-30;display:flex!important;gap:8px;flex-wrap:wrap;margin:0 0 7px}
+.apr-tabs button{flex:1;min-width:100px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.apr-tabs button[aria-current=page]{background:var(--accent-soft,var(--soft));border-color:var(--accent);color:var(--ink);box-shadow:inset 0 -3px var(--accent)}
+#dashboard[data-progress-view=mine]>:not(.apr-tabs):not(#account-progress){display:none!important}
+#dashboard[data-progress-view=parent]>:is(#experience,.dash-hero,.dash-overview,.dash-subjects,.dash-results,#pace-today,.pace-parent-entry){display:none!important}
+#dashboard:has(.apr-tabs)>.dash-overview,#dashboard:has(.apr-tabs)>.dash-results,#dashboard:has(.apr-tabs)>.pace-parent-entry{display:none!important}
+.apr-panel{order:-20;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:23px;padding:clamp(13px,3vw,26px);display:grid;gap:20px;box-shadow:var(--shadow);min-width:0}
+.apr-panel[hidden],.apr-admin[hidden],.apr-import[hidden],.apr-filters label[hidden]{display:none!important}
+.apr-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.apr-heading h1{font-size:clamp(27px,4vw,38px);margin:0 0 5px}
+.apr-identity,.apr-sync,.apr-note,.apr-muted{font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+.apr-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.apr-tools button{min-height:38px}
+.apr-content,.apr-admin{display:grid;gap:16px;min-width:0}
+.apr-admin{padding:16px;background:var(--soft);border:1px solid var(--line);border-radius:16px}
+.apr-admin h2,.apr-content h2,.apr-week h2{font-size:1.25rem}
+.apr-search{width:100%;max-width:460px}
+.apr-learners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;max-height:330px;overflow:auto}
+.apr-learner{justify-content:space-between;text-align:left;min-height:70px;min-width:0;padding:12px;background:var(--card);color:var(--ink);gap:10px}
+.apr-learner>div{min-width:0;display:grid;gap:3px}.apr-learner strong,.apr-learner small{overflow-wrap:anywhere}.apr-learner small,.apr-learner>span{font-size:.75rem;color:var(--muted)}
+.apr-learner[aria-pressed=true]{border:2px solid var(--accent);background:var(--card)}
+.apr-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.apr-filters label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.apr-filters select,.apr-filters input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;min-height:44px;max-width:100%}
+.apr-figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.apr-figure{background:var(--soft);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.apr-figure small,.apr-figure span{font-size:.75rem;color:var(--muted);line-height:1.3}.apr-figure strong{font-size:clamp(1.08rem,2.4vw,1.7rem);line-height:1.25;font-variant-numeric:tabular-nums}
+.apr-week{display:grid;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px}
+.apr-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.apr-day{display:grid;justify-content:stretch;gap:4px;border:1px solid transparent;background:var(--card);padding:5px;min-width:0;border-radius:12px;color:var(--ink)}
+.apr-day strong{font-size:.74rem;text-align:center;line-height:1.2;min-height:2.4em;overflow-wrap:anywhere}.apr-day small{text-align:center;font-size:.68rem;color:var(--muted);line-height:1.2}
+.apr-day[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+.apr-track{display:flex;align-items:flex-end;height:85px;background:var(--soft);border-radius:8px;overflow:hidden;margin:0 15%}
+.apr-track i{width:100%;background:linear-gradient(0deg,var(--accent),#70cbb9);border-radius:7px}
+.apr-subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.apr-subject{border:1px solid var(--line);border-top:4px solid var(--subject-tone);border-radius:15px;display:grid;align-content:start;gap:10px;padding:14px;min-width:0}
+.apr-subject-head{display:flex;align-items:center;gap:8px}.apr-subject-head h3{font-size:1.05rem;line-height:1.15}.apr-icon{display:grid;place-items:center;border-radius:10px;width:35px;height:35px;background:var(--soft);flex:none}
+.apr-primary{display:grid;gap:3px}.apr-primary strong{font-size:1.65rem;line-height:1.15}.apr-primary span{color:var(--muted);font-size:.81rem}
+.apr-progress{height:8px;background:var(--soft);border-radius:8px;overflow:hidden}.apr-progress i{display:block;height:100%;background:var(--subject-tone);border-radius:8px}
+.apr-subject-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.apr-subject-metrics .apr-figure{padding:8px}.apr-subject-metrics .apr-figure strong{font-size:1rem}.apr-subject-metrics .apr-figure small{font-size:.7rem}
+.apr-subject-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:.72rem;color:var(--muted)}.apr-subject-foot button{font-size:.8rem;min-height:38px}
+.apr-outcomes{border-top:1px solid var(--line);font-size:.8rem;padding-top:6px}.apr-outcomes summary{cursor:pointer;font-weight:600}.apr-outcome{padding:7px 0;border-bottom:1px solid var(--line);display:grid;gap:3px;overflow-wrap:anywhere}.apr-outcome span{color:var(--muted)}
+.apr-import{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:.84rem}
+html[data-adventure=star] .apr-panel,html[data-adventure=grow] .apr-panel{background:var(--card);color:var(--ink)}
+@media(max-width:850px){.apr-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}.apr-figures{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.apr-panel{gap:15px;padding:12px}.apr-tabs{gap:5px}.apr-tabs button{font-size:.84rem;padding:9px 7px;min-width:75px}.apr-subjects{grid-template-columns:1fr}.apr-day{padding:3px}.apr-day strong{font-size:.62rem}.apr-day small{font-size:.58rem}.apr-track{height:65px;margin:0 8%}.apr-bars{gap:2px}.apr-figure{padding:10px}.apr-heading{align-items:flex-start}.apr-note{font-size:.77rem}}

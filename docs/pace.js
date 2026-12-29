@@ -18,7 +18,7 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  journey.append(journeyTitle,journeyStatus,track);
  dashboard.querySelector(".dash-hero").after(card);
  const parent=el("section",{class:"pace-card",id:"pace-parent",hidden:"","aria-label":"Parent learning plan"});
- parent.append(el("div",{class:"pace-parent-heading"}),el("p",{class:"pace-small"},"Your learning plan and records saved on this browser. These are not synced across devices."));
+ parent.append(el("div",{class:"pace-parent-heading"}),el("p",{class:"pace-small"},"Your study schedule is saved on this browser. Account learning results sync separately above."));
  const settingsRoot=el("div",{class:"pace-parent-grid"}),timings=el("article",{class:"pace-parent-panel"}),summary=el("article",{class:"pace-parent-panel"}),weekPanel=el("article",{class:"pace-parent-panel"});settingsRoot.append(timings,summary,weekPanel);parent.append(settingsRoot);if(parentAllowed)card.after(parent);
  const heading=parent.firstElementChild;heading.append(el("h2",{},"Parent learning plan"),button("Back to adventures","pace-parent-close",()=>showParent(false)));
  timings.append(el("h3",{},"Suggested durations"),el("p",{class:"pace-small"},"Use comfortable windows, not minimums. Increase only when ready."));
@@ -63,5 +63,5 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  get("mission-mascot").addEventListener("change",draw);
  setInterval(()=>{clock.tick();draw()},1000);
  showParent(false);renderPicks();draw();
- return {open(id){clock.open(id);toolbar.hidden=false;draw()},home(){clock.close();toolbar.hidden=true;showParent(false);renderPicks();draw()},showParent(){showParent(true)},snapshot:()=>clock.snapshot()};
+ return {open(id){clock.open(id);toolbar.hidden=false;draw()},home(){clock.close();toolbar.hidden=true;showParent(false);renderPicks();draw()},showParent(open=true){showParent(open)},snapshot:()=>clock.snapshot()};
 }

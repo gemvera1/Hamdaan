@@ -1,4 +1,4 @@
-export function bindNavigation(subjects, onOpen, onHome) {
+export function bindNavigation(subjects, onOpen, onHome, {onProgress}={}) {
   const nav = document.getElementById("subject-nav");
   const bar = document.getElementById("top-bar");
   const home = document.getElementById("home");
@@ -23,6 +23,7 @@ export function bindNavigation(subjects, onOpen, onHome) {
   current.onclick=()=>{setMenu(false);const toggle=frame.contentDocument?.querySelector(".exercise-menu-toggle");if(toggle){toggle.click();toggle.focus();}};
   function structure(){
     section("Current subject",currentHome,current);
+    if(onProgress){const b=document.createElement("button");b.type="button";b.textContent="My progress";b.onclick=()=>{setMenu(false);onProgress()};section("Learning progress",b)}
     section("Learning areas",nav);
     section("Settings",...bar.querySelectorAll(".theme-control"),document.getElementById("logout"));
     bar.querySelector(".header-inner").append(panel);

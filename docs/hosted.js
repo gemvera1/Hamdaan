@@ -1,6 +1,7 @@
 import {bindMascot} from "./mascot.js?v=4";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=24";
+import {startPreview} from "./preview.js?v=25";
+import {createProgressSync} from "./account-progress.js?v=1";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
@@ -14,7 +15,7 @@ const subjects = [
 const frame = document.getElementById("subject-frame");
 const date = document.getElementById("reportDay");
 date.value = date.max = localDay();
-bindMascot(frame,{red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp",sunflower:"sunflower/happy.webp"});
+function initialiseMascot(){bindMascot(frame,{red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp",sunflower:"sunflower/happy.webp"});}
 let started = false;
 let sessionUid;
 async function showSession(user) {
@@ -28,11 +29,24 @@ async function showSession(user) {
   started = true;
   const token=await user.getIdTokenResult();
   const admin=token.claims?.email_verified===true && await matchesAdmin(token.claims.email);
-  experience(admin,startPreview(subjects,{parentAllowed:admin}));
+    // Authenticate first, then activate the account's private learning storage.
+  try{window.missionActivateAccount(user.uid)}catch{
+    document.getElementById("status").textContent="Could not safely open this account's learning storage. Sign out and try again.";return
+  }
+  initialiseMascot();
+  let api,db,sync;
+  try{
+    api=await import(cdn+"firebase-firestore.js");
+    const appApi=await import(cdn+"firebase-app.js");
+    db=api.getFirestore(appApi.getApp());
+    sync=createProgressSync(user,subjects,api,db);
+  }catch{}
+  experience(admin,startPreview(subjects,{parentAllowed:admin,account:{user,admin,api,db,sync}}));
   window.missionShell.googleSession = () => sessionUid;
 }
 const cdn = "https://www.gstatic.com/firebasejs/10.12.2/";
 if(window.missionGuest===true&&window.missionGuestReady===true){
+  initialiseMascot();
   document.getElementById("login").hidden=true;
   const loginButton=document.getElementById("logout");
   loginButton.hidden=false;loginButton.textContent="Sign in";
@@ -46,7 +60,7 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
   ]);
   const auth = authApi.getAuth(appApi.initializeApp(window.WG.FIREBASE));
   await authApi.setPersistence(auth,authApi.browserLocalPersistence);
-  connectAccount(auth,authApi,showSession);
+  connectAccount(auth,authApi,showSession,async()=>{await Promise.race([Promise.resolve(window.missionShell?.beforeSignOut?.()),new Promise(resolve=>setTimeout(resolve,2200))])});
 } catch {
   document.getElementById("login-status").textContent = "Sign-in couldn’t load. Check your connection and reload.";
 }
