@@ -1,4 +1,4 @@
-import {mountAccountProgress} from "./account-progress.js?v=20261229-devices1";
+import {mountAccountProgress} from "./account-progress.js?v=20261229-charts1";
 import {adventures} from './adventure.js?v=20261229-devices1';
 import {bindPace} from "./pace.js?v=20261229-audit4";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";

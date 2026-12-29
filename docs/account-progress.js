@@ -1,3 +1,4 @@
+import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
 import {captureProgress} from "./progress-view.js?v=20261229-devices1";
 import {localDay,timeLabel} from "./study-time.js?v=20261229-audit4";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
@@ -282,7 +283,7 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    if(isOwn&&localStorage.getItem(RECOVERED_KEY))note.textContent+=" Earlier browser progress is included. Overlapping records use the best recorded totals, rather than counting the same work twice.";
    const figures=el("div","apr-figures");figures.append(figure("Study time",format(total),dateName(day)),figure("Subjects active",active+" / 6",dateName(day)),figure("Recorded outcomes",String(events),dateName(day)),figure("7-day study",format(week),"Ending "+dateName(day)));
    const grid=el("div","apr-subjects");grid.append(...subjects.map(s=>reportCard(s,report,view==="mine")));
-   content.replaceChildren(figures,chart(report),el("h2","","All six subjects"),grid);
+   content.replaceChildren(figures,makeProgressCharts(report),chart(report),el("h2","","All six subjects"),grid);
    for(const details of content.querySelectorAll("details[data-apr-subject]"))details.open=expanded.has(details.dataset.aprSubject);
    if(focused){const target=[...content.querySelectorAll("[data-apr-focus]")].find(b=>b.dataset.aprFocus===focused);(target||date).focus({preventScroll:true})}
    renderList();
