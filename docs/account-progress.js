@@ -1,9 +1,28 @@
-import {captureProgress} from "./progress-view.js?v=20261229-recovery1";
+import {captureProgress} from "./progress-view.js?v=20261229-devices1";
 import {localDay,timeLabel} from "./study-time.js?v=20261229-audit4";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
 const format=v=>timeLabel(num(v))||"0 min";
 const validDay=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+"T12:00:00"));
+
+const COUNTER_LABELS=["Correct answers","Stars earned","Practice sessions","Answers tracked","Tracked correct"];
+const COUNTER_KEY="mission-report-math-counters-v2";
+function trackCounters(native,previous,storage,rebase=false){
+ const m=native.metrics?.math;if(!m)return {};
+ let saved={};try{saved=JSON.parse(storage.getItem(COUNTER_KEY)||"{}")||{}}catch{}
+ const output={},oldMath=previous?.metrics?.math;
+ for(const item of [m.primary,...m.details]){
+  if(!COUNTER_LABELS.includes(item.label))continue;
+  const now=num(item.value),old=[oldMath?.primary,...(oldMath?.details||[])].find(x=>x?.label===item.label),c=saved[item.label];
+  let earned=c?num(c.earned):0;
+  if(c&&!rebase)earned+=Math.max(0,now-num(c.last));
+  const baseline=Math.max(c?num(c.baseline):now,num(old?.value),rebase?Math.max(0,now-earned):0);
+  output[item.label]={baseline,earned,last:now};
+ }
+ try{storage.setItem(COUNTER_KEY,JSON.stringify(output))}catch{return {}}
+ return Object.fromEntries(Object.entries(output).map(([k,v])=>[k,{baseline:v.baseline,earned:v.earned}]));
+}
+
 const colors={math:"#8468dd",science:"#ed9654",english:"#3792b9",urdu:"#40b979",islamic:"#c99b43",pakistan:"#33a6a8"};
 const icons={math:"➗",science:"🔬",english:"📚",urdu:"🌱",islamic:"🌙",pakistan:"🗺️"};
 function safeReport(raw){try{const r=typeof raw==="string"?JSON.parse(raw):raw;return r&&typeof r.metrics==="object"&&typeof r.history==="object"?r:null}catch{return null}}
@@ -54,7 +73,45 @@ export function combined(devices,choice="all"){
    }
   }
  }
- return {metrics,history};
+
+ // Curriculum completion is a union of stable built-in item identifiers, not
+ // the maximum or sum of unrelated device totals. Old reports without item
+ // IDs remain as a conservative lower bound until their device updates.
+ const coverage=Object.create(null);
+ for(const {report} of entries)for(const [id,labels] of Object.entries(report.coverage||{})){
+  if(!Object.hasOwn(colors,id)||!metrics[id]||!labels||typeof labels!=="object")continue;
+  const known=[metrics[id].primary,...metrics[id].details].map(m=>m.label);
+  for(const [label,ids] of Object.entries(labels)){
+   if(!known.includes(label)||!Array.isArray(ids))continue;
+   const bySubject=coverage[id]||=Object.create(null),set=new Set(bySubject[label]||[]);
+   for(const key of ids.slice(0,800))if(typeof key==="string"&&/^[A-Za-z0-9_.:/-]{1,96}$/.test(key)&&!["__proto__","prototype","constructor"].includes(key)&&(id!=="urdu"||/^l\d+-w\d+$/.test(key)))set.add(key);
+   bySubject[label]=[...set].slice(0,800);
+  }
+ }
+ for(const [id,labels] of Object.entries(coverage)){
+  for(const m of [metrics[id].primary,...metrics[id].details])if(labels[m.label]){
+   m.value=Math.max(m.value,labels[m.label].length);
+   if(m.total&&m.value>m.total)m.total=m.value;
+  }
+ }
+ // Each device contributes only its post-upgrade increments. A historical
+ // baseline without attempt IDs is a lower bound, not counted once per device.
+ const math=metrics.math;
+ if(math){
+  for(const m of [math.primary,...math.details]){
+   if(!COUNTER_LABELS.includes(m.label))continue;
+   let baseline=0,earned=0,updated=0;
+   for(const {report} of entries){
+    const model=report.metrics?.math,old=[model?.primary,...(Array.isArray(model?.details)?model.details:[])].find(x=>x?.label===m.label);
+    const c=report.counterV2?.[m.label];
+    if(c&&Number.isFinite(c.baseline)&&Number.isFinite(c.earned)){
+     updated++;baseline=Math.max(baseline,num(c.baseline));earned+=num(c.earned);
+    }else baseline=Math.max(baseline,num(old?.value));
+   }
+   if(updated&&choice==="all"&&entries.length>1)m.value=Math.max(m.value,baseline+earned);
+  }
+ }
+ return {metrics,history,coverage};
 }
 // Keep explicitly recovered history separate from the active lesson state.
 const RECOVERED_KEY="mission-report-legacy-summary-v1";
@@ -75,7 +132,7 @@ export function mergeBrowserReports(current,previous){
 export function captureAccountProgress(subjects,storage=localStorage){
  const current=captureProgress(subjects,storage);let recovered=null;
  try{recovered=safeReport(storage.getItem(RECOVERED_KEY))}catch{}
- return mergeBrowserReports(current,recovered);
+ const merged=mergeBrowserReports(current,recovered);merged.counterV2=trackCounters(current,recovered,storage);return merged;
 }
 export function recoverPreviousBrowserReport(subjects){
  const archived=window.missionLegacyReportStorage?.();if(!archived)return {ok:false,reason:"Earlier records are not available for this account on this browser."};
@@ -83,6 +140,8 @@ export function recoverPreviousBrowserReport(subjects){
  if(!Object.keys(report.history).length&&!Object.values(report.metrics).some(m=>num(m.primary?.value)||m.details?.some(d=>num(d.value))))return {ok:false,reason:"No recorded learning outcomes or time were found in the earlier browser records."};
  let before;try{before=localStorage.getItem(RECOVERED_KEY);localStorage.setItem(RECOVERED_KEY,JSON.stringify(report));if(!window.missionClaimLegacy?.()){if(before==null)localStorage.removeItem(RECOVERED_KEY);else localStorage.setItem(RECOVERED_KEY,before);return {ok:false,reason:"Could not safely associate the records with this account."}}}catch{return {ok:false,reason:"Browser storage is unavailable; existing work has not been reset."}}
  let copied=0;try{copied=window.missionImportLegacy?.()||0}catch{}
+ // A recovered historical state is not newly earned work.
+ try{trackCounters(captureProgress(subjects),report,localStorage,true)}catch{}
  return {ok:true,copied,days:Object.keys(report.history).length};
 }
 export function createProgressSync(user,subjects,api,db){
@@ -119,10 +178,10 @@ export function createProgressSync(user,subjects,api,db){
  const timer=setInterval(()=>{if(!document.hidden)void flush()},30000);
  const visibility=()=>{if(document.hidden)void flush();else if(!inFlight)void flush()};
  document.addEventListener("visibilitychange",visibility);
- window.addEventListener("online",()=>void flush(true));
- window.addEventListener("pagehide",()=>void flush());
+ const reconnect=()=>void flush(true);window.addEventListener("online",reconnect);
+ const pagehide=()=>void flush();window.addEventListener("pagehide",pagehide);
  void flush(true); // A sign-in creates a record even before the first answer.
- return {deviceId,devices,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility)}};
+ return {deviceId,devices,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility);window.removeEventListener?.("online",reconnect);window.removeEventListener?.("pagehide",pagehide)}};
 }
 
 function dateName(day,opts={weekday:"short",day:"numeric",month:"short"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
@@ -218,8 +277,8 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    device.replaceChildren(new Option("All recorded devices", "all"),...keys.map((k,i)=>new Option(devices[k].legacy?"Earlier Urdu cloud record":devices[k].local?"This browser":"Browser "+(i+1)+" · "+(devices[k].updatedAt?new Date(devices[k].updatedAt).toLocaleDateString("en-GB"):"Earlier record"),k)));device.value=choice;deviceWrap.hidden=keys.length<=1;
    date.value=day;
    const report=combined(devices,choice),total=sumDay(report,day,"seconds"),events=sumDay(report,day,"count"),week=sevenDays(day).reduce((n,d)=>n+sumDay(report,d,"seconds"),0),active=subjects.filter(s=>num(report.history[day]?.[s.id]?.seconds)||num(report.history[day]?.[s.id]?.count)).length;
-   note.textContent=!keys.length?"This earlier account has no report from the updated website yet. Progress will appear after its next sign-in.":choice==="all"&&keys.length>1?"Combined recorded device time and outcomes (simultaneous sessions may overlap); curriculum figures show the best recorded total across browsers to avoid double-counting completed skills. Select a browser for its exact record.":"Study time and learning outcomes from recorded activity. Older unrecorded activity is not estimated.";
-   const recordedDates=Object.keys(report.history).sort();if(recordedDates.length)note.textContent+=" Recorded on "+recordedDates.length+" date"+(recordedDates.length===1?"":"s")+" ("+dateName(recordedDates[0],{day:"numeric",month:"short",year:"numeric"})+" to "+dateName(recordedDates.at(-1),{day:"numeric",month:"short",year:"numeric"})+").";
+   note.textContent=!keys.length?"This earlier account has no report from the updated website yet. Progress will appear after its next sign-in.":choice==="all"&&keys.length>1?"All recorded browsers on this account are included. Study time and outcomes combine devices; completed curriculum items are counted once using their IDs. Older totals without item IDs are conservative; new maths answers are added across devices. Simultaneous sessions may overlap. Select a browser for its own record.":"Study time and learning outcomes from recorded activity. Older unrecorded activity is not estimated.";
+   const recordedDates=Object.keys(report.history).sort();note.textContent+=" "+keys.filter(k=>!devices[k].legacy).length+" recorded browser(s). Sign into the same learner account on each device; guest work is browser-only.";if(recordedDates.length)note.textContent+=" Recorded on "+recordedDates.length+" date"+(recordedDates.length===1?"":"s")+" ("+dateName(recordedDates[0],{day:"numeric",month:"short",year:"numeric"})+" to "+dateName(recordedDates.at(-1),{day:"numeric",month:"short",year:"numeric"})+").";
    if(isOwn&&localStorage.getItem(RECOVERED_KEY))note.textContent+=" Earlier browser progress is included. Overlapping records use the best recorded totals, rather than counting the same work twice.";
    const figures=el("div","apr-figures");figures.append(figure("Study time",format(total),dateName(day)),figure("Subjects active",active+" / 6",dateName(day)),figure("Recorded outcomes",String(events),dateName(day)),figure("7-day study",format(week),"Ending "+dateName(day)));
    const grid=el("div","apr-subjects");grid.append(...subjects.map(s=>reportCard(s,report,view==="mine")));

@@ -324,7 +324,7 @@ async function start() {
 const localPreview = ["127.0.0.1","localhost"].includes(location.hostname)
   && new URLSearchParams(location.search).has("preview");
 if (localPreview) {
-  import("./preview.js?v=20261229-recovery1").then(module => module.startPreview(subjects))
+  import("./preview.js?v=20261229-devices1").then(module => module.startPreview(subjects))
     .catch(() => status("The local preview could not start."));
 } else {
   start().catch(() => status("The sign-in service could not start. Check your connection and Firebase setup."));

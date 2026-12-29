@@ -43,6 +43,41 @@ export function subjectMetrics(id,state=storedProgress(id),storage=localStorage)
  const mastered=new Set([...(Array.isArray(state.completedChapters)?state.completedChapters:[]),...Object.keys(state.stars||{}).filter(k=>n(state.stars[k])>=2)]);
  return {primary:metric("Activities completed",activities,120),details:[metric("Full chapters finished",allDone,15),metric("Chapter challenges passed",mastered.size,15),metric("Stars",sum(state.stars),45),metric("Best answer streak",state.scienceBest),metric("XP",state.xp)]};
 }
+
+// Identifiers for built-in curriculum achievements only. Never include Urdu
+// word text, custom words or any free-text learner input in cloud coverage.
+const coverageId=id=>typeof id==="string"&&/^[A-Za-z0-9_.:/-]{1,96}$/.test(id)&&!["__proto__","prototype","constructor"].includes(id);
+function subjectCoverage(id,state,storage){
+ const out={},done=(obj,pred)=>Object.keys(obj||{}).filter(k=>pred(obj[k])),join=(a,b)=>a+"/"+b;
+ const put=(label,keys)=>{out[label]=[...new Set(keys.map(String).filter(coverageId))].slice(0,800)};
+ const steps=(group,allowed)=>Object.entries(group||{}).flatMap(([k,v])=>allowed.filter(x=>v?.[x]).map(x=>join(k,x)));
+ if(id==="islamic"){
+  put("Lessons completed",done(state.prog,v=>["learn","quiz","fill","recall","star"].every(k=>v?.[k])));
+  put("Daily missions",done(state.dailyStudy?.days,v=>v?.finished));
+  put("Chapter challenges passed",done(state.stars,v=>n(v)>=2));
+ }else if(id==="urdu"){
+  const words=(Array.isArray(state.profiles?.son?.words)?state.profiles.son.words:[]).filter(w=>/^l\d+-w\d+$/.test(String(w.id)));
+  put("Words recalled",words.filter(w=>n(w.stage)>0||n(w.streak)>0).map(w=>w.id));
+  put("Full Bloom",words.filter(w=>n(w.stage)>=3).map(w=>w.id));
+ }else if(id==="math"){
+  put("Skills mastered",done(state.topicResults,v=>v?.mastered));
+  put("Chapters completed",done(state.chapterResults,v=>v?.complete));
+ }else if(id==="english"){
+  const m=state.mastery||{},ev=m.evidence||{};
+  put("Sessions completed",[...Object.entries(state.units||{}).flatMap(([k,v])=>done(v?.course,s=>s?.done).map(x=>"course/"+join(k,x))),...done(m.phases,v=>v?.done).map(x=>"phase/"+x),...done(m.checkpoints,v=>v?.done).map(x=>"checkpoint/"+x)]);
+  put("SLOs practised",done(ev,v=>v?.practised));put("SLOs independent",done(ev,v=>n(v?.independentAt)>0));put("SLOs retained",done(ev,v=>n(v?.retainedAt)>0));
+ }else if(id==="pakistan"){
+  const old=read("pk_ss_completed",storage),legacy=Array.isArray(old)?old:Array.isArray(old.completedChapters)?old.completedChapters:[];
+  put("Chapters with stars",[...legacy.map(String),...done(state.stars,v=>n(v)>0)]);
+  put("Activities completed",steps(state.stages,["learn","quiz","fill","recall","challenge"]));
+ }else if(id==="science"){
+  put("Activities completed",steps(state.stageDone,stageKeys));
+  put("Full chapters finished",done(state.stageDone,v=>stageKeys.every(k=>v?.[k])));
+  put("Chapter challenges passed",[...(Array.isArray(state.completedChapters)?state.completedChapters.map(String):[]),...done(state.stars,v=>n(v)>=2)]);
+ }
+ return out;
+}
+
 function displayMetric(m){return m.total?m.value+" / "+m.total:String(m.value)}
 function dateLabel(day,opts={weekday:"long",day:"numeric",month:"long"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
 function elapsed(id,day,storage=localStorage){
@@ -150,7 +185,8 @@ export function captureProgress(subjects,storage=localStorage){
   }
   if(Object.keys(row).length)history[d]=row;
  }
- const report={metrics,history};
+ const coverage=Object.fromEntries(subjects.map(s=>[s.id,subjectCoverage(s.id,storedProgress(s.id,storage),storage)]));
+ const report={metrics,history,coverage};
  // Bound document growth without dropping any recorded time or outcome counts.
  // Details beyond this bounded sample are still available on the original device.
  while(new TextEncoder().encode(JSON.stringify(report)).length>85000){

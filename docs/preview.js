@@ -1,9 +1,9 @@
-import {mountAccountProgress} from "./account-progress.js?v=20261229-recovery1";
-import {adventures} from './adventure.js?v=20261229-recovery1';
+import {mountAccountProgress} from "./account-progress.js?v=20261229-devices1";
+import {adventures} from './adventure.js?v=20261229-devices1';
 import {bindPace} from "./pace.js?v=20261229-audit4";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-audit4";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-recovery1";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-devices1";
 import {bindStudyTime,localDay} from "./study-time.js?v=20261229-audit4";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
@@ -29,7 +29,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     save(id, nextState, route) {
       if (id === active?.id) {
         if(id==="math")recordMathLearning(nextState);
-        if(account?.sync){clearTimeout(reportTimer);reportTimer=setTimeout(()=>account.sync.flush(),12000);}
+        if(account?.sync&&!reportTimer){reportTimer=setTimeout(()=>{reportTimer=null;void account.sync.flush()},2000);}
         localStorage.setItem("mission.preview.route." + id,route);
       }
     },

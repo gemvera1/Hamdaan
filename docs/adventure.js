@@ -1,4 +1,4 @@
-import {activityEvents} from './progress-view.js?v=20261229-recovery1';
+import {activityEvents} from './progress-view.js?v=20261229-devices1';
 const paths={
  math:['Maths','Number patterns, puzzles and problem solving','wonderlab/img/measure.webp','All chapters','[data-nav="chapters"]','Play games','[data-nav="play"]','#b18fff'],
  science:['Science','Investigate, experiment and predict','wonderlab/img/discovery.webp','Science worlds','[data-nav="worlds"]','Play games','[data-nav="play"]','#50d4ed'],
