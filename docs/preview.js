@@ -1,6 +1,7 @@
+import {adventures} from './adventure.js?v=1';
 import {bindPace} from "./pace.js?v=2";
 import {bindNavigation} from "./navigation.js?v=5";
-import {bindTheme} from "./theme.js?v=2";
+import {bindTheme} from "./theme.js?v=24";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=7";
 import {bindStudyTime,localDay} from "./study-time.js?v=5";
 
@@ -33,15 +34,16 @@ export function startPreview(subjects,{guest=false,parentAllowed=false}={}) {
       if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
     }
   };
-  function open(subject) {
+  const world=adventures(frame,pace,theme,(id,target)=>open(subjects.find(s=>s.id===id),target));
+  function open(subject,target) {
     if (active?.id === subject.id) return;
-    active = subject;
+    active = subject;world.prepare(subject.id,target);
     save(subject.id);
     const route = localStorage.getItem("mission.preview.route." + subject.id) || "";
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    frame.src = "./" + subject.folder + "/" + "?v=nav8"+(guest?"&guest=1":"") + (route.startsWith("#") ? route : "");
+    frame.src = "./" + subject.folder + "/" + "?v=nav8"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;
@@ -59,7 +61,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false}={}) {
     get("continue").hidden=!last;
     if(last){get("continue").textContent="Continue "+last.name+" →";get("continue").onclick=()=>open(last);}
     status.textContent="";
-    renderChild();navigation.show();
+    renderChild();navigation.show();world.home();
     window.scrollTo({top:0,behavior:"instant"});
   }
   function setParentView(open) {
@@ -97,5 +99,6 @@ export function startPreview(subjects,{guest=false,parentAllowed=false}={}) {
   get("mission-mascot").addEventListener("change",()=>{if(!get("dashboard").hidden){renderChild();renderReport();}});
   get("setup").hidden = true;
   home();
+  return world.set;
 }
 

@@ -74,14 +74,16 @@ export function bindTheme(frame) {
   try { saved = localStorage.getItem("mission-control.theme") || localStorage.getItem("noorquest_theme"); }
   catch {}
   selector.value = Object.hasOwn(presets,saved) ? saved : "light";
-  let active;
+  let active,mode='classic';
+  const choiceFor=()=>mode==='star'?'dusk':mode==='grow'?'mint':selector.value;
+  const palette=()=>mode==='classic'?presets[selector.value]:mode==='star'?{...presets.dusk,page:'#101333',card:'#202650',soft:'#303766',raised:'#343977',line:'#535d92',accent:'#99ddff',fill:'#5c44bc',wash:'#34356c'}:{...presets.mint,page:'#eff5dc',card:'#fffef4',soft:'#e2f2d6',line:'#c1d7b3',fill:'#196445',accent:'#186341'};
   function applySubject() {
     if (!active) return;
     try {
       const doc = frame.contentDocument;
       if (!doc?.body || !doc.querySelector("header")) return;
-      const choice = selector.value;
-      const p = presets[choice];
+      const choice = choiceFor();
+      const p = palette();
       const root = doc.documentElement;
       root.dataset.missionTheme = choice;
       const id = active;
@@ -136,10 +138,10 @@ export function bindTheme(frame) {
     }
   }
   function apply() {
-    const p = presets[selector.value];
+    const p = palette();
     const root = document.documentElement;
     root.style.colorScheme = p.dark ? "dark" : "light";
-    root.dataset.missionTheme=selector.value;
+    root.dataset.missionTheme=choiceFor();
     tokens(root,{
       page:p.page,card:p.card,soft:p.soft,line:p.line,ink:p.ink,muted:p.muted,
       accent:p.accent,"accent-soft":p.wash,field:p.card
@@ -150,7 +152,7 @@ export function bindTheme(frame) {
   selector.addEventListener("change",apply);
   frame.addEventListener("load",applySubject);
   apply();
-  return { show(subject) {active = subject;} };
+  return {experience(next){mode=next;selector.closest('label').hidden=mode!=='classic';apply()}, show(subject) {active = subject;} };
 }
 
 

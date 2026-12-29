@@ -1,6 +1,6 @@
 import {bindMascot} from "./mascot.js?v=4";
 import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=21";
+import {startPreview} from "./preview.js?v=24";
 import {localDay} from "./study-time.js?v=5";
 
 const subjects = [
@@ -28,8 +28,7 @@ async function showSession(user) {
   started = true;
   const token=await user.getIdTokenResult();
   const admin=token.claims?.email_verified===true && await matchesAdmin(token.claims.email);
-  startPreview(subjects,{parentAllowed:admin});
-  experience(admin);
+  experience(admin,startPreview(subjects,{parentAllowed:admin}));
   window.missionShell.googleSession = () => sessionUid;
 }
 const cdn = "https://www.gstatic.com/firebasejs/10.12.2/";
@@ -38,8 +37,7 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
   const loginButton=document.getElementById("logout");
   loginButton.hidden=false;loginButton.textContent="Sign in";
   loginButton.onclick=()=>location.assign(location.pathname);
-  startPreview(subjects,{guest:true});
-  experience(false);
+  experience(false,startPreview(subjects,{guest:true}));
   window.missionShell.googleSession=()=>null;
 } else try {
   if (!window.WG?.FIREBASE?.apiKey) throw Error("Firebase web configuration unavailable");
@@ -54,25 +52,11 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
 }
 
 
-async function experience(admin){
+async function experience(admin,change){
  const dash=document.getElementById('dashboard');
  const modes={classic:'Classic',star:'Star Explorer',grow:'Grow Club'};
  let current=Object.hasOwn(modes,localStorage.getItem('hamdaan.homeStyle'))?localStorage.getItem('hamdaan.homeStyle'):'classic';
- const panel=document.createElement('iframe');
- panel.id='experience';panel.hidden=true;dash.prepend(panel);
- function apply(mode){
-   current=mode;panel.title=modes[mode];panel.hidden=mode==='classic';
-   dash.classList.toggle('alt',!panel.hidden);
-   if(panel.hidden)panel.removeAttribute('src');else panel.src=mode+'.html?v=1';
- }
- window.addEventListener('message',e=>{
-   if(e.origin!==location.origin||e.source!==panel.contentWindow||panel.hidden)return;
-   if(Number.isFinite(e.data?.height))panel.style.height=Math.max(250,Math.min(3000,e.data.height+2))+'px';
-   if(!dash.hidden&&!dash.classList.contains('pace-parent-mode')&&subjects.some(s=>s.id===e.data?.lesson)){
-     document.querySelector('#worlds [data-subject="'+e.data.lesson+'"]').click();
-     window.scrollTo(0,0);
-   }
- });
+ function apply(mode){current=mode;change(mode)}
  apply(current);
 
  const menu=document.createElement('select'),note=document.createElement('small');
