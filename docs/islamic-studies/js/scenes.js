@@ -180,7 +180,7 @@ R.hifz=['📿','Surahs to memorise','extra/49.webp'];
 function draw(){
  stop();document.body.classList.remove('in-scene');const app=document.getElementById('app'),k=(location.hash||'#/').slice(2);
  if(V[k]){document.body.classList.add('in-scene');app.innerHTML=`<header class="shead2"><h1>${R[k][1]}</h1>${k==='quran'||k==='hifz'?'<p class="arb" dir="rtl">حفظ قرآن مجید</p>':''}</header><div class="scene2"></div><section class="card out" aria-live="polite" hidden></section>`;V[k](app.querySelector('.scene2'),app.querySelector('.out'));}
- else if(!k&&!app.querySelector('.doors2'))(app.querySelector('.hero')||app.firstElementChild)?.insertAdjacentHTML('afterend',`<nav class="doors2" aria-label="Picture pages">${Object.entries(R).map(([h,r])=>`<a href="#/${h}" class="d-${h}">${r[2]?`<img src="img/${r[2]}" alt="">`:''}<b>${r[1]}</b></a>`).join('')}</nav>`);
+ else if(!k&&!app.querySelector('.doors2'))(app.querySelector('.hero')||app.firstElementChild)?.insertAdjacentHTML('afterend',`<nav class="doors2" aria-label="Picture pages">${Object.entries(R).map(([h,r])=>`<a href="#/${h}" class="d-${h}">${r[2]?`<img loading="lazy" decoding="async" src="img/${["quran","salat","duas"].includes(h)?"menu/"+h+".webp":r[2]}" alt="">`:''}<b>${r[1]}</b></a>`).join('')}</nav>`);
 }
 NAVG[1][4].unshift(...Object.entries(R).map(([h,r])=>[r[0],r[1],'#/'+h]));Object.keys(R).forEach(h=>NAV_OF[h]='learn');navMark();
 addEventListener('hashchange',draw);document.addEventListener('DOMContentLoaded',draw);

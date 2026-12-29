@@ -2,7 +2,7 @@
 (function () {
 const box = document.createElement('div');
 box.className = 'bg-white rounded-3xl p-5 border-2 border-cream-200 shadow-card space-y-3';
-document.querySelector('#view-garden > div').after(box);
+document.getElementById('garden-hero').after(box);
 function render() {
   const p = WG.getActiveProfile(), done = p.lessonDone === new Date().toDateString();
   const started = p.daily && p.daily.date === new Date().toDateString() && p.daily.sec > 0;
@@ -62,7 +62,7 @@ WG.renderPoemView = function () {
 };
 
 // Artwork: garden hero, reading banner, practice guide
-document.querySelector('#view-garden > div').classList.add('hero-art');
+document.getElementById('garden-hero').classList.add('hero-art');
 const banner = document.createElement('figure');
 banner.className = 'ch-banner';
 document.getElementById('view-poem')?.prepend(banner);

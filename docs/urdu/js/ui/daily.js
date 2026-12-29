@@ -5,9 +5,7 @@ const NEW_MAX = 8;
 const OLD_END = .55;
 let extra = false, again = new Set();
 const $ = id => document.getElementById(id), today = () => new Date().toDateString();
-const card = document.createElement('div');
-card.className = 'bg-white rounded-3xl p-5 border-4 border-sunny-400 shadow-card space-y-3';
-document.querySelector('#view-garden > div').before(card);
+const card = document.getElementById('garden-daily');
 let q = [], phase = '', seen = '', last = Date.now(), ticks = 0;
 const P = () => WG.getActiveProfile(), box = () => $('practice-card');
 const word = id => P().words.find(w => w.id === id);
@@ -309,7 +307,7 @@ function render() {
   const d = state(), done = P().lessonDone === today();
   card.innerHTML = `<div class="flex items-center gap-4">${ring(done, 84)}<div><p class="font-black text-lg text-slate-800">${done ? '🌟 Today’s lesson is done!' : '☀️ Today’s lesson'}</p></div></div>
     ${done ? '' : `<button class="btn-3d w-full py-3 rounded-2xl bg-garden-500 text-white font-black">${d.sec ? 'Continue' : 'Start'}</button>`}`;
-  const b = card.querySelector('button');
+  card.removeAttribute('aria-busy');card.style.minHeight='';const b = card.querySelector('button');
   if (b) b.onclick = start;
 }
 const old = WG.updateHeaderStats;

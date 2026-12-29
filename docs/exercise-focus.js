@@ -39,7 +39,7 @@
       const dash=document.createElement("a");dash.textContent="← Dashboard";dash.href=window.missionGuest?"../?guest=1":"../";
       const home=document.createElement("button");home.type="button";home.textContent=(labels[subject]||"Subject")+" home";home.onclick=subjectHome;
       const menu=document.createElement("button");menu.type="button";menu.textContent="Menu ☰";menu.onclick=event=>{event.stopPropagation();button.click();};
-      bar.append(dash,home,menu);header.before(bar);root.setAttribute("data-mission-direct-nav","");
+      bar.append(dash,home,menu);header.before(bar);root.setAttribute("data-mission-direct-nav","");root.removeAttribute("data-urdu-header-pending");
     }
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&header.hasAttribute("data-exercise-menu-open")){close();button.focus();}});
     document.addEventListener("click",e=>{if(header.hasAttribute("data-exercise-menu-open")&&!header.contains(e.target))close();});
