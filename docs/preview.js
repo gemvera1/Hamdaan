@@ -1,10 +1,10 @@
-import {mountAccountProgress} from "./account-progress.js?v=1";
-import {adventures} from './adventure.js?v=1';
-import {bindPace} from "./pace.js?v=3";
-import {bindNavigation} from "./navigation.js?v=6";
-import {bindTheme} from "./theme.js?v=24";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=8";
-import {bindStudyTime,localDay} from "./study-time.js?v=5";
+import {mountAccountProgress} from "./account-progress.js?v=20261229-audit4";
+import {adventures} from './adventure.js?v=20261229-audit4';
+import {bindPace} from "./pace.js?v=20261229-audit4";
+import {bindNavigation} from "./navigation.js?v=20261229-audit4";
+import {bindTheme} from "./theme.js?v=20261229-audit4";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-audit4";
+import {bindStudyTime,localDay} from "./study-time.js?v=20261229-audit4";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
   const get = id => document.getElementById(id);
@@ -19,7 +19,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   let parentOpen = false;
   const cards = new Map();
   let active,progressHub,reportTimer;
-  const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView});
+  const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView,onPause:value=>clock.pause(value)});
   const navigation = bindNavigation(subjects,open,home,{onProgress:account?()=>setView("mine"):undefined});
   if(guest)get("brand").href="?guest=1";
   const save = id => localStorage.setItem("mission.preview.last",id);
@@ -38,25 +38,35 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     }
   };
   const world=adventures(frame,pace,theme,(id,target)=>open(subjects.find(s=>s.id===id),target));
-  function open(subject,target) {
+  // Top-level entries make Back usable even on browsers that replace the
+  // initial about:blank iframe entry instead of creating nested history.
+  const historySubject=id=>{try{history.pushState({...history.state,missionSubject:id},"",location.href)}catch{}};
+  try{history.replaceState({...history.state,missionSubject:null},"",location.href)}catch{}
+  function open(subject,target,{adopt=false,historyEntry=true}={}) {
     if (active?.id === subject.id) return;
     progressHub?.set("learn");get("dashboard").dataset.progressView="learn";
+    if(historyEntry&&!adopt)historySubject(subject.id);
     active = subject;world.prepare(subject.id,target);
     save(subject.id);
     const route = localStorage.getItem("mission.preview.route." + subject.id) || "";
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    frame.src = "./" + subject.folder + "/" + "?v=nav9"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+    if(!adopt){const dest="./" + subject.folder + "/" + "?v=nav-20261229-audit4"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+      if(historyEntry)frame.src=dest;else frame.contentWindow.location.replace(new URL(dest,location.href).href);
+    }
     get("dashboard").hidden = true;
     get("lesson").hidden = false;
     report.hidden = true;
     status.textContent = "";
     navigation.show(subject.id);
   }
-  function home() {
+  function home({preserveFrame=false,historyEntry=true}={}) {
+    const previous=active?.id;
+    if(previous&&historyEntry)historySubject(null);
     active=undefined;
-    theme.show();clock.show();pace.home();frame.removeAttribute("src");
+    if(preserveFrame){clock.pause(true);try{frame.contentWindow.speechSynthesis?.cancel();for(const media of frame.contentDocument.querySelectorAll("audio,video"))media.pause()}catch{}}
+    theme.show();clock.show();pace.home();if(!preserveFrame)frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
     title.textContent=guest?"Ready to learn?":account?.user?.displayName?"Hi, "+account.user.displayName.split(" ")[0]+"!":"Ready to learn?";
     get("learner-prompt").textContent="Pick a subject and let's go!";
@@ -68,7 +78,33 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     renderChild();navigation.show();world.home();
     get("dashboard").dataset.progressView="learn";progressHub?.set("learn");void account?.sync?.flush();
     window.scrollTo({top:0,behavior:"instant"});
+    if(previous){
+      const controls=[...document.querySelectorAll(`#worlds [data-subject="${previous}"],#experience [data-world="${previous}"]`)];
+      const target=controls.find(el=>el.getClientRects().length&&!el.closest("[hidden]"));
+      (target||get("continue"))?.focus({preventScroll:true});
+    }
   }
+  // Browser Back/Forward may navigate the embedded history without clicking
+  // a dashboard control. Keep the surrounding shell and the loaded subject aligned.
+  frame.addEventListener("load",()=>{
+    try{
+      const href=frame.contentWindow?.location.href;
+      if(href==="about:blank"){
+        if(active&&!get("lesson").hidden)home({preserveFrame:true,historyEntry:false});
+        return;
+      }
+      const url=new URL(href);if(url.origin!==location.origin)return;
+      const restored=subjects.find(s=>{const path=new URL("./"+s.folder+"/",location.href).pathname;return url.pathname===path||url.pathname===path+"index.html"});
+      if(restored&&restored.id!==active?.id&&(active||history.state?.missionSubject===restored.id)){open(restored,undefined,{adopt:true,historyEntry:false});frame.dispatchEvent(new Event("load"))}
+    }catch{}
+  });
+  window.addEventListener("popstate",event=>{
+    const restored=subjects.find(s=>s.id===event.state?.missionSubject);
+    if(!restored){if(active)home({preserveFrame:true,historyEntry:false});return;}
+    if(restored.id===active?.id)return;
+    let current=false;try{const u=new URL(frame.contentWindow.location.href);const path=new URL("./"+restored.folder+"/",location.href).pathname;current=u.origin===location.origin&&(u.pathname===path||u.pathname===path+"index.html")}catch{}
+    open(restored,undefined,{adopt:current,historyEntry:false});if(current)frame.dispatchEvent(new Event("load"));
+  });
   function setParentView(open) {
     parentOpen=allowParent && open;
     if(account){report.hidden=true;return;}
@@ -118,7 +154,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     }
   }
   get("setup").hidden = true;
-  home();
+  home();document.documentElement.dataset.missionReady="true";
   return world.set;
 }
 

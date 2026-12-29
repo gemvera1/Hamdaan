@@ -1,4 +1,4 @@
-import {localDay,studyTime,timeLabel} from "./study-time.js?v=5";
+import {localDay,studyTime,timeLabel} from "./study-time.js?v=20261229-audit4";
 const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2",english:"wordquest_english_state_v1"};
 const n=x=>Math.max(0,Math.floor(Number(x)||0));
 const values=x=>Object.values(x||{});
@@ -143,7 +143,7 @@ export function captureProgress(subjects){
    if(!seconds&&!events.length)continue;
    // Keep exact counts and seconds, plus the latest recorded outcomes.
    const count=events.length;
-   const recent=ordered.indexOf(d)>=ordered.length-21?events.slice(0,6).map(e=>({topic:String(e.topic||"Learning activity").slice(0,100),result:String(e.result).slice(0,160),at:n(e.at)})):[];
+   const recent=ordered.indexOf(d)>=ordered.length-21?events.slice(0,6).map(e=>({topic:s.id==="urdu"?"Urdu vocabulary practice":String(e.topic||"Learning activity").slice(0,100),result:s.id==="urdu"?(/^Recalled correctly/.test(e.result)?"Recalled correctly":"Practised"):String(e.result).slice(0,160),at:n(e.at)})):[];
    row[s.id]={seconds,count,recent};
   }
   if(Object.keys(row).length)history[d]=row;

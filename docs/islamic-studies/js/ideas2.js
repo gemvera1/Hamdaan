@@ -194,14 +194,14 @@
    {scene:'📖🌟', text:'Shahba learned that the Prophet ﷺ repeatedly received advice from Jibril (AS) about neighbours, until he thought they might be given a share of inheritance.'},
    {scene:'👵📞', text:'That Sunday, Shahba visited Dado. She had not seen her for a month. Dado hugged her tightly and the whole house felt warmer.', think:{q:'Keeping good ties with relatives is called:', opts:['Silah-e-Rahmi','Qat-e-Rahmi','Riya'], a:0, why:'Silah-e-Rahmi means keeping ties with relatives.'}},
    {scene:'🎂👨‍👩‍👧‍👦', text:'At her cousin\'s wedding, Shahba met many relatives. She greeted them with Salam and thanked them for coming.'},
-   {scene:'✂️🚫', text:'Shahba learned that cutting off relatives is a major sin. If we argue, we make up quickly and keep the rope strong.', think:{q:'What is the best way after a family argument?', opts:['Stop talking for years','Forgive and reconnect','Tell everyone about it'], a:1, why:'We keep ties and forgive, because cutting ties is a major sin.'}}
+   {scene:'✂️🚫', text:'Shahba learned that keeping family ties is important. After an ordinary disagreement, we can make peace when ready. If someone hurts or frightens us, we can keep a safe distance and tell a trusted adult.', think:{q:'What is a kind choice after an ordinary, safe family disagreement?', opts:['Stop talking for years','When ready, forgive and reconnect safely','Tell everyone about it'], a:1, why:'We value family ties and forgive ordinary mistakes. You never need to stay near someone who hurts you; ask a trusted adult for help.'}}
   ]},
  words:[['Silah-e-Rahmi','Keeping good ties with relatives'],['Jaar','A neighbour'],['Rahm','Mercy, and also the word for the family bond'],['Salam','The greeting of peace'],['Qat-e-Rahmi','Cutting family ties, which is a major sin']],
  scenarios:[
   {q:'What would you do? Your neighbour is sick and has no one to help.', opts:['Offer help and make dua for them','Keep the TV loud','Say it is not my problem'], a:0, why:'Caring for neighbours is a sign of faith.'},
   {q:'What would you do? A cousin said something rude at a wedding.', opts:['Never talk to her again','Forgive and talk kindly','Tell everyone about it'], a:1, why:'Forgiving keeps the family ties strong.'},
   {q:'What would you do? You have mangoes and a neighbour has none.', opts:['Eat them all myself','Share some with them','Hide them'], a:1, why:'Sharing builds love.'}],
- sort:{title:'Strong Rope or Cut Rope?', left:'Strong rope', right:'Cut rope', items:[['Visit Dado and Dada Abu',0],['Ignore a cousin forever',1],['Send food to neighbours',0],['Make noise late at night',1],['Greet everyone with Salam',0],['Gossip about relatives',1]]},
+ sort:{title:'Strong Rope or Cut Rope?', left:'Strong rope', right:'Cut rope', items:[['Visit Dado and Dada Abu',0],['Ignore a cousin over a small, safe disagreement',1],['Send food to neighbours',0],['Make noise late at night',1],['Greet everyone with Salam',0],['Gossip about relatives',1]]},
  tryToday:'Call or visit a relative today, or take a small dish or smile to a neighbour.',
  teachBack:'Tell a family member what Silah-e-Rahmi means and who you will visit this week.',
  ayat:{tr:'Meaning: Allah tells us to be good to parents, relatives, orphans, and neighbours near and far.', ref:'Quran 4:36'},

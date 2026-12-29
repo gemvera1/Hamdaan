@@ -17,19 +17,19 @@ const SYLLABUS = [
           { heading: 'Why Animals Need Food', text: 'Animals are living things that need food to stay alive, grow bigger, stay healthy, and get energy to move around and do work.' },
           { heading: 'Sources of Food & Indirect Dependence on Plants', text: 'Animals get food from their surroundings. Plant-eaters (such as goats and deer) eat grass and leaves directly, while flesh-eaters (such as tigers and lions) eat plant-eating animals—so even meat-eating animals depend indirectly on plants for food.' },
           { heading: 'Herbivores: Plant-Only Eaters', text: 'Herbivores are animals that eat only plants, such as grass, leaves, fruits, nuts, or roots. Examples: zebra, goat, cow, buffalo, horse, elephant.' },
-          { heading: 'Carnivores: Flesh-Eating Animals', text: 'Carnivores are animals that eat the flesh of other animals. Examples: dog, cat, lion, tiger, fox, snake, shark, eagle.' },
-          { heading: 'Omnivores: Plant & Animal Eaters', text: 'Omnivores are animals that eat both plants and animals. Examples: bear, crow, human beings.' },
+          { heading: 'Carnivores: Flesh-Eating Animals', text: 'Carnivores are animals that eat the flesh of other animals. Examples: cat, lion, tiger, snake, shark and eagle.' },
+          { heading: 'Omnivores: Plant & Animal Eaters', text: 'Omnivores are animals that eat both plants and animals. Examples: bear, crow, human beings, foxes and domestic dogs.' },
           { heading: 'Swallowing Food Whole (Birds, Snakes & Lizards)', text: 'Birds do not have teeth and swallow food whole (sometimes swallowing tiny stones to help crush grains). Snakes and lizards have small teeth used for holding prey rather than chewing; snakes can widen/separate their jaws to swallow prey bigger than their mouth.' },
           { heading: 'Using a Sticky Tongue (Frogs & Lizards)', text: 'Frogs and lizards shoot out long, sticky tongues to catch insects.' },
           { heading: 'Tearing, Grinding, and Chewing (Lions, Tigers, Crocodiles & Alligators)', text: 'Lions and tigers use sharp, pointed, curved front teeth to tear meat and strong back teeth to chew it; crocodiles and alligators snap at prey and use large, sharp teeth and powerful jaws to grab and tear flesh.' },
-          { heading: 'Chewing and "Chewing the Cud" (Deer, Giraffes, Cows, Buffaloes & Elephants)', text: 'Deer and giraffes use broad, flat, sharp front teeth to cut grass and leaves. Cows and buffaloes swallow grass and later bring it back into their mouth to chew slowly—called chewing the cud. Elephants use their trunk to tear off grass and branches, put food in their mouth, and drink water, while grinding food with large teeth.' },
-          { heading: 'Nibbling, Lapping Liquids & Sucking with a Proboscis', text: 'Nibbling: Mice and rabbits take small bites using sharp front teeth. Lapping liquids: Cats and dogs lap up liquids like water and milk using their rough tongues (which also help cats groom their fur). Sucking with a proboscis: Butterflies and mosquitoes have a straw-like feeding tube called a proboscis—butterflies suck nectar from flowers, and mosquitoes suck blood.' },
+          { heading: 'Chewing and "Chewing the Cud" (Deer, Giraffes, Cows, Buffaloes & Elephants)', text: 'Deer and giraffes use lower front teeth against a firm upper dental pad to pull off grass and leaves. Cows and buffaloes swallow grass and later bring it back into their mouth to chew slowly—called chewing the cud. Elephants use their trunk to tear off grass and branches, put food in their mouth, and drink water, while grinding food with large teeth.' },
+          { heading: 'Nibbling, Lapping Liquids & Sucking with a Proboscis', text: 'Nibbling: Mice and rabbits take small bites using sharp front teeth. Lapping liquids: Cats and dogs lap up water with their tongues. The rough surface of a cat’s tongue also helps it groom its fur. Sucking with a proboscis: Butterflies and mosquitoes have a straw-like feeding tube called a proboscis—butterflies suck nectar from flowers, and mosquitoes suck blood.' },
           { heading: 'Food & Care for Domestic Animals', text: 'We keep cows, goats, and camels for milk; goats, sheep, hens, and ducks for meat and eggs; and horses, donkeys, bullocks, buffaloes, and elephants for farming and carrying loads. Because domestic animals rely on us, beasts of burden need extra energy-giving food, egg-layers need protein-rich food, and all need clean water in a clean vessel.' }
         ],
         newWords: [
           { word: 'Herbivore', def: 'An animal that eats only plants (e.g., cow, deer, elephant, zebra, goat, buffalo, horse).' },
-          { word: 'Carnivore', def: 'An animal that eats the flesh of other animals (e.g., lion, tiger, dog, cat, fox, snake, shark, eagle).' },
-          { word: 'Omnivore', def: 'An animal that eats both plants and animals (e.g., bear, crow, human beings).' },
+          { word: 'Carnivore', def: 'An animal that eats the flesh of other animals (e.g., lion, tiger, cat, snake, shark, eagle).' },
+          { word: 'Omnivore', def: 'An animal that eats both plants and animals (e.g., bear, crow, human beings, foxes and domestic dogs).' },
           { word: 'Snap', def: 'To bite or grab quickly with jaws, as crocodiles and alligators do when catching prey.' },
           { word: 'Proboscis', def: 'A long, straw-like feeding tube used by butterflies to suck nectar and mosquitoes to suck blood.' }
         ],
@@ -70,25 +70,25 @@ const SYLLABUS = [
           { heading: 'Types of Food We Eat & Nutrients', text: 'Cereals (wheat, maize, rice), pulses (red gram/arhar dal, chickpeas/chana, black-eyed beans/lobia), vegetables (cabbage, tomato, carrot, pumpkin, brinjal, potato), fruits (mango, papaya, grapes, apple, banana, pears), oils (mustard, coconut, sunflower, sesame, groundnut), spices (turmeric, coriander seeds, cardamom, cumin seeds, fenugreek, chilli), dry fruits (raisins, cashew nuts, almonds, pistachios), and animal food (milk, butter, egg, meat, fish, honey). Foods contain nourishing substances called nutrients.' },
           { heading: 'Energy-Giving Foods', text: 'Energy-giving foods are rich in starch/carbohydrates and sugar (cereals, potatoes, sugar from sugarcane) plus fats and oils in small amounts (oils, butter, cashew nuts, almonds) to give energy for work.' },
           { heading: 'Body-Building Foods & Protective Foods', text: 'Body-building foods are rich in proteins (milk, eggs, split/sprouted pulses, meat, fish) needed for body growth and tissue repair. Protective foods are rich in vitamins and minerals (fruits and vegetables) to fight diseases and stay healthy, plus roughage in vegetables/salads to help digestion.' },
-          { heading: 'Milk, Water, Balanced Diet & Dietician', text: 'Milk is a complete food (especially for babies). Water aids digestion and waste removal. Our diet should include carbohydrates, proteins, fats, vitamins, and minerals; a dietician is an expert in diet and nutrition.' },
-          { heading: 'Milk Teeth, Permanent Teeth & Tooth Decay (Caries)', text: 'Babies are born without teeth, grow temporary milk teeth that start falling out around age six, and grow permanent teeth—which do not grow back if broken or damaged. Food particles stuck in teeth can rot, causing bad breath, painful decay (caries), and poor chewing and digestion.' },
+          { heading: 'Milk, Water, Balanced Diet & Dietician', text: 'Milk gives older children protein and calcium. Babies under 12 months need breast milk or infant formula rather than cows’ milk as a drink. Water aids digestion and waste removal. Our diet should include carbohydrates, proteins, fats, vitamins, and minerals; a dietician is an expert in diet and nutrition.' },
+          { heading: 'Milk Teeth, Permanent Teeth & Tooth Decay (Caries)', text: 'Most babies are born without visible teeth, grow temporary milk teeth that start falling out around age six, and grow permanent teeth—which do not grow back if broken or damaged. Bacteria in the mouth use sugars and starches to make acid. This acid can damage teeth and cause painful decay (caries).' },
           { heading: 'Taking Care of Teeth', text: 'Rinse with water after eating, brush twice a day (inner and outer sides), massage gums, avoid too many sweets, eat crunchy raw foods like carrots and apples, and visit a dentist regularly.' }
         ],
         newWords: [
           { word: 'Nutrient', def: 'A nourishing substance found in food that helps the body get energy, grow, and stay healthy.' },
-          { word: 'Starch', def: 'A carbohydrate found in energy-giving foods such as cereals, potatoes, and sugarcane sugar.' },
+          { word: 'Starch', def: 'A carbohydrate found in foods such as rice, wheat and potatoes. Cane sugar is a sugar, not starch.' },
           { word: 'Fats', def: 'Energy-giving nutrients found in oils, butter, cashew nuts, and almonds (needed in small amounts).' },
           { word: 'Proteins', def: 'Body-building nutrients needed for growth and tissue repair (found in milk, eggs, pulses, meat, fish).' },
           { word: 'Vitamins', def: 'Protective nutrients in fruits and vegetables that help fight diseases and keep us healthy.' },
           { word: 'Minerals', def: 'Protective nutrients that keep the body healthy and working properly.' },
-          { word: 'Caries', def: 'Tooth decay caused when stuck food particles rot, leading to pain, bad breath, and chewing trouble.' }
+          { word: 'Caries', def: 'Tooth decay caused by acids made by bacteria that use sugars and starches from food.' }
         ],
         pointsToRemember: [
           'Food gives energy and growth; without enough proper food, a child becomes weak, unhealthy, and unable to work.',
           'Different foods have different nutrients (carbohydrates/starch, proteins, fats, vitamins, minerals) plus roughage and water.',
           'Carbohydrates and fats give energy; proteins build the body and repair tissues; vitamins and minerals protect us from diseases.',
           'Milk teeth start falling out around age six and are replaced by permanent teeth, which do not grow back if broken or damaged.',
-          'Poor care causes tooth decay (caries), bad breath, and poor chewing and digestion.'
+          'Acids made by mouth bacteria can cause tooth decay (caries). Brushing with fluoride toothpaste and visiting a dentist help protect teeth.'
         ],
         activitiesAndExercises: [
           'Warm-up picture-tick activity for body-building, energy-giving, and protective foods.',
@@ -126,7 +126,7 @@ const SYLLABUS = [
           { heading: 'Features of a Good House & Helpers', text: 'Needs windows (with grills for safety and wire mesh to keep out flies and mosquitoes) for sunlight and fresh air, open spaces like balconies and verandahs, a strong main door with a lock and peephole, fresh water supply/storage tanks, proper electrical connections, good drainage for dirty water, and plants around the house for fresh air. Plumbers fix water fittings/appliances, and electricians install/maintain electrical equipment.' },
           { heading: 'Care of a Good House & Preventing Mosquitoes', text: 'Keep the house clean and tidy; wash kitchen platforms, sinks, bathrooms, toilets, and washbasins daily; throw garbage in covered bins; and stop water from collecting around the house to prevent mosquito breeding (malaria and dengue).' },
           { heading: 'Clothing, Spinning, Weaving & Fibres (Natural vs. Synthetic)', text: 'Clothes protect us from sun, wind, rain, cold, dust, and insect bites, and make us look smart. Early humans wore animal skins and leaves; modern cloth is made by spinning fibres into yarn (using spindles or spinning wheels/charkha) and weaving on handlooms or machines. Natural fibres come from plants and animals—cotton (from cotton bolls), jute (from outer skin/stem of jute plant), wool (from sheep, goat, camel hair), and silk (from silkworm cocoons). Synthetic fibres are human-made fibres such as nylon, terylene, rayon, and polyester.' },
-          { heading: 'Care of Clothes & Personal Cleanliness', text: 'Wash with soap or detergent and rinse thoroughly; do not squeeze synthetic clothes hard after rinsing; air woollens in the sun after winter and store with neem leaves or mothballs; dry-clean delicate wool and silk. Wear clean clothes to avoid skin trouble and infections, and do not lend/share personal clothes.' }
+          { heading: 'Care of Clothes & Personal Cleanliness', text: 'Wash with soap or detergent and rinse thoroughly; do not squeeze synthetic clothes hard after rinsing; air woollens in the sun after winter and store in a clean, dry container. Mothballs are pesticides and must be handled only by adults following the label; dry-clean delicate wool and silk. Wear clean clothes to avoid skin trouble and infections, and do not lend/share personal clothes.' }
         ],
         newWords: [
           { word: 'Foundation', def: 'The firm base of a house that supports strong walls and a strong roof.' },
@@ -143,7 +143,7 @@ const SYLLABUS = [
           'Houses protect us from heat, cold, wind, rain, animals, and thieves, must be strong, and need daily care and proper drainage.',
           'Preventing stagnant water and using covered bins stops mosquitoes from spreading malaria and dengue.',
           'Clothes protect us; fibres are natural (cotton, jute, wool, silk) or synthetic (nylon, terylene, rayon, polyester) and are spun into yarn and woven into cloth.',
-          'Take care of clothes (rinse well, do not wring synthetic clothes hard, store woollens with neem leaves/mothballs, dry-clean delicate wool/silk) and always wear clean, unshared clothes.'
+          'Take care of clothes (rinse well, do not wring synthetic clothes hard, store woollens clean and dry; keep mothballs away from children, dry-clean delicate wool/silk) and always wear clean, unshared clothes.'
         ],
         activitiesAndExercises: [
           'Warm-up word unscramble for caravan, tent, houseboat, and igloo.',
@@ -160,7 +160,7 @@ const SYLLABUS = [
         quizQuestions: [
           { q: 'What do wire mesh screens on windows keep out?', options: ['Sunlight and breeze', 'Flies and mosquitoes', 'Rainwater only', 'Floor tiles'], answer: 1, explain: 'Wire mesh on windows keeps out flies and mosquitoes.' },
           { q: 'Which of these is a natural fibre and which is synthetic?', options: ['Cotton is natural; nylon is synthetic', 'Nylon is natural; wool is synthetic', 'Silk is synthetic; polyester is natural', 'Jute is synthetic; terylene is natural'], answer: 0, explain: 'Cotton, jute, wool, and silk are natural fibres; nylon, terylene, rayon, and polyester are synthetic.' },
-          { q: 'How should woollen clothes be stored after winter?', options: ['Aired in the sun and stored with neem leaves or mothballs', 'Soaked in stagnant water', 'Left on the floor', 'Burned in a stove'], answer: 0, explain: 'Air woollens in the sun after winter and store them with neem leaves or mothballs.' }
+          { q: 'How should woollen clothes be stored after winter?', options: ['Aired in the sun and stored clean and dry', 'Soaked in stagnant water', 'Left on the floor', 'Burned in a stove'], answer: 0, explain: 'Air woollens in the sun after winter and store them clean and dry. Mothballs are pesticides for adult use only.' }
         ]
       },
       {
@@ -321,7 +321,7 @@ const SYLLABUS = [
         concepts: [
           { heading: 'Food & Beaks Matched to Diet', text: 'Birds eat grains, fruits, seeds, insects, fish, and small animals using beaks and claws rather than teeth. Beak shapes match food: short, hard, pointed beaks in sparrow/pigeon/peacock crack seeds/grains; strong, curved beaks in parakeets crack fruits/nuts; short, broad, sticky beaks in swallows catch insects in flight; strong, chisel-like pointed beaks in woodpeckers tap bark and use a long sticky tongue for insects; long, thin, pointed beaks in hummingbirds sip nectar; long, thin, slightly curved beaks in hoopoes pull insects from soil; broad, flat beaks with side holes in ducks/swans strain muddy water for plants/insects; long, broad, pointed beaks in kingfishers/herons catch fish; and strong, sharp, hooked beaks in eagles/hawks/kites/vultures tear flesh.' },
           { heading: 'Feet, Claws, Flight & Feathers', text: 'Feet and claws help birds catch/hold food, fight, and move: perching birds (sparrows, crows) have three toes in front and one behind to grip branches even while sleeping; scratching birds (hens) have strong legs with three front toes and one back toe with sharp, hard claws for digging seeds/worms; climbing birds (woodpeckers) have two toes in front and two behind with sharp claws to grip tree trunks; wading birds (herons, cranes) have long legs with spread-out toes to walk in shallow water; swimming birds (ducks) have webbed toes; and birds of prey have strong, sharp, curved claws called talons. Small birds like sparrows/hummingbirds flap wings, kites glide, and ostriches/kiwis cannot fly. Down feathers keep birds warm, and flight feathers on wings and tail help them fly.' },
-          { heading: 'Nests & Caring for Young', text: 'Birds build nests from grass, twigs, mud, moss, feathers, or wool—such as the tailor bird sewing large leaves with plant fibres, the weaver bird weaving a bottle-shaped grass nest hanging upside down with a bottom tunnel opening, the woodpecker pecking a tree hole lined with wood chips, and the penguin making a pebble/stone nest on the ground and holding its egg on its feet. Parents keep eggs warm, feed hatched chicks (which start with eyes closed and no feathers), and teach them to fly.' }
+          { heading: 'Nests & Caring for Young', text: 'Birds build nests from grass, twigs, mud, moss, feathers, or wool—such as the tailor bird sewing large leaves with plant fibres, the weaver bird weaving a bottle-shaped grass nest hanging upside down with a bottom tunnel opening, the woodpecker pecking a tree hole lined with wood chips, and Adélie penguins making pebble nests on the ground. Emperor penguins do not build nests: the parent balances the egg on its feet under a warm skin fold. Parents keep eggs warm, feed hatched chicks (some hatch with eyes open and down feathers, while others hatch helpless), and help young flying birds learn to fly.' }
         ],
         newWords: [
           { word: 'Down feathers', def: 'Soft, fluffy feathers that keep a bird warm.' },
@@ -330,7 +330,7 @@ const SYLLABUS = [
         pointsToRemember: [
           'Birds have no teeth and use beaks and claws suited to their food, movement, and habitat.',
           'Down feathers keep birds warm and flight feathers help them fly; ostriches and kiwis cannot fly.',
-          'Birds build different nests (tailor bird, weaver bird, woodpecker, penguin) and parents warm eggs, feed chicks, and teach them to fly.'
+          'Birds build different nests (tailor bird, weaver bird, woodpecker, penguin) and parents warm eggs, feed chicks, and help young flying birds learn to fly.'
         ],
         activitiesAndExercises: [
           'Warm-up bird coloring.',
@@ -401,7 +401,7 @@ const SYLLABUS = [
           { heading: 'Safety at Home', text: 'Handle sharp objects like knives and scissors carefully; keep toys and shoes off the floor so nobody trips; never touch switches/plugs with wet hands or play with electrical appliances; do not play with matchsticks or go near gas stoves, hot utensils, or boiling water; do not hide in cupboards or cover your face with polythene bags; take medicines only with an adult.' },
           { heading: 'Safety in the Classroom & While Playing', text: 'In the classroom: Do not run in class or climb on desks; avoid fighting; keep sharp/pointed objects like pencils away from eyes, ears, nose, and mouth and never poke friends; do not throw things or leave water/banana peels on the floor. While playing: Do not push others, wait your turn, follow game rules, avoid hitting with equipment, and swim only in shallow water with an adult.' },
           { heading: 'Safety on the Road', text: 'Walk on the footpath, cross at zebra crossings or green pedestrian signals, never run/play on the road or get into/out of a moving vehicle, keep arms/head inside vehicles, avoid strangers, wear a helmet on a bicycle/two-wheeler, and wear a car seat belt.' },
-          { heading: 'First Aid & First-Aid Box Contents', text: 'First aid is immediate help given to an injured person before doctor/hospital care. Wash a minor wound first before applying medicine; for burns, pour cold water to cool it and relieve pain, then apply burn ointment; do not crowd an injured person, and help them sit or lie down. A first-aid box typically holds band-aids, absorbent cotton, sterile gauze pads, gauze bandages, antiseptic lotion (like Dettol), antiseptic cream, burn ointment (like Burnol), small scissors, thermometer, small torch, small soap, tweezers, and emergency phone numbers.' }
+          { heading: 'First Aid & First-Aid Box Contents', text: 'First aid is immediate help given to an injured person before doctor/hospital care. Tell a trusted adult when someone is hurt. Rinse a small cut with clean water. Cool a burn under cool running water for 20 minutes as soon as possible; do not use ice, creams, oils or butter. Ask an adult for medical help and do not crowd or move a seriously injured person. A first-aid box typically holds band-aids, absorbent cotton, sterile gauze pads, gauze bandages, antiseptic lotion (like Dettol), antiseptic cream, sterile non-stick dressing, small scissors, thermometer, small torch, small soap, tweezers, and emergency phone numbers.' }
         ],
         newWords: [
           { word: 'Appliance', def: 'A household or electrical device that must be used safely and never played with.' },
@@ -411,7 +411,7 @@ const SYLLABUS = [
         pointsToRemember: [
           'Useful things can cause accidents if used carelessly, and accidents happen suddenly.',
           'Follow safety rules at home, in class, on the playground, and on the road.',
-          'Give first aid immediately when someone is hurt, cool burns with cold water, and do not crowd the injured person.'
+          'Give first aid immediately when someone is hurt, cool burns with cool running water for 20 minutes and never apply creams immediately, and do not crowd the injured person.'
         ],
         activitiesAndExercises: [
           'Warm-up word unscramble for knife, scissor, and fire.',
@@ -425,7 +425,7 @@ const SYLLABUS = [
           'Project Idea: School safety rules list and banners.'
         ],
         quizQuestions: [
-          { q: 'Which items belong in a first-aid box?', options: ['Band-aids, cotton, sterile gauze, antiseptic lotion/cream, burn ointment, thermometer, emergency numbers', 'Matches, wet plugs, and loose nails', 'Only heavy stones', 'Loose sweets'], answer: 0, explain: 'A first-aid box holds band-aids, absorbent cotton, sterile gauze pads, bandages, antiseptic lotion/cream, burn ointment, small scissors, thermometer, small torch, small soap, tweezers, and emergency numbers.' },
+          { q: 'Which items belong in a first-aid box?', options: ['Band-aids, cotton, sterile gauze, antiseptic lotion/cream, sterile non-stick dressing, thermometer, emergency numbers', 'Matches, wet plugs, and loose nails', 'Only heavy stones', 'Loose sweets'], answer: 0, explain: 'A first-aid box holds band-aids, absorbent cotton, sterile gauze pads, bandages, antiseptic lotion/cream, sterile non-stick dressing, small scissors, thermometer, small torch, small soap, tweezers, and emergency numbers.' },
           { q: 'Never touch electrical switches or plugs with:', options: ['Wet hands', 'Dry clean hands', 'A thermometer', 'A pencil'], answer: 0, explain: 'Never touch switches or plugs with wet hands or play with electrical appliances.' }
         ]
       }
@@ -642,9 +642,9 @@ const SYLLABUS = [
           { heading: 'The Solar System', text: 'The Earth is part of the solar system, with the Sun at the centre and eight planets orbiting it in fixed paths called orbits. In order from the Sun they are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is now classified as a dwarf planet. The Sun is huge: about 1,000,000 Earths could fit inside it.' },
           { heading: 'Rotation: Day and Night', text: 'The Earth spins on its slightly tilted imaginary axis from west to east (anti-clockwise). This is called rotation. One rotation takes 24 hours and causes day and night.' },
           { heading: 'Revolution: One Year', text: 'The Earth also travels around the Sun in its orbit. This is called revolution. One revolution takes 365¼ days, or one year.' },
-          { heading: 'The Sun and the Moon', text: 'The Sun is our nearest star and our main source of heat and light. The Moon is the Earth\'s natural satellite. It takes about 28–29 days to rotate and to orbit the Earth, it has craters, and it reflects sunlight. The Moon shows phases: new moon, waxing crescent, first quarter (half moon), waxing gibbous, full moon, waning gibbous, third (fourth) quarter, and waning crescent.' },
-          { heading: 'Stars and Constellations', text: 'Stars are huge glowing balls of fire that we see at night; bright sunlight hides them by day. Stars form patterns called constellations, such as Ursa Major, Aquarius, Leo, and Orion.' },
-          { heading: 'Studying the Sky', text: 'Astronomers study celestial bodies using a telescope. The Italian scientist Galileo Galilei made the first telescope and made key discoveries about the sky. The Greek thinker Pythagoras contributed to science, music, and astronomy.' }
+          { heading: 'The Sun and the Moon', text: 'The Sun is our nearest star and our main source of heat and light. The Moon is the Earth\'s natural satellite. It takes about 27.3 days to rotate once and orbit Earth once, but about 29.5 days for its phases to repeat. It has craters and reflects sunlight. The Moon shows phases: new moon, waxing crescent, first quarter (half moon), waxing gibbous, full moon, waning gibbous, third (fourth) quarter, and waning crescent.' },
+          { heading: 'Stars and Constellations', text: 'Stars are huge glowing balls of hot gas that produce their own energy, and we often see them at night; bright sunlight hides them by day. Stars form patterns called constellations, such as Ursa Major, Aquarius, Leo, and Orion.' },
+          { heading: 'Studying the Sky', text: 'Astronomers study celestial bodies using a telescope. The Italian scientist Galileo Galilei improved an existing telescope design and made key discoveries about the sky. The Greek thinker Pythagoras contributed to science, music, and astronomy.' }
         ],
         newWords: [
           { word: 'Planet', def: 'A large round body that orbits the Sun, such as the Earth.' },
@@ -682,7 +682,7 @@ const SYLLABUS = [
           { q: 'What causes day and night on Earth?', options: ['The Earth\'s rotation, which takes 24 hours', 'The Earth\'s revolution around the Sun', 'The Moon covering the Sun', 'Stars switching off'], answer: 0, explain: 'The Earth spins on its axis (rotation) once in 24 hours, causing day and night.' },
           { q: 'How long does one revolution of the Earth around the Sun take?', options: ['365¼ days (one year)', '24 hours', '28 days', '1,000 years'], answer: 0, explain: 'Revolution takes 365¼ days, or one year.' },
           { q: 'Which is the correct order of the first four planets from the Sun?', options: ['Mercury, Venus, Earth, Mars', 'Earth, Mars, Venus, Mercury', 'Mars, Earth, Venus, Mercury', 'Venus, Mercury, Mars, Earth'], answer: 0, explain: 'The order is Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.' },
-          { q: 'Who made the first telescope?', options: ['Galileo Galilei', 'Pythagoras', 'Neil Armstrong', 'Yuri Gagarin'], answer: 0, explain: 'The Italian scientist Galileo Galilei made the first telescope.' }
+          { q: 'Who improved the telescope and used it to make key discoveries about the sky?', options: ['Galileo Galilei', 'Pythagoras', 'Neil Armstrong', 'Yuri Gagarin'], answer: 0, explain: 'The Italian scientist Galileo Galilei improved the telescope and used it to study the sky.' }
         ]
       },
       {
@@ -692,14 +692,14 @@ const SYLLABUS = [
         videoTitle: '',
         videoUrl: '',
         concepts: [
-          { heading: 'Atmosphere and Space', text: 'The Earth is surrounded by a thick layer of air called the atmosphere. Beyond it lies the never-ending region called space. Space has no air to breathe, a very low temperature, and no gravity.' },
-          { heading: 'Gravity and Weightlessness', text: 'The Earth\'s pull is called gravity. It keeps things on the Earth and gives us weight. In space there is no gravity, so people and objects feel weightless.' },
+          { heading: 'Atmosphere and Space', text: 'The Earth is surrounded by a thick layer of air called the atmosphere. Beyond it lies the vast region called space. Space has no air to breathe, and objects may get very hot in sunlight or very cold in shadow. Gravity still acts in space.' },
+          { heading: 'Gravity and Weightlessness', text: 'The Earth\'s pull is called gravity. It keeps things on the Earth and gives us weight. Astronauts float in an orbiting spacecraft because they and the spacecraft fall around Earth together under gravity. This feels like weightlessness.' },
           { heading: 'Astronauts and Spacesuits', text: 'People travel into space in spacecraft, such as a space shuttle, and are called astronauts (cosmonauts in Russian and taikonauts in Chinese). They wear special spacesuits that give them oxygen, control the temperature, and protect them.' },
           { heading: 'Space Milestones', text: 'The Russian cosmonaut Yuri Gagarin became the first human in space in 1961. The American astronaut Neil Armstrong became the first person to set foot on the Moon on 20 July 1969, aboard Apollo 11.' }
         ],
         newWords: [
           { word: 'Atmosphere', def: 'The thick layer of air that surrounds the Earth.' },
-          { word: 'Space', def: 'The never-ending region beyond the Earth\'s atmosphere, with no air and no gravity.' },
+          { word: 'Space', def: 'The vast region beyond the Earth\'s atmosphere, with no breathable air. Gravity still acts there.' },
           { word: 'Gravity', def: 'The Earth\'s pull that keeps things on the Earth and gives us weight.' },
           { word: 'Astronaut', def: 'A person who travels into space in a spacecraft.' },
           { word: 'Spacecraft', def: 'A vehicle, such as a space shuttle, that travels into space.' },
@@ -707,7 +707,7 @@ const SYLLABUS = [
         ],
         pointsToRemember: [
           'Space is the region beyond the Earth\'s atmosphere.',
-          'Space has no air, no gravity, and a very low temperature, so people feel weightless and wear spacesuits.',
+          'Space has no breathable air and objects can get very hot or cold. Gravity still acts; orbiting astronauts feel weightless because the spacecraft and its contents fall together.',
           'People who travel into space are called astronauts; Yuri Gagarin was first in space (1961) and Neil Armstrong first on the Moon (1969).'
         ],
         activitiesAndExercises: [
@@ -720,7 +720,7 @@ const SYLLABUS = [
         ],
         quizQuestions: [
           { q: 'What do we call the layer of air that surrounds the Earth?', options: ['The atmosphere', 'Space', 'An orbit', 'A constellation'], answer: 0, explain: 'The Earth is surrounded by a thick layer of air called the atmosphere.' },
-          { q: 'Why do astronauts feel weightless in space?', options: ['There is no gravity in space', 'They are too light', 'Spacesuits are heavy', 'There is too much air'], answer: 0, explain: 'Gravity gives us weight. In space there is no gravity, so things feel weightless.' },
+          { q: 'Why do astronauts feel weightless inside an orbiting spacecraft?', options: ['They and the spacecraft fall around Earth together', 'They are too light', 'Spacesuits are heavy', 'There is too much air'], answer: 0, explain: 'Gravity still pulls on orbiting astronauts. They float relative to the spacecraft because both are falling around Earth together.' },
           { q: 'Who was the first person to walk on the Moon?', options: ['Neil Armstrong', 'Yuri Gagarin', 'Galileo Galilei', 'Pythagoras'], answer: 0, explain: 'Neil Armstrong set foot on the Moon on 20 July 1969, aboard Apollo 11.' }
         ]
       }

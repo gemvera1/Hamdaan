@@ -323,3 +323,170 @@ html[data-mission-direct-nav][data-book-reading][data-exercise-subject="pakistan
 /* Menu stays accessible from standalone and embedded Science readers. */
 html[data-exercise-subject="science"][data-subject-compact] body>header[data-exercise-menu-open]{display:block!important}
 html[data-mission-direct-nav]:not([data-subject-compact]) .mission-direct-nav button:last-child{display:none!important}
+/* Narrow handset exercise audit: use the shared outer menu rather than
+   reserving a second header row; keep all stage navigation reachable. */
+@media (max-width:375px){
+  html[data-mission-embedded][data-exercise-focus]:not([data-book-reading]) body>header:not([data-exercise-menu-open]){
+    display:none!important;
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>.crumbs{display:none!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>:is(.lhead,.chhead){
+    padding:5px 8px!important;margin:2px 0!important;gap:6px!important;
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>:is(.lhead,.chhead) h1{font-size:16px!important;line-height:1.14!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>:is(.lhead,.chhead) .lcode{font-size:14px!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) #app>.rail{
+    margin:3px 0!important;padding:2px 0!important;
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) .rail .stage{
+    min-height:44px;min-width:50px;font-size:12px!important;line-height:1.1!important;
+  }
+  html[data-exercise-subject="islamic"][data-exercise-focus]:not([data-book-reading]) .rail .sic{font-size:14px!important}
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) body:has(.sc-quiz-opts) #stageRail .sc-stage-sequence{
+    display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) body:has(.sc-quiz-opts) #stageRail .sc-stage-sequence button{
+    flex:0 0 auto;min-height:44px!important;font-size:12px!important;padding:4px 8px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) body:has(.sc-quiz-opts) .sc-chapter-head{
+    padding:3px 5px!important;margin:0!important;gap:5px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) body:has(.sc-quiz-opts) .sc-chapter-head>.sc-cover{
+    width:42px!important;height:35px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) body:has(.sc-quiz-opts) .sc-chapter-head h1{
+    font-size:16px!important;line-height:1.15!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  html[data-exercise-subject="pakistan"][data-exercise-focus]:not([data-book-reading]) #quiz-opts>button{
+    min-height:48px!important;padding:8px 10px!important;font-size:17px!important;line-height:1.3!important;
+  }
+}
+/* The reader docks its page controls on scroll. Leave actual scrollable room
+   for the quick check so the fixed buttons cannot intercept its clicks. */
+@media(max-width:640px){
+  html[data-exercise-subject="science"][data-book-reading]{
+    scroll-padding-bottom:110px;
+  }
+  html[data-exercise-subject="science"][data-book-reading] body:has(.sc-reading:not(.sc-reader-menu-open)) #appContainer{
+    padding-bottom:110px!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-check :is(summary,.copt){
+    scroll-margin-bottom:110px;min-height:44px!important;
+  }
+}
+@media(max-width:375px){
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) #stageMount>section:has(#chQuizMount){
+    padding:7px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) #stageMount>section:has(#chQuizMount)>h2{
+    font-size:17px!important;line-height:1.2!important;margin:0 0 2px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) #stageMount>section:has(#chQuizMount)>p{
+    font-size:12px!important;line-height:1.3!important;margin:0 0 4px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts)>.sc-buddy{
+    order:5;max-width:100%;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz:has(.sc-quiz-opts)>[data-sc-answer-streak]{
+    order:6;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz-counter{
+    min-height:36px!important;
+  }
+  html[data-exercise-subject="science"][data-exercise-focus]:not([data-book-reading]) .sc-quiz-opts>button{
+    min-height:48px!important;padding:7px 8px!important;font-size:15px!important;
+  }
+}
+/* Minimum measured touch areas for the comparison operators and quick check. */
+@media(max-width:1100px){
+  html[data-exercise-subject="math"][data-exercise-focus] #controls button {
+    min-width:44px!important;
+  }
+  html[data-exercise-subject="science"][data-book-reading] .sc-read-check summary{
+    min-height:44px!important;
+  }
+}
+/* Touch-size follow-up: enlarge independent controls, not inline prose or
+   hidden checkbox glyphs whose full associated label is already the target. */
+@media(max-width:1100px){
+  html[data-exercise-subject] a.skip{min-height:44px;display:inline-flex;align-items:center}
+  html[data-exercise-subject="islamic"] .check{min-height:44px}
+  html[data-exercise-subject="islamic"] input.pray{
+    width:44px!important;height:44px!important;min-width:44px;
+  }
+  html[data-exercise-subject="islamic"] .dm-actions :is(a,button),
+  html[data-exercise-subject="islamic"] .dm-top>a{min-height:44px!important}
+  html[data-exercise-subject="urdu"] .urdu-chapter-picker summary{
+    min-height:44px!important;display:flex;align-items:center;
+  }
+  html[data-exercise-subject="math"] :is(.mx-back,.mx-text-action,.mx-skill-rail button,.mx-pad-tools button){
+    min-height:44px!important;min-width:44px;
+  }
+  html[data-exercise-subject="math"] .mx-pad summary{
+    min-height:44px!important;align-content:center;
+  }
+  html[data-exercise-subject="pakistan"] :is(a.btn.alt.sm,button.btn.alt.sm,select#focus){
+    min-height:44px!important;
+  }
+  html[data-exercise-subject="pakistan"] .crumb>a{
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  }
+  html[data-exercise-subject="pakistan"] .footer a{
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  }
+  html[data-exercise-subject="pakistan"] .details summary{
+    min-height:44px;align-content:center;
+  }
+  html[data-exercise-subject="pakistan"] .book-back{
+    min-width:44px!important;min-height:44px!important;
+  }
+  html[data-exercise-subject="pakistan"] .book-top-actions .book-icon{
+    min-width:44px!important;min-height:44px!important;
+  }
+  html[data-exercise-subject="science"] #quizChapterSelect{
+    min-height:44px!important;
+  }
+  html[data-exercise-subject="science"] body:has(#stageRail) #stageRail .sc-stage-sequence button{
+    min-height:44px!important;min-width:44px;
+  }
+  html[data-exercise-subject="english"] .coach-controls button{
+    min-height:44px!important;min-width:44px;
+  }
+  html[data-exercise-subject="english"] .book-picker summary{
+    min-height:44px!important;
+  }
+}
+@media(max-width:375px){
+  html[data-exercise-subject="math"][data-exercise-focus] .mx-skill-rail{
+    flex-wrap:nowrap!important;overflow-x:auto;gap:4px;scroll-padding-inline:4px;
+  }
+  html[data-exercise-subject="math"][data-exercise-focus] .mx-skill-rail button{
+    flex:0 0 auto;
+  }
+  html[data-exercise-subject="pakistan"][data-book-reading] .book-top{
+    grid-template-columns:44px minmax(0,1fr) auto!important;
+  }
+}
+@media(max-width:375px){
+  html[data-exercise-subject="math"][data-exercise-focus] .mx-question-panel{gap:8px!important}
+  html[data-exercise-subject="math"][data-exercise-focus] :is(.mx-skill-rail,.mx-pad-tools){gap:8px!important}
+  html[data-exercise-subject="pakistan"] .book-top-actions{gap:8px!important}
+  html[data-exercise-subject="science"] body:has(#stageRail) #stageRail .sc-stage-sequence{gap:8px!important}
+  html[data-exercise-subject="english"] .coach-controls{gap:8px!important}
+  html[data-exercise-subject="urdu"] #poem-playback-controls{gap:8px!important}
+  html[data-exercise-subject="islamic"][data-exercise-focus] #app>.rail{gap:8px!important}
+}
+@media(max-width:1100px){
+  html[data-exercise-subject="math"] .mx-hero-action{min-height:44px!important}
+  html[data-exercise-subject="islamic"] .crumbs>a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+}
+/* Tablet-only independent control spacing; preserve primary layout. */
+@media(min-width:768px) and (max-width:1439px){
+  html[data-exercise-subject="math"][data-exercise-focus] :is(.mx-skill-rail,.mx-pad-tools){gap:8px!important}
+  html[data-exercise-subject="pakistan"] .book-top-actions{gap:8px!important}
+  html[data-exercise-subject="science"] body:has(#stageRail) #stageRail .sc-stage-sequence{gap:8px!important}
+  html[data-exercise-subject="urdu"] #poem-playback-controls{gap:8px!important}
+}

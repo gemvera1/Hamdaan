@@ -1,9 +1,28 @@
 /* Islamic Studies core: state, XP, sound, confetti, lantern buddy, themes, helpers */
 const KEY = 'noorquest.v2';
 const DEF = { xp: 0, earned: {}, prog: {}, stars: {}, streak: 0, last: '', sound: true, fs: 2, accent: '', autoread: false, voice: '', qari: '', myvids: [], gems: 0, shards: {}, ideas: {}, hdone: {}, dq: {}, gift: '', chests: 0, name: '', deeds: {}, pray: {}, home: {}, badges: [], best: {} };
+const noorRecord = v => v && typeof v === 'object' && !Array.isArray(v);
+const noorNumber = (v, fallback = 0) => typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : fallback;
+function normalizeNoorState(raw, importing = false) {
+  if (!noorRecord(raw) || (importing && !Number.isFinite(raw.xp))) throw Error('Invalid learning backup');
+  const n = {...DEF, ...raw};
+  for (const [k, d] of Object.entries(DEF)) {
+    if (!(k in raw)) continue;
+    if (Array.isArray(d) ? !Array.isArray(raw[k]) : noorRecord(d) ? !noorRecord(raw[k]) : typeof raw[k] !== typeof d) {
+      if (importing) throw Error('Invalid backup field');
+      n[k] = d;
+    }
+  }
+  for (const k of ['xp','streak','fs','gems','chests','goal','brk','plimit']) if (k in n) n[k] = noorNumber(n[k], k === 'goal' ? 4 : k === 'brk' ? 20 : 0);
+  for (const k of ['best','shards','traits','time']) if (k in n) n[k] = Object.fromEntries(Object.entries(noorRecord(n[k]) ? n[k] : {}).filter(([,v]) => typeof v === 'number' && Number.isFinite(v)).map(([key,v]) => [key,noorNumber(v)]));
+  n.myvids = n.myvids.filter(v => noorRecord(v) && typeof v.id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(v.id) && typeof v.t === 'string').map(v => ({id:v.id,t:v.t,code:typeof v.code === 'string' ? v.code : ''}));
+  return n;
+}
 let S;
-try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...DEF }; }
-const save = () => { try { window.missionSave?.(KEY, S); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+try { S = normalizeNoorState(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
+let noorReplacingState = false;
+function replaceNoorStorage(next) { if(next === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(next)); noorReplacingState = true; }
+const save = () => { if(noorReplacingState)return; try { window.missionSave?.(KEY, S); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -142,6 +161,7 @@ function pickVoice(lang) {
   return vs.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
 }
 function speak(text, lang = 'en-US') {
+  if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { say('Read-aloud is not available on this device. You can read the text instead.', 4000); return; }
   try {
     speechSynthesis.cancel();
     const v = pickVoice(lang), isAr = lang.startsWith('ar');

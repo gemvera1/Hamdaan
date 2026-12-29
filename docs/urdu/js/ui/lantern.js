@@ -1,4 +1,4 @@
-// The plant friend talks, reacts to answers and cheers when tapped
+// The pretend plant mascot shows scripted reactions and cheers for practice.
 (function () {
 const view = document.getElementById('view-learn');
 const PIC = { happy: `img/happy.webp`, party: `img/party.webp`, think: `img/thinking.webp`, proud: `img/proud.webp`, read: `img/reading.webp`,
@@ -9,12 +9,12 @@ const PIC = { happy: `img/happy.webp`, party: `img/party.webp`, think: `img/thin
 const SAY = {
   happy: ['Lovely! Keep going! 🎵'],
 
-  no: ['Nope! Not that one.'],
-  hiding: ['I’m hiding! Try slowly.'],
-  beggar: ['Please, just one right answer? 🥺'],
-  tease: ['Hehe, noob! Try again. 😜'],
-  smirk: ['Noob move! You can beat it.'],
-  forgive: ['All forgotten! What a comeback! 💚'],
+  no: ['Not quite. See the meaning and try later.'],
+  hiding: ['Take your time. You can use a hint.'],
+  beggar: ['This word needs more practice. A break is okay, too.'],
+  tease: ['Silly pretend pose! Everyone starts somewhere.'],
+  smirk: ['Silly pretend pose! Try one small step.'],
+  forgive: ['Your practice is helping. Well done!'],
   shades: ['So cool! 😎'],
   crossed: ['Look at that skill! 😎'],
 
@@ -66,15 +66,13 @@ function react(good) {
   // streak ranks: 10 Pro, 20 Pro 2, 30 Master, 50 Legend (then every 10 more)
   const big = row && row % 10 === 0;
   const mood = big ? (row >= 50 ? 'legend' : row >= 30 ? 'master' : row === 20 ? 'pro2' : 'pro')
-    : !good ? (miss === 1 ? turn('one', ['tease', 'puzzled', 'smirk', 'confused', 'no'])
-      : miss === 2 ? turn('two', ['sad', 'dizzy', 'crash', 'hiding']) : 'beggar')
-    : before >= 2 ? 'forgive' : row % 5 === 0 ? 'strong' : row % 3 === 0 ? 'proud'
+    : !good ? (miss === 1 ? 'puzzled' : 'think')
+    : before >= 2 ? 'happy' : row % 5 === 0 ? 'strong' : row % 3 === 0 ? 'proud'
     : turn('good', ['party', 'jump', 'dance', 'shades', 'happy', 'crossed']);
   // a new section keeps its own greeting
   if (intro && !big) return;
-  // count down to the next rank when it is close
-  const goal = [10, 20, 30, 50].find(n => n > row && n - row <= 3);
-  next = [mood, pick(SAY[mood]) + (good && goal ? ` ${goal - row} more to ${RANKS[goal][1]}` : '')];
+  // Praise effort without pressuring children to maintain a streak.
+  next = [mood, pick(SAY[mood])];
   set(...next);
   if (RANKS[row]) WG.celebrate?.(`🏆 ${RANKS[row][1]}`, `${row} right answers in a row! شاباش!`, artFor(RANKS[row][0]));
 }
@@ -92,21 +90,20 @@ view.addEventListener('click', e => {
   else if (/^c\d/.test(a)) react(b.style.background.includes('187, 247, 208'));
   else if (/^[ml]\d/.test(a)) setTimeout(() => react(!b.classList.contains('shake')), 0);
 }, false);
-// the plant dozes off after 45 quiet seconds, and turns into a zombie after three minutes
+// Quiet prompts are optional and never ask the child to care for the mascot.
 function nap() {
   clearTimeout(idle);
   const reading = () => view.querySelector('[data-lesson] .urdu-word');
   const later = (ms, mood, line, then) => { idle = setTimeout(() => { if (reading()) return; set(mood, line); then?.(); }, ms); };
   later(20000, 'think', 'Hmm… take your time.', () =>
-    later(25000, 'sleepy', 'Zzz… tap me to wake up.', () =>
-      later(135000, 'zombie', 'Braaains… feed me some words!')));
+    later(25000, 'sleepy', 'Take a break whenever you need.'));
 }
 view.addEventListener('click', nap);
 function makeBuddy(mood, line) {
   const guide = document.createElement('button');
   guide.type = 'button';
   guide.className = 'buddy jump';
-  guide.innerHTML = '<img alt="Plant friend"><span></span>';
+  guide.innerHTML = '<img alt="Pretend learning mascot"><span></span>';
   show(guide, mood, line);
   // tapping makes him cheeky, and too much tapping makes him grumpy
   guide.onclick = () => {
@@ -115,11 +112,11 @@ function makeBuddy(mood, line) {
     lastTap = now;
     taps++;
     if (isSunflower()) {
-      if (quick >= 6) return set(quick >= 10 ? 'rage' : 'angry', 'Whoa, tickles! Give me a moment!');
-      if (quick === 5 || taps % 5 === 0) return set('noob', 'Hehe, cheeky noob! Just teasing!');
+      if (quick >= 6) return set(quick >= 10 ? 'rage' : 'angry', 'A big pretend expression! Take a break whenever you need.');
+      if (quick === 5 || taps % 5 === 0) return set('noob', 'Silly Noob pose! Everyone starts somewhere.');
     }
-    if (quick >= 6) return set('angry', 'Hmph! Stop poking me!');
-    if (taps % 5 === 0) return set(['tease', 'smirk', 'tongue'][(taps / 5 - 1) % 3], 'Hehe, just teasing!');
+    if (quick >= 6) return set('angry', 'A big pretend expression! Take a break whenever you need.');
+    if (taps % 5 === 0) return set(['tease', 'smirk', 'tongue'][(taps / 5 - 1) % 3], 'Silly pretend expression!');
     set(pick(['party', 'dance', 'jump']), 'شاباش! You can do it!'); WG.speakUrdu('شاباش', 'shabash');
   };
   return guide;
@@ -130,7 +127,7 @@ new MutationObserver(() => {
   const phase = lesson.firstElementChild?.textContent || '';
   const start = /complete|done/i.test(phase) ? ['party', 'We did it! شاباش!']
     : /Reading/.test(phase) ? ['read', 'Read to me! Tap any hard word.']
-    : /Hard/.test(phase) ? ['nervous', 'Uh-oh, tricky ones… we can do it together!']
+    : /Hard/.test(phase) ? ['think', 'Here are words to practise. Use the hints if you need.']
     : /New/.test(phase) ? ['wow', 'Ooh, new words!']
     : /Older/.test(phase) ? ['calm', 'Take a breath. You know these.']
     : /games/i.test(phase) ? ['yum', 'Yum, word games!']

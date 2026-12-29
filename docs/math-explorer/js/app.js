@@ -1,4 +1,4 @@
-import {initialiseMathStudy,activeSlices} from "../../study-time.js?v=4";
+import {initialiseMathStudy,activeSlices} from "../../study-time.js?v=20261229-audit4";
 const $=id=>document.getElementById(id);
 const mxEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let stats;try{stats=mathLoad(JSON.parse(localStorage.getItem(MATH_KEY)||'{}'))}catch{stats=mathLoad({})}
@@ -13,6 +13,8 @@ function shell(){try{return window.parent!==window?window.parent.missionShell:nu
 function selectedMascot(){try{return document.documentElement.dataset.missionMascot||localStorage.getItem('mission-control.mascot')||'green'}catch{return 'green'}}
 const MX_SUNFLOWER={"thinking":"puzzled","dance":"party","jump":"party","calm":"shades","forgive":"happy","write":"reading","curious":"puzzled","confused":"puzzled","nervous":"puzzled","zombie":"sleepy"};
 const MX_SUNFLOWER_POSES=["happy","sad","proud","wow","party","noob","pro","pro2","master","legend","crying","sleepy","villain","strong","smirk","tease","pakistan","puzzled","shades","reading","angry","rage"];
+// Keep all 22 assets available for appropriate reactions and explicitly labelled rank previews.
+const MX_SUNFLOWER_CASUAL=["happy","proud","wow","party","sleepy","strong","smirk","tease","pakistan","puzzled","shades","reading"];
 function mascotSrc(pose){if(selectedMascot()==='sunflower')return '../sunflower/'+(MX_SUNFLOWER[pose]||(MX_SUNFLOWER_POSES.includes(pose)?pose:'happy'))+'.webp';return selectedMascot()==='red'?'../islamic-studies/img/mascot/'+(MX_RED[pose]||pose)+'.webp':'../urdu/img/'+pose+'.webp'}
 function imgMarkup(pose,cls='mx-buddy-img'){return '<img class="'+cls+'" src="'+mascotSrc(pose)+'" alt="Your learning companion" data-pose="'+pose+'">'}
 function imageFallback(img){if(img.dataset.fallback)return;img.dataset.fallback='1';img.src=mascotSrc('happy')}
@@ -161,8 +163,9 @@ function check(){
  if(!modal)$('next').focus({preventScroll:true});
 }
 function advance(){if(!active?.checked)return;const docked=$('next-wrap').classList.contains('mx-docked');newQuestion();if(docked)document.querySelector('.mx-question-head').scrollIntoView({block:'start',behavior:'instant'});}
+let missionStudyPaused=false;
 function tick(force=false){
- const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,studyVisible&&!!active);lastTick=now;
+ const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,studyVisible&&!!active&&!missionStudyPaused);lastTick=now;
  if(!active)return;
  let complete=false;
  for(const {day,seconds} of slices){
@@ -174,6 +177,7 @@ function tick(force=false){
  if(force||pendingSave>=4){pendingSave=0;save()}
 }
 window.missionFlushStudyTime=()=>tick(true);
+window.missionSetStudyPaused=value=>{tick(true);missionStudyPaused=!!value;lastTick=Date.now();lastAction=missionStudyPaused?0:lastTick;};
 setInterval(()=>tick(),1000);
 document.addEventListener('visibilitychange',()=>{tick(true);studyVisible=document.visibilityState==='visible';lastTick=Date.now();if(studyVisible&&active)lastAction=lastTick;});
 window.addEventListener('pagehide',()=>{tick(true);save()});
@@ -198,6 +202,7 @@ function celebrate(title,pose,message,kind='rank'){
 function showWorkedHint(question){
   const dialog=document.createElement('dialog');
   dialog.className='mx-reading-hint';
+  dialog.setAttribute('aria-label','Worked hint');
   dialog.innerHTML='<h2>Work it out</h2><div class="mx-reading-art"></div><p></p><nav class="reader-turns" aria-label="Worked hint pages"><button type="button" data-hint-prev>‹ Previous</button><output aria-live="polite"></output><button type="button" data-hint-next>Next ›</button></nav><form method="dialog"><button>Back to practice</button></form>';
   const art=dialog.querySelector('.mx-reading-art');
   if(question.html) art.innerHTML=question.html;
@@ -218,9 +223,9 @@ function showWorkedHint(question){
   dialog.showModal();
 }
 let lastMascotPoke=0,quickMascotPokes=0,totalMascotPokes=0;
-function pokedMascot(){const isSun=selectedMascot()==='sunflower';if(!isSun)return MX_POSES[mascotTurn++%MX_POSES.length];const now=Date.now();quickMascotPokes=now-lastMascotPoke<1500?quickMascotPokes+1:1;lastMascotPoke=now;totalMascotPokes++;if(quickMascotPokes>=6)return quickMascotPokes>=10?'rage':'angry';if(quickMascotPokes===5||totalMascotPokes%5===0)return 'noob';return MX_SUNFLOWER_POSES[mascotTurn++%MX_SUNFLOWER_POSES.length];}
-function pokeLine(p,fallback){return p==='noob'?'Hehe, cheeky noob! Just teasing!':p==='angry'||p==='rage'?'Whoa, tickles! Give me a moment!':fallback;}
-const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'I’m here with you!'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
+function pokedMascot(){const isSun=selectedMascot()==='sunflower';if(!isSun)return MX_POSES[mascotTurn++%MX_POSES.length];const now=Date.now();quickMascotPokes=now-lastMascotPoke<1500?quickMascotPokes+1:1;lastMascotPoke=now;totalMascotPokes++;if(quickMascotPokes>=6)return quickMascotPokes>=10?'rage':'angry';if(quickMascotPokes===5||totalMascotPokes%5===0)return 'noob';return MX_SUNFLOWER_CASUAL[mascotTurn++%MX_SUNFLOWER_CASUAL.length];}
+function pokeLine(p,fallback){return p==='noob'?'Silly Noob pose! Everyone starts somewhere.':p==='angry'||p==='rage'?'A big pretend expression! Take a break whenever you need.':fallback;}
+const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'Try one step at a time.'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.nav){navigate(d.nav);return}

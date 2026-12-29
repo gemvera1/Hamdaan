@@ -10,7 +10,7 @@ const sheet = el('div', 'sheet hidden');
 document.body.appendChild(sheet);
 sheet.onclick = e => { if (e.target === sheet) sheet.classList.add('hidden'); };
 function choose(l) {
-  sheet.innerHTML = `<div class="sheet-box"><img src="img/ch${l.id}.webp" alt=""><p class="urdu-text text-2xl leading-loose">${l.urduTitle}</p>
+  sheet.innerHTML = `<div class="sheet-box"><img src="img/ch${l.id}.webp" alt=""><p lang="ur" class="urdu-text text-2xl leading-loose">${l.urduTitle}</p>
     <button data-a="read">📖 Read the chapter</button><button data-a="play">🎈 Play with its words</button><button data-a="close">Close</button></div>`;
   sheet.classList.remove('hidden');
   sheet.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -36,7 +36,7 @@ function shelf() {
       const l = WG.LESSONS.find(x => x.id === id), words = p.words.filter(w => String(w.lessonId) === id);
       if (!l) return;
       const bloom = words.filter(w => w.stage >= 3).length;
-      const row = el('button', 'row', `<img src="img/ch${id}.webp" alt="" loading="lazy"><span><b class="urdu-text">${l.urduTitle}</b><progress max="${words.length || 1}" value="${bloom}"></progress></span><i>›</i>`);
+      const row = el('button', 'row', `<img src="img/ch${id}.webp" alt="" loading="lazy"><span><b lang="ur" class="urdu-text">${l.urduTitle}</b><progress max="${words.length || 1}" value="${bloom}"></progress></span><i>›</i>`);
       row.onclick = () => choose(l);
       group.appendChild(row);
     });

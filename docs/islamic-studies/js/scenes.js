@@ -1,16 +1,22 @@
 /* Picture scenes: tap the picture, hear and read. */
 (() => {
 const SITE=[["أَسْتَغْفِرُ اللّٰهَ", "TR:Allah is the Greatest."], ["جَزَاكَ اللّٰهُ خَيْرًا", "TR:I seek forgiveness from Allah."], ["كُلُّ مَعْرُوفٍ صَدَقَةٌ", "TR:“A good word is charity.” (Sahih al-Bukhari, Hadith 3371)"], ["اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْرًا مِنْهُ", "Before/For food:"], ["اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ", "For milk:"], ["بِسْمِ اللّٰهِ وَعَلٰى بَرَكَةِ اللّٰهِ", "Before eating (alternative):"], ["الْحَمْدُ لِلّٰهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ", "After eating:"], ["الْعَزِيزُ", "Al-Muhaymin: Guardian and Protector (نگہبانی اور حفاظت فرمانے والا)"], ["الْخَبِيرُ", "Al-Aziz: Honorable, Exalted, and Dominant (عزت، بزرگی اور غلبہ والا)"], ["الْبَارِئُ", "Al-Khaliq: Creator (پیدا کرنے والا)"], ["وَاعْتَصِمُوا بِاللّٰهِ هُوَ مَوْلَاكُمْ فَنِعْمَ الْمَوْلَىٰ وَنِعْمَ النَّصِيرُ", "TR:Surah Luqman 13: Indeed, Shirk is a tremendous injustice."], ["أَنْفِقُوا مِنْ طَيِّبَاتِ مَا كَسَبْتُمْ", "Quranic verse (Page 13): AR below."], ["وَإِذَا نَادَيْتُمْ إِلَى الصَّلَاةِ اتَّخَذُوهَا هُزُوًا وَلَعِبًا", "Satan flees when he hears the Adhan."], ["وَعَاشِرُوهُنَّ بِالْمَعْرُوفِ", "Domestic life: mutual love, trust, and mercy between husband and wife."], ["قُلْنَا يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ", "The people threw him into the fire; Allah commanded:"], ["ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ", "Sole companion in the Cave of Thawr (Surah At-Tawbah 40):"], ["هَٰذَا يَوْمُ يَنْفَعُ الصَّادِقِينَ صِدْقُهُمْ", "Surah Al-Ahzab 70."], ["يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللّٰهَ وَكُونُوا مَعَ الصَّادِقِينَ", "Surah Al-Ma’idah 119."], ["وَلَا تَلْبِسُوا الْحَقَّ بِالْبَاطِلِ وَتَكْتُمُوا الْحَقَّ وَأَنْتُمْ تَعْلَمُونَ", "Surah At-Tawbah 119."], ["إِنَّمَا يَفْتَرِي الْكَذِبَ الَّذِينَ لَا يُؤْمِنُونَ بِآيَاتِ اللَّهِ", "Surah Al-Baqarah 42."], ["إِنَّ اللّٰهَ يُحِبُّ التَّوَّابِينَ وَيُحِبُّ الْمُتَطَهِّرِينَ", "Surah An-Nahl 105."]];
-let au=new Audio(),run=0,prayerObjectUrl,prayerTimer;
+let au=new Audio(),run=0,prayerObjectUrl,prayerTimer,activeRecording;
+function finishRecording(save=false){
+ const entry=activeRecording;if(!entry)return;
+ activeRecording=null;entry.save=save;clearTimeout(entry.timer);entry.observer?.disconnect();
+ try{if(entry.recorder.state!=="inactive")entry.recorder.stop()}catch{entry.save=false}
+ entry.stream.getTracks().forEach(track=>track.stop());
+}
 const stop=()=>{
-  run++;
+  run++;finishRecording(false);
   clearTimeout(prayerTimer);
   au.onended=au.onerror=au.onplaying=null;
   au.pause();
   if(prayerObjectUrl){URL.revokeObjectURL(prayerObjectUrl);prayerObjectUrl=null;}
   window.speechSynthesis&&speechSynthesis.cancel();
 };
-const say=(t,done)=>{stop();if(!window.speechSynthesis){done&&done();return;}const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;u.onend=done||null;speechSynthesis.speak(u);};
+const say=(t,done)=>{stop();if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance!=='function'){done&&done();return;}const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;u.onend=done||null;speechSynthesis.speak(u);};
 const quran=(s,n,f=1,done)=>{stop();const me=run;let a=f;const next=()=>{if(me!==run)return;if(a>n){done&&done();return;}au.src=`https://everyayah.com/data/Alafasy_128kbps/${String(s).padStart(3,'0')}${String(a++).padStart(3,'0')}.mp3`;au.onended=next;au.play().catch(()=>{});};next();};
 const HELP={Takbir:['takbir','Allahu Akbar','Allah is the Greatest.'],Sana:['sana','Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta‘ala jadduka, wa la ilaha ghairuk','Glory and praise be to You, O Allah. Blessed is Your name and high is Your majesty; there is no god but You.'],'Ta‘awwuz':['taawwuz','A‘udhu billahi minash-shaitanir-rajim','I seek Allah’s protection from Satan.'],'Three times':['','',''],Rising:['qawmah','Sami‘allahu liman hamidah. Rabbana lakal hamd.',''],'Between sajdahs':['rabbighfir','Rabbighfir li','My Lord, forgive me.'],Tashahhud:['tashahhud','','Greetings and prayers are for Allah, peace on the Prophet and on us, and we bear witness to Allah and His Messenger.'],Durood:['durood','','We ask Allah to bless Muhammad ﷺ and his family, as He blessed Ibrahim and his family.'],Salam:['salam','Assalamu alaikum wa rahmatullah','Peace and Allah’s mercy be upon you.']};
 /* Salah clips are bundled locally except the teaching clip between sajdahs. */
@@ -25,11 +31,17 @@ const NO_PRAYER_AUDIO="Recording unavailable. Try again or play a family recordi
 const familyClips=new Map();
 function familyClip(key) {
   if(!familyClips.has(key)){
-    familyClips.set(key,store('readonly',o=>o.get(key)).then(value=>{familyClips.set(key,value||null);return value;}));
+    familyClips.set(key,store('readonly',o=>o.get(key)).then(value=>{familyClips.set(key,value||null);return value;},()=>{familyClips.set(key,null);return null;}));
   }
   return familyClips.get(key);
 }
-const store=(mode,fn)=>new Promise(res=>{try{const o=indexedDB.open('noor-rec',1);o.onupgradeneeded=()=>o.result.createObjectStore('r');o.onsuccess=()=>{const q=fn(o.result.transaction('r',mode).objectStore('r'));q.onsuccess=()=>res(q.result);q.onerror=()=>res();};o.onerror=()=>res();}catch(e){res();}});
+const store=(mode,fn)=>new Promise((res,rej)=>{
+ try{const o=indexedDB.open('noor-rec',1);o.onupgradeneeded=()=>o.result.createObjectStore('r');o.onerror=()=>rej(o.error||Error('Storage unavailable'));o.onsuccess=()=>{
+  const db=o.result;let tx,req;try{tx=db.transaction('r',mode);req=fn(tx.objectStore('r'))}catch(e){db.close();rej(e);return}
+  tx.oncomplete=()=>{const result=req.result;db.close();res(result)};
+  tx.onabort=tx.onerror=()=>{const e=tx.error||Error('Storage unavailable');db.close();rej(e)};
+ };}catch(e){rej(e)}
+});
 HELP.Tasmiyah=['bismillah','Bismillahi r-Rahmani r-Rahim','In the name of Allah, the Most Compassionate, the Most Merciful.'];
 HELP['Rabbana atina']=['rabbana-atina','Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar',''];
 const keyOf=(label,t)=>t.includes('الْعَظِيمِ')?'ruku':t.includes('الْأَعْلٰى')?'sujud':(HELP[label]||[])[0];
@@ -65,7 +77,41 @@ const recite=(key,done,failed)=>{
   if(clip instanceof Promise)clip.then(play);
   else play(clip);
 };
-function recorder(out,k){const pop=document.querySelector('.pop');if(!pop||!navigator.mediaDevices||!window.MediaRecorder)return;const b=document.createElement('button');b.type='button';b.className='btn alt sm';b.textContent='🎙️ Record this in our voice';pop.append(b);let m;b.onclick=async()=>{if(m&&m.state==='recording'){m.stop();return;}try{stop();const st=await navigator.mediaDevices.getUserMedia({audio:true}),bits=[];m=new MediaRecorder(st);m.ondataavailable=e=>bits.push(e.data);m.onstop=async()=>{st.getTracks().forEach(x=>x.stop());const clip=new Blob(bits,{type:m.mimeType});await store('readwrite',o=>o.put(clip,k));familyClips.set(k,clip);b.textContent='✅ Saved. Record again';};m.start();b.textContent='⏹ Stop and save';}catch(e){b.textContent='Microphone not available';}};}
+function recorder(out,k){
+ const pop=document.querySelector('.pop');if(!pop||!navigator.mediaDevices||!window.MediaRecorder||!k)return;
+ const b=document.createElement('button'),remove=document.createElement('button'),status=document.createElement('p');
+ b.type=remove.type='button';b.className=remove.className='btn alt sm';b.dataset.familyRecord=k;remove.dataset.familyDelete=k;
+ b.textContent='Record a family voice';remove.textContent='Remove saved recording';remove.hidden=true;remove.style.display="none";status.setAttribute('role','status');
+ status.textContent='Optional: ask a grown-up first. A recording stays in this browser.';pop.append(b,remove,status);
+ Promise.resolve(familyClip(k)).then(clip=>{if(b.isConnected){remove.hidden=!clip;remove.style.display=clip?"":"none"}});
+ remove.onclick=async()=>{if(activeRecording)return;if(!confirm('Remove this saved voice recording from this browser?'))return;
+  try{await store('readwrite',o=>o.delete(k));familyClips.set(k,null);remove.hidden=true;remove.style.display="none";status.textContent='Recording removed.'}catch{status.textContent='Could not remove the recording. Try again.'}
+ };
+ b.onclick=async()=>{
+  if(activeRecording?.button===b){finishRecording(true);return;}
+  if(!confirm('Ask a grown-up and every person being recorded for permission. Your recording will stay in this browser, is optional, and you can remove it later. Start recording?'))return;
+  stop();let request=run,stream; b.disabled=true;status.textContent='Waiting for microphone permission.';
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(request!==run||!b.isConnected||document.hidden){stream.getTracks().forEach(track=>track.stop());return;}
+   const m=new MediaRecorder(stream),bits=[],entry={recorder:m,stream,button:b,save:false,timer:null,observer:null};activeRecording=entry;
+   m.ondataavailable=e=>{if(e.data?.size)bits.push(e.data)};
+   m.onerror=()=>{if(activeRecording===entry)finishRecording(false);status.textContent='Microphone recording could not finish.'};
+   m.onstop=async()=>{
+    stream.getTracks().forEach(track=>track.stop());clearTimeout(entry.timer);entry.observer?.disconnect();if(activeRecording===entry)activeRecording=null;
+    b.textContent='Record a family voice';b.disabled=false;remove.disabled=false;
+    if(!entry.save){status.textContent='Recording cancelled. Nothing new was saved.';return;}
+    const clip=new Blob(bits,{type:m.mimeType});if(!clip.size){status.textContent='No recording was captured. Try again.';return;}
+    try{await store('readwrite',o=>o.put(clip,k));familyClips.set(k,clip);remove.hidden=false;remove.style.display="";status.textContent='Recording saved in this browser.'}
+    catch{status.textContent='Recording could not be saved. Try again.'}
+   };
+   entry.observer=new MutationObserver(()=>{if(!b.isConnected&&activeRecording===entry)finishRecording(false)});entry.observer.observe(document.body,{childList:true,subtree:true});
+   m.start();b.disabled=false;remove.disabled=true;b.textContent='Stop and save recording';status.textContent='Recording now. Tap Stop and save within 60 seconds, or leave to cancel.';
+   entry.timer=setTimeout(()=>{if(activeRecording===entry)finishRecording(false)},60000);
+  }catch{stream?.getTracks().forEach(track=>track.stop());if(activeRecording?.button===b)finishRecording(false);status.textContent='Microphone not available. You can still listen and learn.'}
+  finally{b.disabled=false;}
+ };
+}
 const R={quran:['📖','Quran recitation','extra/49.webp'],salat:['🕌','Pray with me','scenes/pray-qiyam.webp'],duas:['🤲','Duas at the table','scenes/eating.webp'],pillars:['🏛️','Pillars of Islam','scenes/pillars.webp'],namaz:['🚶','My namaz journey','story2/adhan-4.webp'],rights:['🤝','Hamdaan and people','scenes/hamdaan.webp']};
 const link=(h,t)=>`<a class="btn" href="#/${h}">${t}</a>`;
 let at=null;
@@ -134,10 +180,11 @@ R.hifz=['📿','Surahs to memorise','extra/49.webp'];
 function draw(){
  stop();document.body.classList.remove('in-scene');const app=document.getElementById('app'),k=(location.hash||'#/').slice(2);
  if(V[k]){document.body.classList.add('in-scene');app.innerHTML=`<header class="shead2"><h1>${R[k][1]}</h1>${k==='quran'||k==='hifz'?'<p class="arb" dir="rtl">حفظ قرآن مجید</p>':''}</header><div class="scene2"></div><section class="card out" aria-live="polite" hidden></section>`;V[k](app.querySelector('.scene2'),app.querySelector('.out'));}
- else if(!k&&!app.querySelector('.doors2'))(app.querySelector('.hero')||app.firstElementChild).insertAdjacentHTML('afterend',`<nav class="doors2" aria-label="Picture pages">${Object.entries(R).map(([h,r])=>`<a href="#/${h}" class="d-${h}">${r[2]?`<img src="img/${r[2]}" alt="">`:''}<b>${r[1]}</b></a>`).join('')}</nav>`);
+ else if(!k&&!app.querySelector('.doors2'))(app.querySelector('.hero')||app.firstElementChild)?.insertAdjacentHTML('afterend',`<nav class="doors2" aria-label="Picture pages">${Object.entries(R).map(([h,r])=>`<a href="#/${h}" class="d-${h}">${r[2]?`<img src="img/${r[2]}" alt="">`:''}<b>${r[1]}</b></a>`).join('')}</nav>`);
 }
 NAVG[1][4].unshift(...Object.entries(R).map(([h,r])=>[r[0],r[1],'#/'+h]));Object.keys(R).forEach(h=>NAV_OF[h]='learn');navMark();
 addEventListener('hashchange',draw);document.addEventListener('DOMContentLoaded',draw);
+addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 })();
 
 

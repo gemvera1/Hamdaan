@@ -1,4 +1,4 @@
-import {activityEvents} from './progress-view.js?v=7';
+import {activityEvents} from './progress-view.js?v=20261229-audit4';
 const paths={
  math:['Maths','Number patterns, puzzles and problem solving','wonderlab/img/measure.webp','All chapters','[data-nav="chapters"]','Play games','[data-nav="play"]','#b18fff'],
  science:['Science','Investigate, experiment and predict','wonderlab/img/discovery.webp','Science worlds','[data-nav="worlds"]','Play games','[data-nav="play"]','#50d4ed'],
@@ -14,11 +14,13 @@ export function adventures(frame,pace,theme,launch){
  const hub=document.createElement('div');hub.id='experience';dash.prepend(hub);hub.hidden=true;
  const tool=document.createElement('button');tool.id='fieldbook';tool.hidden=true;
  get('pace-session').insertBefore(tool,get('pace-pause'));
- const book=document.createElement('dialog');book.id='journal';
- book.innerHTML='<div><strong></strong><button aria-label="Close notebook">Close</button></div><p>Sketch an idea or work out your answer.</p><canvas width="900" height="450"></canvas><div><button>Pen</button><button>Erase</button><button>Undo</button><button>Clear</button></div><small>Saved on this device for this subject.</small>';
+ const book=document.createElement('dialog');book.id='journal';book.setAttribute('aria-labelledby','journal-title');
+ book.innerHTML='<div><strong id="journal-title"></strong><button aria-label="Close notebook">Close</button></div><p id="journal-instructions">Draw with a pointer or touch, or use the text note below.</p><canvas width="900" height="450" role="img" aria-label="Your freehand sketch" aria-describedby="journal-instructions"></canvas><div><button>Pen</button><button>Erase</button><button>Undo</button><button>Clear sketch</button></div><label for="journal-text">Text note (optional)</label><textarea id="journal-text" maxlength="800" rows="3" style="width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid currentColor;border-radius:8px;padding:8px;box-sizing:border-box" aria-describedby="journal-note-help"></textarea><p id="journal-note-help">Use this for words or calculations instead of drawing. Saved only on this device for this subject. Do not enter personal details.</p><small role="status">Saved on this device for this subject.</small>';
  document.body.append(book);
  const canvas=book.querySelector('canvas'),ctx=canvas.getContext('2d'),[close,pen,erase,undo,clear]=book.querySelectorAll('button');
- let drawing=false,history=[],rub=false,key;
+ let drawing=false,history=[],rub=false,key,noteKey;
+ const note=book.querySelector("#journal-text");
+ note.addEventListener("input",()=>{if(!noteKey)return;try{localStorage.setItem(noteKey,note.value.slice(0,800));book.querySelector("small").textContent="Text note saved on this device."}catch{book.querySelector("small").textContent="Storage full. Text note could not be saved."}});
  const save=()=>{try{localStorage.setItem(key,canvas.toDataURL());book.querySelector('small').textContent='Saved on this device for this subject.'}catch{book.querySelector('small').textContent='Storage full. This drawing could not be saved.'}};
  function remember(){if(history.length>=8)history.shift();history.push(ctx.getImageData(0,0,900,450))}
  function ink(v){rub=v;pen.setAttribute('aria-pressed',!v);erase.setAttribute('aria-pressed',v)}
@@ -32,6 +34,7 @@ export function adventures(frame,pace,theme,launch){
  canvas.onlostpointercapture=()=>{if(drawing){drawing=false;save()}};
  tool.onclick=()=>{if(!subject)return;book.querySelector('strong').textContent=paths[subject][0]+' · '+tool.textContent;
  const k='adventure.notes.'+subject;if(k!==key){key=k;history=[];ctx.clearRect(0,0,900,450);const img=new Image();img.onload=()=>{if(key===k&&!history.length){ctx.globalCompositeOperation='source-over';ctx.drawImage(img,0,0)}};img.src=localStorage.getItem(k)||''}
+ noteKey='adventure.notes.text.'+subject;try{note.value=(localStorage.getItem(noteKey)||'').slice(0,800)}catch{note.value=''};
  ink(false);book.showModal()};
  function set(next){
  if(!dash.hidden&&mode===next&&!hub.hidden){render();return}
@@ -46,15 +49,15 @@ export function adventures(frame,pace,theme,launch){
  if(!Object.hasOwn(paths,selected))selected=Object.hasOwn(paths,last)?last:picks[0]||'math';
  const ids=Object.keys(paths),s=paths[selected],art=get('dashboard-mascot').getAttribute('src');
  const pct=Math.min(100,100*snap.total/snap.goal);
- hub.innerHTML=`<section class="scene"><div class="brief"><small>${star?'STAR EXPLORER':'GROW CLUB'}</small><h1>${s[0]}</h1><p>${s[1]}</p><div class="actions"><button class="start">${last===selected?'Continue':'Open subject'} →</button><button>${s[3]}</button><button>${s[5]}</button></div></div><button class="guide" aria-label="Talk to your mascot"><img alt="" src="${art}"></button><div class="trail" aria-label="Today's study time journey"><div style="width:${pct}%"></div><b style="left:${Math.min(97,Math.max(3,pct))}%">${star?'🚀':'🐝'}</b></div></section>
+ hub.innerHTML=`<section class="scene"><div class="brief"><small>${star?'STAR EXPLORER':'GROW CLUB'}</small><h1>${s[0]}</h1><p>${s[1]}</p><div class="actions"><button class="start">${last===selected?'Continue':'Open subject'} →</button><button>${s[3]}</button><button>${s[5]}</button></div></div><button class="guide" aria-label="Talk to your mascot"><img alt="" style="animation-iteration-count:1" src="${art}"></button><div class="trail" role="progressbar" aria-label="Today's study time journey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><div style="width:${pct}%"></div><b style="left:${Math.min(97,Math.max(3,pct))}%">${star?'🚀':'🐝'}</b></div></section>
  <div class="pickline"><h2>${star?'Pick a planet':'Choose a garden'}</h2><button id="filter">${filter==='all'?'Today’s picks':'All subjects'}</button></div>
  <div class="places"></div>`;
  const actions=hub.querySelectorAll('.actions button');[undefined,s[4],s[6]].forEach((r,i)=>actions[i].onclick=()=>launch(selected,r));
- hub.querySelector('.guide').onclick=()=>{get('mascot-tap').click();hub.querySelector('.guide img').animate([{transform:'rotate(-10deg)'},{transform:'translateY(-12px) rotate(8deg)'},{transform:'none'}],{duration:440})};
+ hub.querySelector('.guide').onclick=()=>{get('mascot-tap').click();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hub.querySelector('.guide img').animate([{transform:'rotate(-10deg)'},{transform:'translateY(-12px) rotate(8deg)'},{transform:'none'}],{duration:440})};
  get('filter').onclick=()=>{filter=filter==='all'?'today':'all';if(filter==='today'&&!picks.includes(selected))selected=picks[0];render()};
  for(const id of filter==='all'?ids:picks){
  const item=paths[id],b=document.createElement('button'),ratio=Math.min(1,snap.bySubject[id]/(snap.settings.times[id]*60));
- b.setAttribute('aria-pressed',selected===id);b.dataset.world=id;b.style.setProperty('--tone',item[7]);
+ b.setAttribute('aria-pressed',selected===id);b.setAttribute('aria-label',item[0]+', '+Math.round(ratio*100)+' percent of today’s goal');b.dataset.world=id;b.style.setProperty('--tone',item[7]);
  b.innerHTML=`<span class="land"><img alt="" src="${item[2]}"><i>${star?['✧','✦','⭐','🌟'][Math.floor(ratio*3)]:['🌱','🌿','🌷','🌻'][Math.floor(ratio*3)]}</i></span><strong>${item[0]}</strong><span class="growth"><span style="width:${ratio*100}%"></span></span>`;
  const outcomes=activityEvents(id,snap.date);if(outcomes.length){const mark=document.createElement('span');mark.className='earned';mark.textContent=star?'★':'🌼';mark.title='Learning activity recorded today';mark.setAttribute('aria-label',mark.title);b.append(mark)}
  b.onclick=()=>{if(selected===id)return launch(id);selected=id;render();hub.querySelector('.start').focus({preventScroll:true});hub.scrollIntoView({block:'start'})};
@@ -78,7 +81,7 @@ export function adventures(frame,pace,theme,launch){
  const snap=pace.snapshot(),level=Math.min(3,Math.floor(3*snap.elapsed/snap.target));
  if(prev===level)return;prev=level;
  badge.textContent=(mode==='star'?['🚀','🌙','⭐','🌟']:['🌱','🌿','🌷','🌻'])[level];
- if(level)badge.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:600})
+ if(level&&!matchMedia('(prefers-reduced-motion: reduce)').matches)badge.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'none'}],{duration:600})
  }
  setInterval(progress,1500);
  return {set,prepare(id,target){subject=selected=id;route=target;prev=null;if(mode==='classic')badge.textContent='✦';else badge.textContent=mode==='star'?'🚀':'🌱'},home(){subject=null;filter='all';if(pending)set(pending);else render()}}

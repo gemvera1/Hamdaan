@@ -1,4 +1,23 @@
 window.WG = window.WG || {};
+// Imported and typed curriculum values are plain text, not HTML or script.
+const plainWordText=(value,max=5000)=>typeof value==='string'&&value.length<=max&&!/[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value);
+const wordIdSafe=value=>typeof value==='string'&&/^[a-z0-9_-]{1,120}$/i.test(value)&&!['__proto__','constructor','prototype'].includes(value);
+function validImportedWord(w){
+ if(!w||typeof w!=='object'||!wordIdSafe(w.id)||!/^\d{1,2}$/.test(String(w.lessonId)))return false;
+ if(!plainWordText(w.target,500)||!w.target.trim()||!plainWordText(w.meaning,1000)||!w.meaning.trim())return false;
+ if(['translit','pic','mem','lang'].some(k=>w[k]!=null&&!plainWordText(w[k])))return false;
+ if(['stage','streak','freq','missedCount','nextReview','createdAt'].some(k=>w[k]!=null&&(!Number.isFinite(Number(w[k]))||Number(w[k])<0)))return false;
+ if(Number(w.stage||0)>3||Number(w.stage||0)%1||Number(w.freq||1)>99)return false;
+ return !w.wrongHistory||Array.isArray(w.wrongHistory)&&w.wrongHistory.every(x=>x&&plainWordText(String(x.chose||''),1000)&&plainWordText(String(x.correct||''),1000)&&Number.isFinite(Number(x.at)));
+}
+function validateBackup(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid backup');
+ if(data.words!==undefined&&(!Array.isArray(data.words)||data.words.length>10000||!data.words.every(validImportedWord)))throw Error('Unsafe word data');
+ if(data.chapterReadings!==undefined&&(!data.chapterReadings||typeof data.chapterReadings!=='object'||Array.isArray(data.chapterReadings)||!Object.entries(data.chapterReadings).every(([k,lines])=>/^\d{1,2}$/.test(k)&&Array.isArray(lines)&&lines.length<=1000&&lines.every(l=>l&&plainWordText(l.urdu)&&['meaning','translit'].every(k=>l[k]==null||plainWordText(l[k]))))))throw Error('Unsafe reading data');
+ if(data.badges!==undefined&&(!Array.isArray(data.badges)||data.badges.some(x=>!plainWordText(x,120))))throw Error('Unsafe badge data');
+ if(data.pics!==undefined&&(!data.pics||typeof data.pics!=='object'||Array.isArray(data.pics)||!Object.entries(data.pics).every(([k,v])=>plainWordText(k,1000)&&!['__proto__','constructor','prototype'].includes(k)&&typeof v==='string'&&v.length<=1500000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(v))))throw Error('Unsafe picture data');
+ return data;
+}
 
 window.handleSaveWord = function (event) {
     event.preventDefault();
@@ -12,6 +31,7 @@ window.handleSaveWord = function (event) {
     const meaning = (document.getElementById('input-meaning').value || '').trim();
     const mem = (document.getElementById('input-mem').value || '').trim();
 
+    if(![target,pic,translit,meaning,mem].every(v=>plainWordText(v))){WG.showToast('Use plain text, not HTML or script, in word fields.','warn');return;}
     if (!target || !meaning) {
         WG.showToast('Please fill in the Urdu word and its meaning', 'warn');
         return;
@@ -104,6 +124,7 @@ function shrinkPhoto(file) {
 window.quickChangePic = function (id) {
     const w = WG.getActiveProfile().words.find(x => x.id === id);
     if (!w) return;
+    if(!confirm('Ask a grown-up to help choose an illustration or object photo. Avoid personal pictures. A picture stays in this browser unless you export it. Continue?'))return;
     const key = WG.normalizeTargetKey(w.target);
     const done = message => {
         WG.refreshCurrentView();
@@ -111,9 +132,9 @@ window.quickChangePic = function (id) {
     };
     const sheet = document.createElement('div');
     sheet.className = 'sheet';
-    sheet.innerHTML = `<div class="sheet-box"><b>Picture for <span class="urdu-text">${w.target}</span></b>
+    sheet.innerHTML = `<div class="sheet-box"><b>Picture for <span lang="ur" class="urdu-text">${escapeForAttr(w.target)}</span></b>
         <input type="file" accept="image/*" hidden>
-        <button data-a="pick">📷 Upload a photo</button>
+        <button data-a="pick">📷 Choose a picture</button>
         <button data-a="paste">📋 Paste a copied picture</button>
         ${WG.pics[key] ? '<button data-a="remove">Remove my photo</button>' : ''}
         <button data-a="close">Close</button></div>`;
@@ -134,7 +155,7 @@ window.quickChangePic = function (id) {
         catch (e) { return WG.showToast('Picture could not be saved on this device.', 'warn'); }
         close();
         done('Picture saved 🖼️');
-        saved.online.then(ok => { if (!ok) WG.showToast('Saved on this device only. Sign in with internet to keep it online.', 'warn'); });
+        // Pictures are local in the current Mission Control integration; no cloud-copy claim.
     };
     input.onchange = () => use(input.files[0]);
     // Ctrl+V while this box is open
@@ -192,31 +213,31 @@ window.renderWordLibrary = function () {
     }
     const lessonName = (id) => (WG.LESSONS.find(l => l.id === String(id)) || {}).englishTitle || 'Custom';
     listEl.innerHTML = words.map(w => {
-        const stage = Math.min(3, w.stage || 0);
+        const stage = Math.max(0, Math.min(3, Math.floor(Number(w.stage)||0)));
         const meta = WG.STAGE_META[stage];
         const missed = w.missedCount || 0;
         return `
         <div class="p-3 rounded-2xl border-2 ${missed >= 2 ? 'border-rose-300 bg-rose-50/40' : 'border-cream-200 bg-cream-50/60'} flex items-center gap-3">
-            <button onclick="quickChangePic('${w.id}')" title="Click to change picture"
-                    class="text-2xl shrink-0 p-1 rounded-lg hover:bg-cream-200">${WG.pics[WG.normalizeTargetKey(w.target)] ? WG.picHTML(w, 'small') : (w.pic || '📖')}</button>
+            <button onclick="quickChangePic('${escapeForInlineArg(w.id)}')" title="Click to change picture"
+                    class="text-2xl shrink-0 p-1 rounded-lg hover:bg-cream-200">${WG.pics[WG.normalizeTargetKey(w.target)] ? WG.picHTML(w, 'small') : escapeForAttr(w.pic || '📖')}</button>
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="urdu-text text-xl text-slate-800 leading-tight cursor-pointer hover:text-garden-700"
-                          onclick="WG.speakWordWithMeaning('${escapeForAttr(w.target)}', '${escapeForAttr(w.translit || '')}', '${escapeForAttr(w.meaning)}')"
-                          title="Click to hear word + meaning">${w.target}</span>
+                    <span lang="ur" class="urdu-text text-xl text-slate-800 leading-tight cursor-pointer hover:text-garden-700"
+                          onclick="WG.speakWordWithMeaning('${escapeForInlineArg(w.target)}', '${escapeForInlineArg(w.translit || '')}', '${escapeForInlineArg(w.meaning)}')"
+                          title="Click to hear word + meaning">${escapeForAttr(w.target)}</span>
                     <span class="text-[10px] px-2 py-0.5 rounded-full border font-display font-extrabold ${meta.badgeClass}">${meta.emoji} ${meta.name}</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-cream-100 text-slate-500 font-bold">Freq ${w.freq || 1}</span>
-                    ${missed >= 2 ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 font-bold">${missed}x missed</span>` : ''}
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-cream-100 text-slate-500 font-bold">Freq ${escapeForAttr(w.freq || 1)}</span>
+                    ${missed >= 2 ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 font-bold">${escapeForAttr(missed)}x missed</span>` : ''}
                 </div>
-                <div class="text-xs text-slate-600 mt-0.5"><span class="font-semibold">${w.meaning}</span>${w.translit ? ` • <span class="italic text-slate-400">${w.translit}</span>` : ''}</div>
+                <div class="text-xs text-slate-600 mt-0.5"><span class="font-semibold">${escapeForAttr(w.meaning)}</span>${w.translit ? ` • <span class="italic text-slate-400">${escapeForAttr(w.translit)}</span>` : ''}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">${lessonName(w.lessonId)}</div>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
-                <button onclick="editWord('${w.id}')" class="px-2.5 py-1 rounded-lg bg-skybrand-100 hover:bg-skybrand-200 text-skybrand-600 text-[11px] font-extrabold">✏️ Edit</button>
+                <button onclick="editWord('${escapeForInlineArg(w.id)}')" class="px-2.5 py-1 rounded-lg bg-skybrand-100 hover:bg-skybrand-200 text-skybrand-600 text-[11px] font-extrabold">✏️ Edit</button>
                 ${missed >= 2
-                    ? `<button onclick="clearDifficultWord('${w.id}')" class="px-2.5 py-1 rounded-lg bg-garden-100 hover:bg-garden-200 text-garden-700 text-[11px] font-extrabold">✅ Clear</button>`
-                    : `<button onclick="quickChangePic('${w.id}')" class="px-2.5 py-1 rounded-lg bg-sunny-100 hover:bg-sunny-200 text-amber-800 text-[11px] font-extrabold">🖼️ Pic</button>`}
-                <button onclick="deleteWord('${w.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 text-[11px] font-extrabold">🗑 Delete</button>
+                    ? `<button onclick="clearDifficultWord('${escapeForInlineArg(w.id)}')" class="px-2.5 py-1 rounded-lg bg-garden-100 hover:bg-garden-200 text-garden-700 text-[11px] font-extrabold">✅ Clear</button>`
+                    : `<button onclick="quickChangePic('${escapeForInlineArg(w.id)}')" class="px-2.5 py-1 rounded-lg bg-sunny-100 hover:bg-sunny-200 text-amber-800 text-[11px] font-extrabold">🖼️ Pic</button>`}
+                <button onclick="deleteWord('${escapeForInlineArg(w.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 text-[11px] font-extrabold">🗑 Delete</button>
             </div>
         </div>`;
     }).join('');
@@ -236,10 +257,12 @@ window.exportWordsJSON = function () {
 window.importWordsJSON = function (event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    if(!confirm("Import only your own trusted backup. This can replace saved vocabulary and reading notes in this browser. Continue with a grown-up?")){event.target.value="";return;}
+    if(file.size>30000000){WG.showToast("That backup is too large.","warn");event.target.value="";return;}
     const reader = new FileReader();
     reader.onload = (e) => {
         try {
-            const parsed = JSON.parse(e.target.result);
+            const parsed = validateBackup(JSON.parse(e.target.result));
             const prof = WG.getActiveProfile();
             if (Array.isArray(parsed.words)) {
                 prof.words = parsed.words.map(w => ({ ...w, nextReview: w.nextReview || Date.now() }));
@@ -255,7 +278,7 @@ window.importWordsJSON = function (event) {
             WG.refreshCurrentView();
             WG.showToast('Backup imported ✅', 'success');
         } catch (err) {
-            WG.showToast('Could not read that JSON file', 'warn');
+            WG.showToast('Could not import that backup. Check its plain-text word, reading and picture data.', 'warn');
         }
     };
     reader.readAsText(file);
@@ -269,7 +292,8 @@ window.downloadGoogleSheetCSV = function () {
         w.id, w.lessonId, w.target, w.translit || '', w.meaning,
         w.freq || 1, w.pic || '', w.mem || '', w.stage || 0, w.missedCount || 0
     ]));
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const sheetText=v=>{const s=String(v);return /^\s*[=+@-]/.test(s)?"'"+s:s;};
+    const csv = rows.map(r => r.map(v => `"${sheetText(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -283,18 +307,21 @@ window.connectAndSyncGoogleSheet = async function () {
     const statusEl = document.getElementById('drive-sync-status');
     const url = (urlInput.value || '').trim();
     if (!url) { WG.showToast('Paste your published Google Sheet CSV link first', 'warn'); return; }
+    let parsedUrl;try{parsedUrl=new URL(url)}catch{}
+    if(!parsedUrl||parsedUrl.protocol!=='https:'||parsedUrl.hostname!=='docs.google.com'||!parsedUrl.pathname.startsWith('/spreadsheets/')||parsedUrl.username||parsedUrl.password){WG.showToast('Use an HTTPS published Google Sheets CSV link from docs.google.com.','warn');return;}
+    if(!confirm('Ask a grown-up to check that this public Google Sheet contains learning words, not private information. Connecting sends a request to Google. Continue?'))return;
     WG.appState.driveCsvUrl = url;
     WG.saveState();
     statusEl.textContent = 'Syncing…';
     try {
-        const res = await fetch(url);
+        const res = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
         if (!res.ok) throw new Error('Network error');
         const text = await res.text();
         const lines = text.split(/\r?\n/).filter(Boolean);
         if (lines.length < 2) throw new Error('Empty sheet');
         const header = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
         const prof = WG.getActiveProfile();
-        let added = 0;
+        let added = 0;const additions=[];
         lines.slice(1).forEach(line => {
             const cols = []; let cur = '', inQuote = false;
             for (let i = 0; i < line.length; i++) {
@@ -305,12 +332,12 @@ window.connectAndSyncGoogleSheet = async function () {
                 else cur += ch;
             }
             cols.push(cur.trim());
-            const row = {}; header.forEach((h, i) => row[h] = cols[i] || '');
+            const row = Object.create(null); header.forEach((h, i) => row[h] = cols[i] || '');
             const urdu = row.urdu || row.target;
             const meaning = row.meaning || row.english;
             if (!urdu || !meaning) return;
             if (prof.words.some(w => WG.normalizeTargetKey(w.target) === WG.normalizeTargetKey(urdu))) return;
-            prof.words.push({
+            const candidate={
                 id: row.id || `sheet-${Date.now()}-${added}`,
                 lessonId: row.lessonid || row.lesson || '5',
                 target: urdu, translit: row.translit || '',
@@ -320,9 +347,10 @@ window.connectAndSyncGoogleSheet = async function () {
                 lang: 'ur-PK', stage: 0, streak: 0,
                 nextReview: Date.now(), createdAt: Date.now(),
                 missedCount: 0, wrongHistory: []
-            });
+            };if(!validImportedWord(candidate))throw Error("Unsafe sheet word data");additions.push(candidate);
             added++;
         });
+        prof.words.push(...additions);
         WG.sanitizeProfile(prof);
         WG.syncCurriculumAcrossProfiles();
         WG.saveState();
@@ -384,6 +412,9 @@ window.copyBakedHtmlForGoogleSites = function () {
 };
 
 function escapeForAttr(str) {
-    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-window.escapeForAttr = escapeForAttr;
+function escapeForInlineArg(str){
+    return escapeForAttr(String(str ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'));
+}
+window.escapeForAttr=escapeForAttr;window.escapeForInlineArg=escapeForInlineArg;

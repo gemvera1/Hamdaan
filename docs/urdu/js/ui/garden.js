@@ -85,11 +85,12 @@ WG.renderBadgesShelf = function () {
     setText('badges-earned-count', WG.BADGES.filter(has).length);
     setText('badges-total-count', WG.BADGES.length);
     shelf.innerHTML = WG.BADGES.map(b => `
-        <div class="rounded-2xl p-3 border-2 ${has(b) ? 'bg-sunny-100 border-sunny-400' : b === next ? 'bg-white border-garden-500' : 'bg-cream-50 border-cream-200 opacity-60'} flex items-center gap-2.5">
+        <div class="rounded-2xl p-3 border-2 ${has(b) ? 'bg-sunny-100 border-sunny-400' : b === next ? 'bg-white border-garden-500' : 'bg-cream-50 border-cream-200'} flex items-center gap-2.5">
             <div class="text-2xl">${has(b) ? b.icon : '🔒'}</div>
             <div class="min-w-0">
                 <div class="font-display font-extrabold text-xs text-slate-800 truncate">${b.name}</div>
                 <div class="text-[11px] text-slate-500 leading-tight">${b.desc}</div>
+                <div class="text-[11px] font-bold text-slate-600">${has(b) ? 'Earned' : 'Not yet earned'}</div>
                 ${b === next ? `<div class="text-[11px] font-extrabold text-garden-700">Next: ${have(b)} of ${b.goal}</div>` : ''}
             </div>
         </div>
@@ -117,25 +118,25 @@ WG.renderGardenGrid = function () {
         const reviewText = WG.formatNextReview(w);
         return `
         <div class="bg-white rounded-2xl p-4 border-2 border-cream-200 shadow-sm hover:shadow-card transition-all flex flex-col gap-3 cursor-pointer"
-             onclick="WG.speakWordWithMeaning('${escapeForAttr(w.target)}', '${escapeForAttr(w.translit || '')}', '${escapeForAttr(w.meaning)}')"
+             onclick="WG.speakWordWithMeaning('${escapeForInlineArg(w.target)}', '${escapeForInlineArg(w.translit || '')}', '${escapeForInlineArg(w.meaning)}')"
              title="Click to hear the word and its meaning">
             <div class="flex items-start justify-between gap-2">
-                ${WG.picHTML(w, 'small')}
+                ${WG.picHTML(w, 'small', {lazy:true})}
                 <div class="flex flex-col items-end gap-1">
                     <span class="px-2 py-0.5 rounded-full border text-[10px] font-display font-extrabold ${meta.badgeClass}">${meta.emoji} ${meta.name}</span>
                     ${due ? '<span class="px-2 py-0.5 rounded-full bg-skybrand-100 text-skybrand-600 text-[10px] font-extrabold">💧 Thirsty</span>' : ''}
                 </div>
             </div>
             <div>
-                <div class="urdu-text text-2xl text-slate-800 leading-snug">${w.target}</div>
-                <div class="text-sm font-semibold text-slate-600 mt-1">${w.meaning}</div>
-                <div class="text-xs italic text-slate-400">${w.translit || ''}</div>
+                <div lang="ur" class="urdu-text text-2xl text-slate-800 leading-snug">${escapeForAttr(w.target)}</div>
+                <div class="text-sm font-semibold text-slate-600 mt-1">${escapeForAttr(w.meaning)}</div>
+                <div class="text-xs italic text-slate-400">${escapeForAttr(w.translit || '')}</div>
             </div>
-            ${w.mem ? `<div class="text-[11px] text-slate-500 bg-cream-50 rounded-lg px-2.5 py-1.5 border border-cream-200">💡 ${w.mem}</div>` : ''}
+            ${w.mem ? `<div class="text-[11px] text-slate-500 bg-cream-50 rounded-lg px-2.5 py-1.5 border border-cream-200">💡 ${escapeForAttr(w.mem)}</div>` : ''}
             <div class="flex items-center justify-between gap-2 mt-auto pt-1">
                 <span class="text-[10px] font-bold text-slate-400">${reviewText}</span>
-                <button onclick="event.stopPropagation(); WG.speakWordWithMeaning('${escapeForAttr(w.target)}', '${escapeForAttr(w.translit || '')}', '${escapeForAttr(w.meaning)}')"
-                        class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-slate-600 text-xs font-bold" title="Hear word + meaning">🔊</button>
+                <button onclick="event.stopPropagation(); WG.speakWordWithMeaning('${escapeForInlineArg(w.target)}', '${escapeForInlineArg(w.translit || '')}', '${escapeForInlineArg(w.meaning)}')"
+                        class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-slate-600 text-xs font-bold" aria-label="Hear ${escapeForAttr(w.target)}: ${escapeForAttr(w.meaning)}" title="Hear word + meaning">🔊</button>
             </div>
         </div>`;
     }).join('');
@@ -153,13 +154,13 @@ WG.renderDifficultView = function () {
     grid.innerHTML = difficult.map(w => `
         <div class="bg-white rounded-2xl p-4 border-2 border-rose-200 shadow-sm flex flex-col gap-2">
             <div class="flex items-start justify-between">
-                <div class="text-3xl">${w.pic || '📖'}</div>
+                <div class="text-3xl">${escapeForAttr(w.pic || '📖')}</div>
                 <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[10px] font-extrabold">${w.missedCount || 0}x missed</span>
             </div>
-            <div class="urdu-text text-2xl text-slate-800">${w.target}</div>
-            <div class="text-sm font-semibold text-slate-600">${w.meaning}</div>
-            <div class="text-xs italic text-slate-400">${w.translit || ''}</div>
-            <button onclick="WG.speakUrdu('${escapeForAttr(w.target)}', '${escapeForAttr(w.translit || '')}')"
+            <div lang="ur" class="urdu-text text-2xl text-slate-800">${escapeForAttr(w.target)}</div>
+            <div class="text-sm font-semibold text-slate-600">${escapeForAttr(w.meaning)}</div>
+            <div class="text-xs italic text-slate-400">${escapeForAttr(w.translit || '')}</div>
+            <button onclick="WG.speakUrdu('${escapeForInlineArg(w.target)}', '${escapeForInlineArg(w.translit || '')}')"
                     class="mt-1 px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-slate-600 text-xs font-bold self-start">🔊 Listen</button>
         </div>
     `).join('');

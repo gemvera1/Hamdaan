@@ -22,26 +22,29 @@ const ytSearch = q => `https://www.youtube.com/results?search_query=${encodeURIC
 const parseYT = s => { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/.exec(s || '') || (/^[\w-]{11}$/.test((s || '').trim()) ? [0, s.trim()] : null); return m ? m[1] : null; };
 
 function vidCard(id, title) {
-  return `<div class="vid" data-id="${id}"><button class="vthumb" type="button" aria-label="Play video: ${esc(title)}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" onerror="this.style.display='none'"><span class="play">▶</span></button><div class="vcap"><b dir="auto">${esc(title)}</b><a href="${ytUrl(id)}" target="_blank" rel="noopener">Open on YouTube ↗</a></div></div>`;
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return '';
+  return `<div class="vid" data-id="${id}"><button class="vthumb" type="button" aria-label="Play video: ${esc(title)}"><span aria-hidden="true" style="position:absolute;inset:auto 0 8px;color:#fff;font-size:14px;text-align:center">Optional external video</span><span class="play">▶</span></button><div class="vcap"><b dir="auto">${esc(title)}</b><a href="${ytUrl(id)}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>`;
 }
 function bindVids(root) {
   $$('.vid .vthumb', root).forEach(b => b.onclick = () => {
     const box = b.closest('.vid'), id = box.dataset.id;
-    b.outerHTML = `<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+    if(!(window.missionConfirmExternalMedia?.("YouTube")??confirm("Ask a grown-up before watching videos on YouTube. Continue?")))return;
+    b.outerHTML = `<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=0&rel=0&modestbranding=1" title="YouTube video" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>`;
     try { speechSynthesis.cancel(); } catch (e) {}
-    addXp(3, 'Video watched', 'watch:' + id); track('watch');
+    // Loading an optional video is not evidence of watching or mastering it.
   });
 }
-const searchBtns = qs => qs.map(q => `<a class="btn alt sm" href="${ytSearch(q)}" target="_blank" rel="noopener">🔎 ${esc(q)}</a>`).join('');
+const searchBtns = qs => qs.map(q => `<a class="btn alt sm" href="${ytSearch(q)}" target="_blank" rel="noopener noreferrer">🔎 ${esc(q)}</a>`).join('');
 function mediaSearch(q) { return `<div class="row mediasearch"><span class="muted">🎬 Find a video:</span> ${searchBtns([q])}</div>`; }
 const myVidsFor = code => (S.myvids || []).filter(v => v.code === code);
 
 function myVidBox(code) {
-  return `<div class="card"><h3>➕ Add your own YouTube video</h3><p class="muted">Found a good video? Paste the link here and it will be saved on this device${code ? ' for this lesson' : ''}.</p><div class="row"><input id="vurl" class="grow" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><input id="vname" placeholder="Name (optional)" aria-label="Video name"><button class="btn" id="vadd">Add</button></div><p class="fb" id="vmsg"></p></div>`;
+  return `<div class="card"><h3>➕ Grown-ups: add a learning video</h3><p class="muted">Found a good video? Paste the link here and it will be saved on this device${code ? ' for this lesson' : ''}.</p><div class="row"><input id="vurl" class="grow" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><input id="vname" placeholder="Name (optional)" aria-label="Video name"><button class="btn" id="vadd">Add</button></div><p class="fb" id="vmsg"></p></div>`;
 }
 function bindMyVid(code, redraw) {
   const add = $('#vadd'); if (!add) return;
-  add.onclick = () => { const id = parseYT($('#vurl').value); if (!id) { $('#vmsg').textContent = 'That does not look like a YouTube link. Paste the whole link from the address bar.'; return; } S.myvids.push({ id, t: $('#vname').value.trim() || 'My video', code: code || '' }); save(); redraw(); };
+  add.onclick = () => { if(!confirm('Ask a grown-up to preview this video before adding it. Are they helping you now?'))return; const id = parseYT($('#vurl').value); if (!id) { $('#vmsg').textContent = 'That does not look like a YouTube link. Paste the whole link from the address bar.'; return; } S.myvids.push({ id, t: $('#vname').value.trim() || 'My video', code: code || '' }); save(); redraw(); };
   $$('.vrm').forEach(b => b.onclick = () => { S.myvids.splice(+b.dataset.i, 1); save(); redraw(); });
 }
 const myList = list => list.length ? `<div class="vids">${list.map(v => `<div>${vidCard(v.id, v.t)}<button class="btn alt sm vrm" data-i="${S.myvids.indexOf(v)}">🗑 Remove</button></div>`).join('')}</div>` : '';
@@ -51,7 +54,7 @@ function viewWatchTab(m, code) {
   const l = lessonOf(code), vids = VID_FOR[code] || [], vis = (VIS_FOR[code] || []).map(id => VIS.find(v => v[0] === id)).filter(Boolean);
   const ideas = IDEAS.filter(i => i.lesson === code), heroes = HEROES.filter(h => h.lesson === code), sq = SEARCH_FOR[code] || [l.title + ' for kids islam'];
   const draw = () => {
-    m.innerHTML = `<section class="card pattern"><h2>🎬 Watch &amp; see</h2><p class="lead">Seeing and hearing helps you remember. This tab is extra fun, and you can use it any time.</p><p class="muted">Videos come from YouTube. A parent or teacher should preview them first.</p></section>
+    m.innerHTML = `<section class="card pattern"><h2>🎬 Watch &amp; see</h2><p class="lead">Seeing and hearing helps you remember. This tab is extra fun, and you can use it any time.</p><p class="muted">These optional videos come from YouTube. A grown-up should preview them first; loading them shares network information with YouTube. You can also keep learning here without opening them.</p></section>
     ${vids.length ? `<div class="vids">${vids.map(v => vidCard(v[1], v[0])).join('')}</div>` : '<section class="card"><p>No ready-made video for this lesson yet. Use the search buttons below.</p></section>'}
     ${myList(myVidsFor(code))}
     <section class="card"><h3>🔎 Search YouTube</h3><div class="row">${searchBtns(sq.concat(vids.length ? [] : [l.title + ' islam']))}</div></section>
@@ -67,7 +70,7 @@ function viewWatchTab(m, code) {
 function viewWatch() {
   const draw = () => {
     const chs = CHAPTERS.map(c => [c, lessonsIn(c).filter(l => VID_FOR[l.code])]).filter(x => x[1].length);
-    pageShell(`${crumbs([['Home', '#/'], ['Watch']])}<section class="card pattern"><h1>🎬 Watch</h1><p class="lead">Videos for your lessons. Tap a picture to play. Earn 3 XP for each new video.</p><p class="muted">Videos come from YouTube. A parent or teacher should preview them first. If a video does not play, tap “Open on YouTube”.</p></section>
+    pageShell(`${crumbs([['Home', '#/'], ['Watch']])}<section class="card pattern"><h1>🎬 Watch</h1><p class="lead">Optional videos for your lessons. Ask a grown-up to preview one before loading it.</p><p class="muted">These optional videos come from YouTube. A grown-up should preview them first; loading them shares network information with YouTube. You can also keep learning here without opening them. If a video does not play, tap “Open on YouTube”.</p></section>
     ${chs.map(([c, ls]) => `<h2 class="sec">${chEmoji(c)} Chapter ${c}: ${esc(chName(c))}</h2>${ls.map(l => `<h3 dir="auto"><a href="#/lesson/${enc(l.code)}/watch">${esc(l.code)} · ${esc(l.title)}</a></h3><div class="vids">${VID_FOR[l.code].map(v => vidCard(v[1], v[0])).join('')}</div>`).join('')}`).join('')}
     <h2 class="sec">🔎 More to explore</h2><section class="card"><div class="row">${searchBtns(['Islamic cartoons for kids', 'Stories of the Prophets for kids', 'Islamic inventions for kids', '1001 Inventions Muslim heritage kids', 'Quran for kids', 'Seerah for kids'])}</div></section>
     <h2 class="sec">⭐ My videos</h2>${myList((S.myvids || []).filter(v => !v.code))}${myVidBox('')}`);

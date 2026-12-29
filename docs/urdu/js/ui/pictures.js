@@ -38,19 +38,21 @@ PHOTOS[WG.normalizeTargetKey('سفید')] = 'p-white';
 PHOTOS[WG.normalizeTargetKey('برا')] = 'p-thumbdown';
 PHOTOS[WG.normalizeTargetKey('نہیں')] = 'p-thumbdown';
 PHOTOS[WG.normalizeTargetKey('ہاں')] = 'p-thumbup';
-WG.picHTML = function (w, cls) {
+WG.picHTML = function (w, cls, {lazy=false}={}) {
+  const delivery=lazy?' loading="lazy" decoding="async"':'';
   // a parent's own photo comes first
   const mine = (WG.pics || {})[WG.normalizeTargetKey(w.target || '')];
-  if (mine) return `<img class="vpic ${cls}" src="${mine}" alt="">`;
-  const photo = PHOTOS[WG.normalizeTargetKey(w.target || '')];
-  if (photo) return `<img class="vpic ${cls}" src="img/${photo}.webp" alt="">`;
+  // Never interpolate an inherited or arbitrary imported picture URL into HTML.
+  if(typeof mine==='string'&&mine.length<=1500000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(mine))return `<img class="vpic ${cls}"${delivery} src="${mine}" alt="">`;
+  const photoKey=WG.normalizeTargetKey(w.target||'');const photo=Object.hasOwn(PHOTOS,photoKey)?PHOTOS[photoKey]:null;
+  if (photo) return `<img class="vpic ${cls}"${delivery} src="img/${photo}.webp" alt="">`;
   const key = String(w.meaning || '').toLowerCase().split(/[\/,;(]/)[0].replace(/^(a|an|the) /, '').trim();
   const stem = WG.normalizeTargetKey(w.target || '');
-  const n = MAP[key] || (STEMS.find(x => stem.startsWith(WG.normalizeTargetKey(x[0]))) || [])[1];
+  const n = (Object.hasOwn(MAP,key)?MAP[key]:null) || (STEMS.find(x => stem.startsWith(WG.normalizeTargetKey(x[0]))) || [])[1];
   if (n && n.startsWith('e:')) return `<div class="vemoji ${cls}">${n.slice(2)}</div>`;
   if (!n && WG.LESSONS.some(l => l.icon === w.pic)) return '';
-  if (!n) return `<div class="${cls === 'big' ? 'text-6xl' : 'text-4xl leading-none'}">${w.pic || '📖'}</div>`;
+  if (!n) return `<div class="${cls === 'big' ? 'text-6xl' : 'text-4xl leading-none'}">${escapeForAttr(w.pic || '📖')}</div>`;
   const name = 'v' + n, src = (typeof IMG !== 'undefined' && IMG[name]) || 'img/' + name + '.webp';
-  return `<img class="vpic ${cls}" src="${src}" alt="">`;
+  return `<img class="vpic ${cls}"${delivery} src="${src}" alt="">`;
 };
 })();

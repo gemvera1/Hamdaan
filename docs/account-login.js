@@ -31,12 +31,18 @@ export function connectAccount(auth, api, onSession, beforeSignOut = async () =>
   const logout = get("logout");
   const email = login.elements.email;
   const password = login.elements.password;
+  const adult = get("adult-account");
+  function adultReady(){
+    if(adult?.checked)return true;
+    message.textContent="Ask a grown-up to check the privacy information and manage the account, or choose guest learning.";
+    adult?.focus();return false;
+  }
   let mode = "signin";
   let attempt = 0;
   let busy = true;
   const modes = {
     signin:["Sign in","Use your account to open Mission Control.","Sign in"],
-    create:["Create your account","Enter an email and choose a password.","Create account"],
+    create:["Create a grown-up managed account","Use the adult account email and choose a password. A child can learn as a guest without an email.","Create account"],
     reset:["Reset your password","Enter the email you use for Mission Control.","Send reset link"]
   };
   function setBusy(value) {
@@ -68,7 +74,7 @@ export function connectAccount(auth, api, onSession, beforeSignOut = async () =>
   get("login-forgot").onclick = () => {setMode("reset");email.focus();};
   get("login-back").onclick = () => {setMode("signin");email.focus();};
   google.onclick = async () => {
-    if (busy) return;
+    if (busy || !adultReady()) return;
     setBusy(true);
     try {
       message.textContent = "Opening Google sign-in…";
@@ -83,7 +89,7 @@ export function connectAccount(auth, api, onSession, beforeSignOut = async () =>
   };
   login.addEventListener("submit",async event => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !adultReady()) return;
     const action = mode;
     const address = email.value.trim();
     setBusy(true);
@@ -120,13 +126,13 @@ export function connectAccount(auth, api, onSession, beforeSignOut = async () =>
       logout.hidden = !account;
       setBusy(false);
       setMode("signin");
-      onSession(account);
+      await onSession(account);
     } catch (error) {
       if (request !== attempt) return;
       login.hidden = false;
       setBusy(false);
       message.textContent = authError(error);
-      onSession(null);
+      try{await onSession(null)}catch{}
     }
   });
 }

@@ -1,8 +1,9 @@
 window.WG = window.WG || {};
 WG.session = null;
+const PRACTICE_BATCH_SIZE = 10;
 
 function buildQueue(mode) {
-    const words = WG.getFilteredWords();
+    const words = WG.getFilteredWords().filter(w => String(w.meaning || '').trim());
     let pool = [];
     if (mode === 'plant') {
         pool = words.filter(w => (w.stage || 0) === 0);
@@ -22,7 +23,7 @@ function buildQueue(mode) {
         const j = Math.floor(Math.random() * (i + 1));
         const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
-    return pool.map(w => ({ word: w, type: 'choice' }));
+    return pool.slice(0, PRACTICE_BATCH_SIZE).map(w => ({ word: w, type: 'choice' }));
 }
 
 window.startSession = function (mode) {
@@ -33,7 +34,7 @@ window.startSession = function (mode) {
     }
     WG.session = {
         mode, queue, index: 0, correct: 0,
-        total: queue.length, pointsEarned: 0,
+        total: queue.length, pointsEarned: 0, retryIds: new Set(),
         answered: false, startedAt: Date.now()
     };
     window.switchTab('learn');
@@ -45,7 +46,7 @@ window.startSession = function (mode) {
 
 window.startDifficultSession = function () {
     const prof = WG.getActiveProfile();
-    const difficult = (prof.words || []).filter(w => w.meaning && ((w.missedCount || 0) >= 2 || w.difficult === true));
+    const difficult = (prof.words || []).filter(w => w.meaning && ((w.missedCount || 0) >= 2 || w.difficult === true)).sort((a,b) => (a.nextReview || 0) - (b.nextReview || 0)).slice(0, PRACTICE_BATCH_SIZE);
     if (!difficult.length) {
         WG.showToast('No difficult words yet — great job!', 'info');
         return;
@@ -54,7 +55,7 @@ window.startDifficultSession = function () {
         mode: 'difficult',
         queue: difficult.map(w => ({ word: w, type: 'choice' })),
         index: 0, correct: 0, total: difficult.length,
-        pointsEarned: 0, answered: false, startedAt: Date.now()
+        pointsEarned: 0, retryIds: new Set(), answered: false, startedAt: Date.now()
     };
     window.switchTab('learn');
     document.getElementById('session-lobby').classList.add('hidden');
@@ -111,7 +112,7 @@ function renderCurrentQuestion() {
     const choices = shuffle([word.meaning, ...distractors]);
 
     const missedBadge = (word.missedCount || 0) >= 2
-        ? `<span class="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-extrabold">💫 Difficult · missed ${word.missedCount}x</span>`
+        ? `<span class="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-extrabold">💫 Review again</span>`
         : '';
 
     card.innerHTML = `
@@ -119,9 +120,9 @@ function renderCurrentQuestion() {
             <div class="text-center space-y-3">
                 ${missedBadge}
                 ${WG.picHTML(word, 'big')}
-                <div class="urdu-text text-4xl sm:text-5xl text-slate-800 leading-loose cursor-pointer hover:text-garden-700"
+                <div lang="ur" dir="rtl" class="urdu-text text-4xl sm:text-5xl text-slate-800 leading-loose cursor-pointer hover:text-garden-700"
                      onclick="hearPracticeWord()"
-                     title="Click to hear the word">${word.target}</div>
+                     title="Click to hear the word">${escapeForAttr(word.target)}</div>
                 <div class="text-xs font-semibold text-slate-400">👆 Click the word to hear how it sounds</div>
                 <div class="flex flex-wrap justify-center gap-2">
                     <button onclick="hearPracticeWord()"
@@ -134,7 +135,7 @@ function renderCurrentQuestion() {
                     </button>
                 </div>
                 <div id="practice-meaning-reveal" class="hidden rounded-xl bg-garden-50 border-2 border-garden-200 px-4 py-2 text-sm font-display font-bold text-garden-700">
-                    ${word.meaning}
+                    ${escapeForAttr(word.meaning)}
                 </div>
             </div>
             <div class="text-center font-display font-bold text-sm text-slate-500">What does this word mean?</div>
@@ -142,11 +143,11 @@ function renderCurrentQuestion() {
                 ${choices.map(choice => `
                     <button data-choice="${escapeForAttr(choice)}"
                             class="choice-btn btn-3d px-4 py-3.5 rounded-2xl border-2 border-cream-200 bg-white hover:bg-cream-50 text-left font-display font-bold text-slate-700 text-sm transition-all">
-                        ${choice}
+                        ${escapeForAttr(choice)}
                     </button>
                 `).join('')}
             </div>
-            <div id="feedback-area" class="hidden"></div>
+            <div id="feedback-area" role="status" aria-live="polite" class="hidden"></div>
         </div>
     `;
 
@@ -196,7 +197,7 @@ window.revealPracticeMeaning = function () {
     if (el) el.classList.remove('hidden');
     const word = s.queue[s.index].word;
     if (word && word.mem) {
-        el.innerHTML = `${word.meaning}<div class="text-[11px] font-normal text-slate-500 mt-1">💡 ${word.mem}</div>`;
+        el.innerHTML = `${escapeForAttr(word.meaning)}<div class="text-[11px] font-normal text-slate-500 mt-1">💡 ${escapeForAttr(word.mem)}</div>`;
     }
 };
 
@@ -259,7 +260,7 @@ function handleChoice(choiceText) {
         feedback.innerHTML = `
             <div class="text-3xl mb-1">🎉</div>
             <div class="font-display font-extrabold text-garden-700">Shabash! Correct!</div>
-            <div class="text-xs text-slate-600 mt-1">${word.target} = ${word.meaning}${word.mem ? ' • ' + word.mem : ''}</div>
+            <div class="text-xs text-slate-600 mt-1"><span lang="ur" dir="rtl">${escapeForAttr(word.target)}</span> = ${escapeForAttr(word.meaning)}${word.mem ? ' • ' + escapeForAttr(word.mem) : ''}</div>
             <div class="text-xs font-bold text-garden-700 mt-1">${grew ? '🌱 Your word grew!' : '👍 Good practice. It can grow again on another day.'}</div>
             <button onclick="nextQuestion()" class="btn-3d mt-3 bg-garden-500 hover:bg-garden-600 text-white font-display font-extrabold px-5 py-2.5 rounded-2xl shadow-3d-green text-sm">Continue →</button>
         `;
@@ -269,27 +270,28 @@ function handleChoice(choiceText) {
         word.wrongHistory = Array.isArray(word.wrongHistory) ? word.wrongHistory : [];
         word.wrongHistory.push({ at: Date.now(), chose: choiceText, correct: word.meaning });
         word.streak = 0;
-        if ((word.stage || 0) > 0) word.stage = Math.max(0, word.stage - 1);
-        // A missed word can grow back on another day, not minutes later
+        // Remember a missed word for review without removing growth already earned.
         word.nextReview = WG.nextDue(1);
         if (word.missedCount >= 2) word.difficult = true;
 
-        // Re-queue this word at the end of the current session if not already queued
+        // At most one extra attempt per word; the session always has a finite endpoint.
         const alreadyQueued = s.queue.slice(s.index + 1).some(q => q.word.id === word.id);
-        if (!alreadyQueued && s.mode !== 'difficult') {
+        const retryKey = word.id || word.target;
+        if (!alreadyQueued && !s.retryIds.has(retryKey) && s.mode !== 'difficult') {
+            s.retryIds.add(retryKey);
             s.queue.push({ word, type: 'choice' });
             s.total = s.queue.length;
         }
 
         WG.playTone('bad');
         const difficultNote = word.missedCount >= 2
-            ? `<div class="text-[11px] font-bold text-rose-500 mt-1">Added to 💫 Difficult Words (missed ${word.missedCount} times)</div>`
+            ? `<div class="text-[11px] font-bold text-rose-500 mt-1">Saved for extra practice</div>`
             : '';
         feedback.className = 'rounded-2xl p-4 bg-rose-50 border-2 border-rose-300 text-center animate-pop';
         feedback.innerHTML = `
             <div class="text-3xl mb-1">💪</div>
-            <div class="font-display font-extrabold text-rose-600">Not quite — keep trying!</div>
-            <div class="text-xs text-slate-600 mt-1">The correct meaning is <strong>${word.meaning}</strong></div>
+            <div class="font-display font-extrabold text-rose-600">Good try. Here is the meaning.</div>
+            <div class="text-xs text-slate-600 mt-1">The correct meaning is <strong>${escapeForAttr(word.meaning)}</strong></div>
             ${difficultNote}
             <button onclick="nextQuestion()" class="btn-3d mt-3 bg-rose-500 hover:bg-rose-600 text-white font-display font-extrabold px-5 py-2.5 rounded-2xl shadow-sm text-sm">Got it →</button>
         `;
@@ -320,13 +322,11 @@ function finishSession() {
     if (ptsEl) ptsEl.textContent = '+' + s.pointsEarned;
     if (accEl) accEl.textContent = accuracy + '%';
 
+    const review = document.querySelector('#session-complete button[onclick*=startSession]');
+    if (review) review.textContent = 'Practice more (optional)';
     WG.saveState();
     WG.updateHeaderStats();
 
     WG.celebrate?.('⭐ Level complete!');
     WG.session = null;
-}
-
-function escapeForAttr(str) {
-    return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }

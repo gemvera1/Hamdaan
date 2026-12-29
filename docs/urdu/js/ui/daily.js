@@ -134,7 +134,7 @@ function screen(html) {
   // moving to the next part of the lesson means a level was finished
   if (phase !== seen) {
     if (seen && WG.celebrate) {
-      if (/Lesson complete/.test(phase)) WG.celebrate('🌟 Lesson complete!', 'You are a legend!', 'img/cheer-legend.webp');
+      if (/Lesson complete/.test(phase)) WG.celebrate('🌟 Lesson complete!', 'You completed this lesson. Take a break or choose another activity.', 'img/cheer-legend.webp');
       else WG.celebrate(/Chapter done/.test(phase) ? '📚 Chapter complete!' : '⭐ Level complete!');
     }
     seen = phase;
@@ -142,10 +142,10 @@ function screen(html) {
   box().innerHTML = `<div data-lesson class="text-center space-y-4"><p class="font-black text-slate-500">${phase}</p>${html}</div>`;
   paint();
 }
-const button = (a, text, cls = 'bg-cream-100') => `<button data-a="${a}" class="px-4 py-3 rounded-2xl font-black ${cls}">${text}</button>`;
+const button = (a, text, cls = 'bg-cream-100') => `<button data-a="${a}" ${cls.includes('urdu-text')?'lang="ur" dir="rtl"':''} class="px-4 py-3 rounded-2xl font-black ${cls}">${escapeForAttr(text)}</button>`;
 const on = (a, fn) => box().querySelectorAll(`[data-a="${a}"]`).forEach(b => b.onclick = () => fn(b));
 const say = w => WG.speakUrdu(w.target, w.translit || '');
-const big = w => `<div class="urdu-text text-5xl leading-loose">${w.target}</div>`;
+const big = w => `<div lang="ur" dir="rtl" class="urdu-text text-5xl leading-loose">${escapeForAttr(w.target)}</div>`;
 function reward(w, checked) {
   const p = P(), d = state();
   p.points = (p.points || 0) + 2;
@@ -175,7 +175,7 @@ function show() {
   const done = () => { step(); WG.saveState(); WG.updateHeaderStats(); show(); };
   if (type === 'build') return build(w, done);
   if (type === 'learn') {
-    screen(`${WG.picHTML(w, 'big')}${big(w)}<p class="text-lg font-bold text-garden-700">${w.meaning}</p><p class="text-sm text-slate-500">Listen, then say it aloud three times.</p>
+    screen(`${WG.picHTML(w, 'big')}${big(w)}<p class="text-lg font-bold text-garden-700">${escapeForAttr(w.meaning)}</p><p class="text-sm text-slate-500">Listen, then say it aloud three times.</p>
       <div class="flex justify-center gap-3">${button('hear', '🔊 Hear it')}${button('ok', 'I said it ➜', 'bg-garden-500 text-white')}</div>`);
     on('hear', () => say(w)); on('ok', () => { WG.track(w); done(); }); say(w);
   } else if (type === 'read') {
@@ -192,7 +192,7 @@ function show() {
       if (pool.length === 3) break;
     }
     const choices = mix([...seen]);
-    screen(`${pick ? `<p class="text-sm text-slate-500">Which word means</p><p class="text-2xl font-black">${w.meaning}</p>` : `${big(w)}<p class="text-sm text-slate-500">What does it mean?</p>`}
+    screen(`${pick ? `<p class="text-sm text-slate-500">Which word means</p><p class="text-2xl font-black">${escapeForAttr(w.meaning)}</p>` : `${big(w)}<p class="text-sm text-slate-500">What does it mean?</p>`}
       <div class="grid grid-cols-2 gap-3">${choices.map((c, i) => button('c' + i, c, (balloon ? 'balloon b' + i + ' ' : 'bg-white border-2 border-cream-200 ') + (pick ? 'urdu-text text-2xl' : ''))).join('')}</div>`);
     choices.forEach((c, i) => on('c' + i, b => {
       const right = c === (pick ? w.target : w.meaning);
@@ -201,7 +201,7 @@ function show() {
       say(w);
       if (right) { reward(w, true); WG.saveState(); setTimeout(() => live() && done(), 1100); return; }
       struggle(w, item);
-      box().firstElementChild.insertAdjacentHTML('beforeend', `<p class="font-bold">${w.target} = ${w.meaning}</p>${button('next', 'Next ➜', 'bg-rose-500 text-white')}`);
+      box().firstElementChild.insertAdjacentHTML('beforeend', `<p class="font-bold"><span lang="ur" dir="rtl">${escapeForAttr(w.target)}</span> = ${escapeForAttr(w.meaning)}</p>${button('next', 'Next ➜', 'bg-rose-500 text-white')}`);
       on('next', done);
     }));
   }
@@ -229,7 +229,7 @@ function build(w, done) {
   const letters = Array.from(w.target.replace(/[\u064B-\u065F\u0670\s]/g, ''));
   if (letters.length < 2 || letters.length > 7) return show();
   let made = '';
-  screen(`${WG.picHTML(w, 'small')}<p class="font-bold">Build the word: ${w.meaning || ''}</p>${big(w)}<div class="urdu-text text-4xl leading-loose min-h-[4rem] text-garden-700" id="made" dir="rtl"></div>
+  screen(`${WG.picHTML(w, 'small')}<p class="font-bold">Build the word: ${escapeForAttr(w.meaning || '')}</p>${big(w)}<div lang="ur" class="urdu-text text-4xl leading-loose min-h-[4rem] text-garden-700" id="made" dir="rtl"></div>
     <div class="flex flex-wrap justify-center gap-2" dir="rtl">${mix(letters.map((l, i) => i)).map(i => button('l' + i, letters[i], 'urdu-text text-2xl bg-white border-2 border-cream-200')).join('')}</div>`);
   letters.forEach((l, i) => on('l' + i, b => {
     if (l !== letters[made.length]) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
@@ -257,7 +257,7 @@ function story() {
     ${button('next', 'I finished reading ➜', 'bg-garden-500 text-white')}`);
   lockForReading(box().querySelector('[data-a="next"]'));
   on('next', b => {
-    if (b.classList.contains('locked')) return WG.mascot?.('no', 'No skipping! Read a little more.');
+    if (b.classList.contains('locked')) return WG.mascot?.('read', 'Read at your own pace. You can leave this lesson whenever you need.');
     // the next reading turn moves on to the following chapter
     const ids = WG.LESSONS.map(l => l.id).filter(i => (p.chapterReadings[i] || []).length);
     p.readingChapterId = ids[(ids.indexOf(id) + 1) % ids.length];
@@ -276,7 +276,7 @@ function lockForReading(btn) {
     // only time spent with the page open counts
     if (document.hidden || !live()) return;
     if (--left > 0) {
-      if (left === 30) WG.mascot?.('hiding', 'Shh… keep reading, I’m listening.');
+      if (left === 30) WG.mascot?.('read', 'Keep reading at your own pace.');
       return show();
     }
     clearInterval(timer);

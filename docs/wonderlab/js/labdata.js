@@ -112,7 +112,7 @@ const LAB_DATA = {
     "Play with matchsticks": "Unsafe",
     "Wear helmet on bicycle": "Safe",
     "Swim alone in deep water": "Unsafe",
-    "Cool burn with cold water": "Safe"
+    "Cool burn under cool running water for 20 minutes": "Safe"
    }
   }
  ],

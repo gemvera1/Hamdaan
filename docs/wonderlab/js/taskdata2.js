@@ -240,7 +240,7 @@ Object.assign(TASKS, {
       ["Which bird is the odd one out?", ["Ostrich (cannot fly)", "Sparrow", "Kite", "Hummingbird"]],
       ["Which bird is the odd one out?", ["Duck (swims)", "Eagle", "Hawk", "Vulture"]],
       ["Which bird is the odd one out?", ["Hummingbird (sips nectar)", "Kingfisher", "Heron", "Eagle"]],
-      ["Which nest builder is the odd one out?", ["Penguin (nest of pebbles on the ground)", "Tailor bird", "Weaver bird", "Woodpecker"]]
+      ["Which nest builder is the odd one out?", ["Adélie penguin (nest of pebbles on the ground)", "Tailor bird", "Weaver bird", "Woodpecker"]]
      ] },
    { t: "Brainstorm: which beak cannot eat meat?", k: 8, type: "multi", icon: "🧠",
      prompt: "Look at the beaks. Tick the beaks that CANNOT be used to eat meat.",

@@ -7,8 +7,8 @@ Object.assign(TASKS, {
   { t: "Warm-up maze: guide the hungry monkey to the bananas", k: 0, type: 'maze', icon: '🐒', goal: '🍌', intro: "Use the arrow buttons or your keyboard arrows to help the monkey find its food." },
   { t: "Neighbourhood observation: 6 animals", k: 1, type: 'obs', intro: "Think about each animal. What does it eat and how does it eat? Write your idea, then check.", rows: [
     ['🐄', 'Cow', 'Grass and other plants', 'Swallows grass, then chews it again later (chewing the cud)'],
-    ['🐕', 'Dog', 'Flesh (meat)', 'Tears and chews with sharp teeth, and laps water with its rough tongue'],
-    ['🐈', 'Cat', 'Flesh (meat) and milk', 'Tears meat with sharp teeth and laps milk with its rough tongue'],
+    ['🐕', 'Dog', 'Animal foods and some plant foods', 'Tears and chews with sharp teeth, and laps water with its rough tongue'],
+    ['🐈', 'Cat', 'Meat and clean water', 'Tears meat with sharp teeth and laps water with its rough tongue'],
     ['🐔', 'Hen', 'Grains, seeds and small insects', 'Has no teeth, so it picks food with its beak and swallows it whole'],
     ['🦋', 'Butterfly', 'Nectar from flowers', 'Sucks it up through a straw-like tube called a proboscis'],
     ['🐸', 'Frog', 'Insects', 'Shoots out a long, sticky tongue to catch them']
@@ -34,13 +34,13 @@ Object.assign(TASKS, {
       ["Lions, tigers and sharks eat the flesh of other animals, so they are ____.", 'carnivores'],
       ["Bears, crows and human beings eat both plants and animals, so they are ____.", 'omnivores'],
       ["Mice and rabbits ____ their food in small bites.", 'nibble'],
-      ["Cats and dogs ____ up water and milk with their rough tongues.", 'lap']
+      ["Cats and dogs ____ up water with their tongues.", 'lap']
     ] },
   { t: "Exercise B: match the 5 animals to how they feed", k: 5, type: 'match', leftLabel: 'Animal', rightLabel: 'Feeding habit', pairs: [
     ['Frog', 'Catches insects with a sticky tongue'],
     ['Cow', 'Chews the cud'],
     ['Butterfly', 'Sucks nectar with a proboscis'],
-    ['Cat', 'Laps milk with its tongue'],
+    ['Cat', 'Laps water with its tongue'],
     ['Rabbit', 'Nibbles with sharp front teeth']
   ] },
   { t: "Exercise C: answer 6 short-answer questions", k: 6, type: 'short', items: [
@@ -94,7 +94,7 @@ Object.assign(TASKS, {
       ["Body-building foods are rich in ____.", 'proteins'],
       ["Fruits and vegetables give us ____ and minerals to fight diseases.", 'vitamins'],
       ["Vegetables and salads have ____ that helps digestion.", 'roughage'],
-      ["____ is a complete food, especially for babies.", 'milk'],
+      ["____ gives older children calcium and protein.", 'milk'],
       ["Oils, butter, cashew nuts and almonds give us ____ for energy.", 'fats']
     ] },
   { t: "Exercise A: 5 multiple-choice fill-in-the-blanks", k: 4, type: 'mcq', items: [
@@ -106,7 +106,7 @@ Object.assign(TASKS, {
   ] },
   { t: "Exercise B: 5 True or False statements", k: 5, type: 'tf', items: [
     ["Turmeric, cumin seeds and cardamom are spices.", true],
-    ["Milk is a complete food, especially for babies.", true],
+    ["Babies under 12 months should drink ordinary cows’ milk instead of breast milk or formula.", false],
     ["Eating many sweets keeps our teeth healthy.", false],
     ["Raisins, cashew nuts and almonds are dry fruits.", true],
     ["Water is not needed by our body.", false]
@@ -150,13 +150,13 @@ Object.assign(TASKS, {
     ['Football jersey', 'Polyester'],
     ['Gunny bag', 'Jute']
   ] },
-  { t: "Exercise A: fill in the blanks", k: 4, type: 'fill', bank: ['heat', 'bricks', 'cement', 'cocoons', 'yarn', 'mothballs'],
+  { t: "Exercise A: fill in the blanks", k: 4, type: 'fill', bank: ['heat', 'bricks', 'cement', 'cocoons', 'yarn', 'dry'],
     items: [
       ["A house protects us from ____, cold, wind and rain.", 'heat'],
       ["Walls and roofs are often made with stone or ____ and cement.", 'bricks'],
       ["Silk comes from the ____ of silkworms.", 'cocoons'],
       ["Fibres are spun into ____ before cloth is woven.", 'yarn'],
-      ["We store woollens with neem leaves or ____.", 'mothballs']
+      ["We should keep woollen clothes clean and ____.", 'dry']
     ] },
   { t: "Exercise B: 5 True or False statements", k: 5, type: 'tf', items: [
     ["Nylon and polyester are natural fibres.", false],
@@ -170,7 +170,7 @@ Object.assign(TASKS, {
     ["Name three materials used to build a house.", "Bricks, stones, cement, steel and wood (any three)."],
     ["Why do we wear clothes?", "Clothes protect us from sun, wind, rain, cold, dust and insect bites, and they make us look smart."],
     ["What is the difference between natural and synthetic fibres?", "Natural fibres come from plants and animals, such as cotton and wool. Synthetic fibres are made by people, such as nylon and polyester."],
-    ["How should we take care of woollen clothes?", "Air them in the sun after winter and store them with neem leaves or mothballs. Dry-clean delicate wool."]
+    ["How should we take care of woollen clothes?", "Air them in the sun after winter and store them clean and dry. An adult can dry-clean delicate wool."]
   ] },
   { t: "Album: clothes worn in three different states", k: 7, type: 'steps', intro: "Make a small album about clothes in different places.", steps: [
     "Pick three different states or places (for example, a hot place, a cold place and a rainy place).",

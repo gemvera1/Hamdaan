@@ -57,7 +57,7 @@
       Object.defineProperty(window,"indexedDB",{configurable:true,get:()=>isolated});
     }
     window.__missionMemory=memory;
-    if(isGuest){window.missionGuest=true;window.missionGuestReady=true}
+    if(isGuest){window.missionGuest=true;window.missionGuestReady=true;document.documentElement.dataset.missionGuest="true"}
     else window.missionAccountUid=uid;
     activated=true;
   }
@@ -87,6 +87,21 @@
     document.write('<!doctype html><meta name="viewport" content="width=device-width"><p>Learning storage could not be opened safely. Return to Mission Control and sign in again.</p><a href="../">Mission Control</a>');
     document.close();return;
   }
+  window.missionConfirmExternalMedia=(provider="an outside website")=>window.confirm("Ask a grown-up to help first. Opening "+provider+" can share network information and may show content or ads that Mission Control does not control. Continue with your grown-up?");
+  function guardExternal(event){
+    const link=event.target.closest?.("a[href]");if(!link)return;
+    try{const url=new URL(link.href,location.href);if(!["http:","https:"].includes(url.protocol)||url.origin===location.origin)return;
+      if(!window.missionConfirmExternalMedia(url.hostname)){event.preventDefault();event.stopImmediatePropagation();return;}
+      link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
+    }catch{}
+  }
+  document.addEventListener("click",guardExternal,true);
+  document.addEventListener("auxclick",guardExternal,true);
+  if(isSubject&&window.parent===window){document.addEventListener("DOMContentLoaded",()=>{
+    const a=document.createElement("a");a.href="../privacy.html";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Privacy and grown-up information";
+    a.style.cssText="display:inline-flex;min-height:44px;align-items:center;margin:8px 16px;color:inherit;text-decoration:underline;font:inherit;font-size:14px";
+    let footer=document.querySelector("body > footer");if(!footer){footer=document.createElement("footer");footer.style.textAlign="center";document.body.appendChild(footer)}footer.appendChild(a);
+  },{once:true})}
   if(guest)document.addEventListener("click",event=>{
     const a=event.target.closest?.("a[href]");if(!a||window.parent===window)return;
     try{

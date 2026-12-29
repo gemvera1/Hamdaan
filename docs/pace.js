@@ -1,9 +1,9 @@
-import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=1";
+import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=20261229-audit4";
 const LABEL={islamic:"Islamic Studies",urdu:"Urdu",math:"Maths",pakistan:"Pakistan Studies",science:"Science",english:"English"};
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const el=(tag,attrs={},text)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs))k==="class"?n.className=v:n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n};
 const button=(text,id,fn)=>{const b=el("button",{type:"button",id},text);b.onclick=fn;return b};
-export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,onParentChange=()=>{}}={}){
+export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,onParentChange=()=>{},onPause=()=>{}}={}){
  const clock=createPace(localStorage),get=id=>document.getElementById(id),dashboard=get("dashboard"),bar=get("top-bar"),smap=new Map(subjects.map(s=>[s.id,s]));
  const dayIndex=()=>Math.min(4,Math.max(0,new Date().getDay()-1));
  const card=el("section",{id:"pace-today",class:"pace-grid","aria-label":"Your learning adventures"});
@@ -37,11 +37,12 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  function renderPicks(){const d=dayIndex(),pair=clock.settings().week[d];picks.replaceChildren(...pair.map(id=>{const b=button(LABEL[id]+"  →","pace-pick-"+id,()=>openSubject(smap.get(id)));b.className="pace-subject";return b}));swap.replaceChildren(...SUBJECTS.filter(id=>id!==pair[0]).map(id=>el("option",{value:id},LABEL[id])));swap.value=pair[1];}
  swap.onchange=()=>{if(!parentAllowed||parent.hidden)return;const s=clock.settings();s.week[dayIndex()][1]=swap.value;clock.configure(s);renderPicks();updateParent()};
  function updateParent(){if(!parentAllowed||parent.hidden)return;const snap=clock.snapshot();for(const {input,read} of fieldRefs)if(input!==document.activeElement)input.value=read();const row=(label,value)=>{const div=el("div",{class:"pace-data-row"});div.append(el("span",{},label),el("strong",{},value));return div};parentTimes.replaceChildren(row("Total active time",formatTime(snap.total)),row("Daily goal",snap.settings.goal+" min"),...SUBJECTS.map(id=>row(LABEL[id],formatTime(snap.bySubject[id])+" · session "+formatTime(snap.sessions[id]?.seconds)+" / "+snap.settings.times[id]+" min")));week.replaceChildren(...snap.settings.week.map((ids,i)=>row(DAYS[i],ids.map(id=>LABEL[id]).join(" + "))),el("p",{class:"pace-small"},"Subjects included: "+new Set(snap.settings.week.flat()).size+" of "+SUBJECTS.length));}
- const toolbar=el("div",{id:"pace-session",class:"pace-session",hidden:"","aria-label":"Flexible study clock"});
+ const toolbar=el("div",{id:"pace-session",class:"pace-session",hidden:"",role:"group","aria-label":"Flexible study clock"});
  const ring=el("div",{class:"pace-ring",id:"pace-ring",role:"img","aria-label":"Time passing, not learning progress"});ring.append(el("span",{"aria-hidden":"true"},"◷"));
  const copy=el("div",{class:"pace-session-text"}),caption=el("strong",{id:"pace-session-caption"},"Time passing");copy.append(caption,el("small",{},"Time, not mastery"));
  let breakStarted=0;
- const pause=button("Pause","pace-pause",()=>{clock.setMode(clock.snapshot().mode==="running"?"paused":"running");draw()}),breakBtn=button("Take a break","pace-break",()=>{const resting=clock.snapshot().mode==="break";clock.setMode(resting?"running":"break");breakStarted=resting?0:Date.now();draw()}),done=button("Done for now","pace-done",()=>{clock.close(true);goHome()});
+ const setMode=mode=>{clock.setMode(mode);onPause(mode!=="running")};
+ const pause=button("Pause","pace-pause",()=>{setMode(clock.snapshot().mode==="running"?"paused":"running");draw()}),breakBtn=button("Take a break","pace-break",()=>{const resting=clock.snapshot().mode==="break";setMode(resting?"running":"break");breakStarted=resting?0:Date.now();draw()}),done=button("Done for now","pace-done",()=>{clock.close(true);goHome()});
  const breakText=el("p",{id:"pace-break-copy",class:"pace-break-copy",hidden:"",role:"status"},"Stretch, drink water, play or rest. Return whenever ready.");
  toolbar.append(ring,copy,pause,breakBtn,done,breakText);bar.append(toolbar);
  function draw(){
@@ -55,7 +56,7 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
   updateParent();
  }
  let frameDoc,nativeObserver;const activity=()=>{if(!frameDoc?.getElementById("wbBreak"))clock.interact()};const events=["pointerdown","keydown","touchstart","wheel","input","click"];
- frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;clock.loaded();nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){clock.setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
+ frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;clock.loaded();nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
  document.addEventListener("visibilitychange",()=>{clock.setVisible(document.visibilityState==="visible");draw()});
  window.addEventListener("pagehide",()=>clock.setVisible(false));
  window.addEventListener("pageshow",()=>{clock.setVisible(document.visibilityState==="visible");draw()});

@@ -82,26 +82,28 @@ export function activeSlices(start,end,lastAction,visible,idle=90000){
   return out;
 }
 export function bindStudyTime(frame){
-  let subject,ready=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible";
+  let subject,ready=false,paused=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible";
   function tick(){
-    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&ready&&!!subject&&subject!=="math"&&subject!=="english");
+    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&!paused&&ready&&!!subject&&subject!=="math"&&subject!=="english");
     lastTick=now;
     for(const {day,seconds} of slices){
       try{localStorage.setItem(timeKey(subject,day),String(readClock(localStorage,subject,day)+seconds))}catch{}
     }
   }
-  function interacted(){tick();lastAction=Date.now();}
+  function interacted(){tick();if(!paused)lastAction=Date.now();}
   frame.addEventListener("load",()=>{
-    if(!subject||subject==="math"||subject==="english")return;
+    if(!subject)return;
     try{
-      const doc=frame.contentDocument;if(!doc?.body)return;
+      const w=frame.contentWindow,doc=frame.contentDocument;if(!doc?.body||w.location.href==='about:blank')return;
+      w.missionSetStudyPaused?.(paused);w.missionStudyPaused=paused;
+      if(subject==="math"||subject==="english")return;
       ready=true;lastTick=lastAction=Date.now();
       for(const event of ["pointerdown","keydown","wheel","touchstart","input","click"])doc.addEventListener(event,interacted,{passive:true,capture:true});
     }catch{}
   });
   function flushMath(){if(subject==="math"||subject==="english"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
   window.addEventListener("pagehide",()=>{tick();flushMath()});
-  document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready)lastAction=lastTick});
+  document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready&&!paused)lastAction=lastTick});
   setInterval(tick,1000);
-  return {show(id){tick();flushMath();subject=id;ready=false;lastAction=0;lastTick=Date.now()}};
+  return {show(id){tick();flushMath();subject=id;ready=false;paused=false;lastAction=0;lastTick=Date.now()},pause(value){tick();const next=!!value;try{const w=frame.contentWindow;w.missionSetStudyPaused?.(next);w.missionStudyPaused=next}catch{}paused=next;lastTick=Date.now();lastAction=!paused&&ready&&visible?lastTick:0}};
 }

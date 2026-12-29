@@ -1,15 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head><style>
+html[data-mission-guest="true"] #login{display:none!important}
+html[data-mission-guest="true"]:not([data-mission-ready]) #privacy-footer{display:none!important}
 #dashboard.alt:not(.pace-parent-mode)>:is(.dash-hero,.dash-subjects,#pace-today),#dashboard.pace-parent-mode #experience{display:none!important}
+#lesson:not([hidden])~#privacy-footer,body:has(#lesson:not([hidden]))>#privacy-footer{display:none!important}
 #experience-control{display:grid;gap:8px;margin:14px 0}#experience-control select{padding:12px;font:inherit;border-radius:12px;background:var(--card);color:var(--ink)}
-</style><script src="guest-storage.js?v=2"></script>
+</style><script src="guest-storage.js?v=20261229-audit4"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f3f7f5">
 <title>Hamdaan’s Mission Control</title>
-<link rel="stylesheet" href="mission.css?v=9">
-<link rel="stylesheet" href="theme-contrast.css?v=1"><link rel="stylesheet" href="pace.css?v=2"><link rel="stylesheet" href="adventure.css?v=1"><link rel="stylesheet" href="account-progress.css?v=1"></head>
+<link rel="stylesheet" href="mission.css?v=20261229-audit4">
+<link rel="stylesheet" href="theme-contrast.css?v=20261229-audit4"><link rel="stylesheet" href="pace.css?v=20261229-audit4"><link rel="stylesheet" href="adventure.css?v=20261229-audit4"><link rel="stylesheet" href="account-progress.css?v=20261229-audit4"></head>
 <body>
 <header id="top-bar">
   <div class="header-inner">
@@ -35,11 +39,11 @@
         <option value="sunflower">Sunflower</option>
       </select>
     </label>
-    <button id="logout" type="button" hidden>Sign out</button>
+    <button id="logout" type="button" hidden>Sign out</button><script>if(window.missionGuest){const b=document.getElementById("logout");b.hidden=false;b.textContent="Sign in";b.disabled=true;}</script>
   </div>
 </header>
 <main>
-<p id="status" class="muted" role="status"></p>
+<p id="status" class="muted" role="status"></p><script>if(window.missionGuest===true)document.getElementById("status").textContent="Opening the learning dashboard.";</script>
 <section id="setup" hidden>
   <div class="hero"><h1>What shall we learn, Hamdaan?</h1><p>Choose a subject to get started.</p></div>
   <div class="worlds" aria-label="Current learning sites">
@@ -57,7 +61,9 @@
     <h1 id="login-title">Sign in</h1>
     <p id="login-description" class="muted">Use your account to open Mission Control.</p>
   </div>
-  <a class="button login-guest" href="?guest=1">Learn without signing in</a><p class="muted guest-note">Guest progress is saved separately on this browser.</p>
+  <a class="button login-guest" href="?guest=1">Learn without signing in</a><p class="muted guest-note">Guest progress is saved separately on this browser. Children can learn without giving an email address.</p>
+  <p class="muted" id="account-privacy-note">Sign in only with help from a grown-up. Account details and learning summaries are saved using Firebase and can be viewed by the account owner and site administrator. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy and grown-up information</a>.</p>
+  <label class="account-adult" style="display:flex;align-items:flex-start;gap:8px"><input id="adult-account" type="checkbox" style="width:24px;height:24px;flex:none" required aria-describedby="account-privacy-note"> <span>I am a grown-up managing this learning account and have read the privacy information.</span></label>
   <div id="google-option">
     <button id="google-submit" class="login-google" type="button" disabled>Continue with Google</button>
     <p class="login-divider">or use email</p>
@@ -89,9 +95,10 @@
   <iframe id="subject-frame" title="Learning area" allow="autoplay; fullscreen"></iframe>
 </section>
 </main>
+<footer id="privacy-footer" style="text-align:center;padding:8px 16px 18px"><a href="privacy.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;min-height:44px;align-items:center;color:inherit;text-decoration:underline">Privacy and grown-up information</a></footer>
 <script>window.WG = {};</script>
-<script src="firebase-web.js"></script>
-<script type="module" src="hosted.js?v=25"></script>
+<script src="firebase-web.js?v=20261229-audit4"></script>
+<script type="module" src="hosted.js?v=20261229-audit4"></script>
 </body>
 </html>
 

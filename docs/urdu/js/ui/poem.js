@@ -18,11 +18,11 @@ WG.renderPoemView = function () {
 
     const heading = document.getElementById('poem-chapter-heading');
     if (heading) {
-        heading.innerHTML = `<span class="urdu-text text-3xl text-garden-700">${lesson.urduTitle}</span>`;
+        heading.innerHTML = `<span lang="ur" class="urdu-text text-3xl text-garden-700">${lesson.urduTitle}</span>`;
     }
     const badge = document.getElementById('poem-chapter-badge');
     if (badge) {
-        badge.innerHTML = `<span>${lesson.icon}</span> <span class="urdu-text">${lesson.urduTitle}</span>`;
+        badge.innerHTML = `<span>${lesson.icon}</span> <span lang="ur" class="urdu-text">${lesson.urduTitle}</span>`;
     }
 
     const container = document.getElementById('poem-verses-container');
@@ -57,9 +57,9 @@ WG.renderPoemView = function () {
 
 function buildVerseHtml(line, i, prof) {
     const translitBlock = prof.showPoemTranslit && line.translit
-        ? `<div class="text-xs italic text-slate-500 mt-1">${line.translit}</div>` : '';
+        ? `<div class="text-xs italic text-slate-500 mt-1">${escapeReadingText(line.translit)}</div>` : '';
     const meaningBlock = prof.showPoemMeaning && line.meaning
-        ? `<div class="text-xs font-semibold text-garden-700 mt-1.5 bg-garden-50 border border-garden-200 rounded-lg px-2.5 py-1.5 inline-block">📘 ${line.meaning}</div>` : '';
+        ? `<div class="text-xs font-semibold text-garden-700 mt-1.5 bg-garden-50 border border-garden-200 rounded-lg px-2.5 py-1.5 inline-block">📘 ${escapeReadingText(line.meaning)}</div>` : '';
 
     const wordsHtml = WG.readingWordButtons(line.urdu);
 

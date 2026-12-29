@@ -14,7 +14,7 @@
   const onMission=()=>location.hash==='#/mission';
   function tick(){
     const now=Date.now(), d=day();
-    if(active&&onMission()&&!document.hidden&&!d.finished&&!$('#wbBreak')&&lastAction){
+    if(active&&onMission()&&!document.hidden&&!window.missionStudyPaused&&!d.finished&&!$('#wbBreak')&&lastAction){
       const start=Math.max(lastTick,lastAction),stop=Math.min(now,lastAction+IDLE);
       if(stop>start)d.seconds+=Math.min(stop-start,90000)/1000;
       if(now-persistAt>10000){save();persistAt=now}
@@ -23,7 +23,8 @@
     const clock=$('#dm-time'); if(clock){clock.textContent=embedded?'Time recorded':fmt(d.seconds)+' / 20m';const p=$('#dm-time-progress');if(p)p.value=Math.min(GOAL,d.seconds)}
     const finish=$('#dm-finish');if(finish)finish.hidden=!ready();
   }
-  function touch(){tick();lastAction=Date.now()}
+  window.missionSetStudyPaused=value=>{tick();window.missionStudyPaused=!!value;lastTick=Date.now();lastAction=value?0:lastTick;save()};
+  function touch(){tick();if(!window.missionStudyPaused)lastAction=Date.now()}
   ['pointerdown','keydown','input','touchstart','wheel'].forEach(e=>addEventListener(e,touch,{capture:true,passive:true}));
   addEventListener('pagehide',()=>{tick();save()});
   document.addEventListener('visibilitychange',()=>{tick();save();lastTick=Date.now();lastAction=0});

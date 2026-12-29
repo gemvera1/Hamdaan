@@ -17,7 +17,7 @@ function lqCard() {
   return `<section class="lq ${sky}" aria-label="Today’s lantern path">
   <h2>${{ dawn: 'Good morning', day: 'Good afternoon', night: 'Good evening' }[sky]}${S.name ? ', ' + esc(S.name) : ''}</h2>
   <p>${n === 3 ? 'All three lanterns are glowing. MashaAllah! Now is a good time to rest or play.' : 'Light three lanterns today.'}</p>
-  <div class="lq-steps">${steps.map(s => `<button type="button" data-step="${s[0]}" class="${lit[s[0]] ? 'on' : ''}"><span aria-hidden="true"><img src="img/mascot/${{ learn: 'reading', recall: 'thinking', kind: 'proud' }[s[0]]}.webp" alt=""></span><b>${s[1]}${lit[s[0]] ? ' ✓' : ''}</b><small>${s[2]}</small></button>`).join('')}</div>
+  <div class="lq-steps">${steps.map(s => `<button type="button" data-step="${s[0]}" aria-label="${esc(s[1]+': '+s[2]+(lit[s[0]]?' (completed)':''))}" class="${lit[s[0]] ? 'on' : ''}"><span aria-hidden="true"><img src="img/mascot/${{ learn: 'reading', recall: 'thinking', kind: 'proud' }[s[0]]}.webp" alt=""></span><b>${s[1]}${lit[s[0]] ? ' ✓' : ''}</b><small>${s[2]}</small></button>`).join('')}</div>
   <div class="lq-feel"><span>How are you feeling?</span>${LQ_FEEL.map(f => `<button type="button" data-feel="${f[0]}" aria-pressed="${d.feel === f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('')}</div>
   <div aria-live="polite">${['sad', 'cross', 'worried'].includes(d.feel) ? '<div class="lq-breath" aria-hidden="true"></div><p>Breathe slowly, then tell Mommy or Baba.</p>' : ''}</div>
   </section>`;

@@ -1,8 +1,8 @@
-import {bindMascot} from "./mascot.js?v=4";
-import {connectAccount} from "./account-login.js";
-import {startPreview} from "./preview.js?v=25";
-import {createProgressSync} from "./account-progress.js?v=1";
-import {localDay} from "./study-time.js?v=5";
+import {bindMascot} from "./mascot.js?v=20261229-audit4";
+import {connectAccount} from "./account-login.js?v=20261229-audit4";
+import {startPreview} from "./preview.js?v=20261229-audit4";
+import {createProgressSync} from "./account-progress.js?v=20261229-audit4";
+import {localDay} from "./study-time.js?v=20261229-audit4";
 
 const subjects = [
   {id:"islamic",name:"Islamic Studies",folder:"islamic-studies"},
@@ -27,8 +27,10 @@ async function showSession(user) {
   if (!user || started) return;
   sessionUid = user.uid;
   started = true;
-  const token=await user.getIdTokenResult();
-  const admin=token.claims?.email_verified===true && await matchesAdmin(token.claims.email);
+  let token,admin=false;
+  try{token=await user.getIdTokenResult();admin=token.claims?.email_verified===true && await matchesAdmin(token.claims.email)}catch{
+    document.getElementById("status").textContent="Could not verify your sign-in. Sign out or reload to try again.";return;
+  }
     // Authenticate first, then activate the account's private learning storage.
   try{window.missionActivateAccount(user.uid)}catch{
     document.getElementById("status").textContent="Could not safely open this account's learning storage. Sign out and try again.";return
@@ -49,7 +51,7 @@ if(window.missionGuest===true&&window.missionGuestReady===true){
   initialiseMascot();
   document.getElementById("login").hidden=true;
   const loginButton=document.getElementById("logout");
-  loginButton.hidden=false;loginButton.textContent="Sign in";
+  loginButton.hidden=false;loginButton.disabled=false;loginButton.textContent="Sign in";
   loginButton.onclick=()=>location.assign(location.pathname);
   experience(false,startPreview(subjects,{guest:true}));
   window.missionShell.googleSession=()=>null;

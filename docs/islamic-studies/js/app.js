@@ -148,7 +148,7 @@ function learnSlides(m, code, nxt) {
       <div class="row">${hasAr ? '<button class="btn alt sm" id="allm">👁 Show all meanings</button>' : ''}<button class="btn alt sm" id="rd">🔊 Read aloud (English)</button>${surahFor(head) ? `<a class="btn sm" href="#/surah/${surahFor(head)}">🎧 Recite with a Qari</a>` : ''}</div></div>
       <div class="row between"><button class="btn alt" id="pv" ${i ? '' : 'disabled'}>← Back</button>${last ? '<button class="btn" id="fin">✅ Finish reading</button>' : '<button class="btn" id="nx">Got it →</button>'}</div>`;
     $$('.reveal', m).forEach(b => b.onclick = () => { b.closest('.arbox').querySelector('.mean').classList.toggle('hidden'); sfx.click(); });
-    $$('.hear', m).forEach(b => b.onclick = () => { const ok = speechSynthesis.getVoices().some(v => /^ar/i.test(v.lang)); if (!ok) say('This device has no Arabic voice. Ask a parent or teacher to recite with you! 🤲', 4500); speak(b.dataset.t, 'ar-SA'); });
+    $$('.hear', m).forEach(b => b.onclick = () => { const ok = voices().some(v => /^ar/i.test(v.lang)); if (!ok) say('This device has no Arabic voice. Ask a parent or teacher to recite with you! 🤲', 4500); speak(b.dataset.t, 'ar-SA'); });
     if ($('#allm')) $('#allm').onclick = () => $$('.mean', m).forEach(x => x.classList.remove('hidden'));
     $('#rd').onclick = () => speak(bl.filter(b => b.k !== 'ar' && b.k !== 'track').map(b => b.t).join('. ').replace(/[✦]/g, ''));
     bindPrayer(m);
@@ -225,13 +225,13 @@ function viewMe() {
   $('#vt').onclick = () => speak('Assalamu alaikum! This is how I will read your lessons aloud. Bismillah, let us begin.');
   $('#ar').onchange = e => { S.autoread = e.target.checked; save(); };
   $('#nm').oninput = e => { S.name = e.target.value; save(); };
-  $('#rs').onclick = () => { $('#rst').innerHTML = `<p>Erase all XP, stars and badges on this device?</p><div class="row"><button class="btn sm" id="yes">Yes, reset</button><button class="btn alt sm" id="no">Keep my progress</button></div>`; $('#yes').onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem('noorquest_theme'); location.hash = '#/'; location.reload(); }; $('#no').onclick = viewMe; };
+  $('#rs').onclick = () => { $('#rst').innerHTML = `<p>Erase all XP, stars and badges on this device?</p><div class="row"><button class="btn sm" id="yes">Yes, reset</button><button class="btn alt sm" id="no">Keep my progress</button></div>`; $('#yes').onclick = () => { replaceNoorStorage(null); localStorage.removeItem('noorquest_theme'); location.hash = '#/'; location.reload(); }; $('#no').onclick = viewMe; };
 }
 
 /* ---------- router ---------- */
 function route() {
-  speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
-  const h = (location.hash || '#/').slice(2).split('/').map(decodeURIComponent);
+  stopSpeak();
+  let h; try { h = (location.hash || '#/').slice(2).split('/').map(decodeURIComponent); } catch { history.replaceState(null, '', '#/'); h = ['']; }
   if (window.guardHidden && guardHidden(h)) return;
   const NAVMAP = { ch: '', lesson: '', idea: 'ideas', hero: 'heroes', visual: 'visuals', surah: 'surahs', me: 'me' }; const navk = h[0] in NAVMAP ? NAVMAP[h[0]] : (h[0] || '');
   $$('.nav a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#/' + navk));

@@ -35,7 +35,7 @@ const GEN={
   remainder(){const d=rand(3,8),q=rand(3,9),r=rand(1,d-1);return two(`${d*q+r} ÷ ${d}`,['Quotient','Remainder'],[q,r],`Find the biggest multiple of ${d} that fits.`);},
   mult3(){const a=digits([[1,3],[1,4],[1,4]]),b=rand(2,5);return vertical('Multiply:',a,b,'×',a*b,'Multiply the ones, then tens, then hundreds.');},
   three(){const a=rand(2,4),b=rand(2,4),c=rand(2,5);return one(`(${a} × ${b}) × ${c} = ?`,a*b*c,'Do the brackets first.');},
-  divBig(){const d=rand(2,5),q=rand(11,45);return one(`${d*q} ÷ ${d} = ?`,q,'Divide the tens, then the ones.');},
+  divBig(){const d=rand(2,5),q=rand(11,45);return one(`${d*q} ÷ ${d} = ?`,q,'Divide from left to right, one digit at a time.');},
   halves(){const n=rand(12,65);return Math.random()<.5?one(`Double ${n}?`,n*2,'Add the number to itself.'):one(`Half of ${n*2}?`,n,'Share it into 2 equal parts.');},
   wpMultDiv(){const g=rand(4,9),e=rand(6,9);return Math.random()<.5?one(`Each box has ${e} cupcakes. How many are in ${g} boxes?`,g*e,'Multiply.','cupcakes'):one(`${g*e} marbles are shared by ${g} friends. How many each?`,e,'Divide.','marbles');},
   length:()=>convert('m','cm',100), km:()=>convert('km','m',1000), mass:()=>convert('kg','g',1000), volume:()=>convert('L','mL',1000),

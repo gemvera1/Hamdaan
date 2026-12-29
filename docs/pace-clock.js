@@ -1,4 +1,4 @@
-import {activeSlices,localDay} from "./study-time.js?v=5";
+import {activeSlices,localDay} from "./study-time.js?v=20261229-audit4";
 const KEY="mission-control.pace.v1.";
 export const DEFAULTS={islamic:15,urdu:20,math:20,pakistan:15,science:15,english:20};
 export const SUBJECTS=Object.keys(DEFAULTS);

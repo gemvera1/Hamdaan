@@ -72,10 +72,11 @@ function mountLearn(mount, ch, onDone) {
           <button type="button" class="tick shrink-0 w-9 h-9 rounded-full border-2 border-slate-300 bg-white font-bold" data-k="${k}" aria-label="I can say this">${state.earned[`pt-${ch.id}-${k}`] ? '✓' : ''}</button><span class="text-lg">${esc(p)}</span></li>`).join('')}</ul>
         <p class="text-sm text-slate-500 mt-2">Say each one out loud, then tick it!</p>`;
     } else {
-      const id = (ch.videoUrl.match(/[?&]v=([\w-]{6,})/) || [])[1];
-      body = `<div class="text-6xl mb-2">🎬</div><h3 class="text-2xl font-extrabold kid-title mb-3">Watch: ${esc(ch.videoTitle)}</h3>
-        ${id ? `<div class="aspect-video rounded-xl overflow-hidden border border-slate-200 mb-3"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(ch.videoTitle)}" allowfullscreen loading="lazy"></iframe></div>` : ''}
-        <a class="text-indigo-600 underline" href="${esc(ch.videoUrl)}" target="_blank" rel="noopener">Open video in YouTube</a>`;
+      const id = (ch.videoUrl.match(/[?&]v=([\w-]{11})/) || [])[1];
+      body = `<div class="text-6xl mb-2" aria-hidden="true">▶</div><h3 class="text-2xl font-extrabold kid-title mb-3">Optional video: ${esc(ch.videoTitle)}</h3>
+        <p>Ask a grown-up to preview this video with you. Loading it shares network information with YouTube. Skip it and finish reading whenever you like.</p>
+        ${id ? `<button type="button" id="sc-video-load" data-video="${esc(id)}" class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">Load video with a grown-up</button><div id="sc-video-player"></div>` : ''}
+        <p><a class="text-indigo-600 underline" href="${esc(ch.videoUrl)}" target="_blank" rel="noopener noreferrer">Open optional video in YouTube</a></p>`;
     }
     mount.innerHTML = `<section class="sc-reading${menuOpen?' sc-reader-menu-open':''}"><div class="sc-read-top sc-control-anchor"><div class="sc-reader-identity"><strong title="${esc(ch.title)}">Ch ${ch.number} · ${esc(ch.title)}</strong><span class="sc-page-count">Page ${i+1} of ${slides.length}</span></div>${scBar((i+1)/slides.length*100,'Story progress')}<div class="sc-read-actions sc-advance-controls"><button type="button" id="readerMenuBtn" class="sc-reader-menu" aria-expanded="${menuOpen}" aria-label="Show or hide Science navigation">${menuOpen?'Hide menu':'☰ Menu'}</button><button type="button" id="prevBtn" class="sc-read-prev" ${i===0?'disabled':''}>← Back</button><button type="button" id="nextBtn" class="sc-advance-button sc-read-next">${last?'Finish reading! 🎉':'Turn page →'}</button></div></div>${s.kind==='concept'?body:'<div class="sc-panel">'+body+'</div>'}</section>`;
     const reader=mount.querySelector('.sc-reading'), readerMenu=mount.querySelector('#readerMenuBtn');
@@ -90,6 +91,14 @@ function mountLearn(mount, ch, onDone) {
     }
     readerMenu.addEventListener('click',()=>setReadingMenu(!menuOpen));
     stopDock = scKeepControlsVisible(mount.querySelector('.sc-read-top'), mount.querySelector('.sc-read-actions'));
+    if(s.kind==='video'){
+      const load=mount.querySelector('#sc-video-load'),holder=mount.querySelector('#sc-video-player');
+      if(load&&holder)load.onclick=()=>{
+        if(!(window.missionConfirmExternalMedia?.("YouTube")??confirm("Ask a grown-up before watching videos on YouTube. Continue?")))return;
+        const player=document.createElement('iframe');player.className='w-full h-full';player.title=ch.videoTitle;player.allowFullscreen=true;player.referrerPolicy='strict-origin-when-cross-origin';player.src='https://www.youtube-nocookie.com/embed/'+load.dataset.video+'?autoplay=0';
+        holder.className='aspect-video rounded-xl overflow-hidden border border-slate-200 mb-3';holder.replaceChildren(player);load.hidden=true;
+      };
+    }
     if (s.kind === 'recall') mountRecall(document.getElementById('recallBox'), ch);
     const hear = document.getElementById('hearBtn');
     if (hear) hear.addEventListener('click', () => speakText(s.heading + '. ' + s.text));

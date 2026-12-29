@@ -35,3 +35,37 @@
 .mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{border-inline-start:4px solid var(--world-accent);background:color-mix(in srgb,var(--card) 94%,var(--world-accent))}
 .mission-dashboard:not(.pace-parent-mode) .dash-worlds .world:hover{background:color-mix(in srgb,var(--card) 84%,var(--world-accent))}
 @media(min-width:1000px){.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{min-height:94px;padding:18px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{width:48px;height:48px;font-size:2rem}.mission-dashboard:not(.pace-parent-mode) #dashboard-mascot{height:126px}}
+/* Compact study clock at narrow handset widths. Keep every action visible and
+   the buttons at least 44px tall; only explanatory copy wraps. */
+@media (max-width:375px){
+  #pace-session:not([hidden]){
+    display:grid;grid-template-columns:28px minmax(0,1fr) repeat(3,auto);
+    gap:3px;padding:3px 4px;
+  }
+  #pace-session .pace-ring{width:28px;height:28px;padding:3px}
+  #pace-session .pace-ring span{font-size:17px}
+  #pace-session .pace-session-text{min-width:0;line-height:1.1}
+  #pace-session .pace-session-text strong{font-size:10px}
+  #pace-session .pace-session-text small{font-size:9px}
+  #pace-session button{font-size:10px;line-height:1.1;min-width:44px;min-height:44px;padding:4px;white-space:normal}
+  #pace-session #pace-break-copy:not([hidden]){grid-column:1/-1}
+}
+/* Touch-size follow-up. The logo link is an independent tap target; the
+   checkbox's entire associated label acts as its target (not only its glyph). */
+@media(max-width:1100px){
+  #top-bar #brand{min-height:44px;display:inline-flex;align-items:center}
+  .account-adult{min-height:44px;cursor:pointer}
+}
+/* Keep an 8px edge gap between the three adjacent study-clock actions and
+   outer navigation buttons on narrow phones. The caption remains compact. */
+@media(max-width:375px){
+  #top-bar[data-lesson-focus] .header-inner{column-gap:8px!important}
+  #pace-session #pace-break,#pace-session #pace-done{margin-inline-start:5px}
+}
+@media(max-width:1100px){
+  #login a[href="privacy.html"]{display:inline-flex;align-items:center;min-height:44px}
+}
+/* Tablet-only spacing for the study-clock actions. */
+@media(min-width:768px) and (max-width:1439px){
+  #pace-session{gap:8px}
+}

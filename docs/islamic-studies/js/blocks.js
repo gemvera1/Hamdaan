@@ -13,7 +13,7 @@ function bkDraw(box) {
   const have = Math.floor(S.xp / 10), used = Object.values(S.worlds).reduce((t, w) => t + Object.keys(w).length, 0);
   box.innerHTML = `<h2>🧱 What will you build today?</h2><div class="bk-pick">${bkToday().map(k => `<button type="button" data-site="${k}" aria-pressed="${k === bkSite}">${BUILDS[k][0]} ${BUILDS[k][1]}</button>`).join('')}</div><p class="lead">${BUILDS[bkSite][2]}</p><p>Blocks left: <b>${Math.max(0, have - used)}</b>. Learn and do good deeds to earn more.</p>
   <div class="bk-pick">${Object.keys(BK).map(k => `<button type="button" data-k="${k}" aria-pressed="${k === bkPick}"><i class="bk-${k}"></i>${BK[k]}</button>`).join('')}</div>
-  <div class="bk-grid">${Array.from({ length: 80 }, (_, i) => `<button type="button" data-i="${i}" class="${S.world[i] ? 'bk-' + S.world[i] : ''}" aria-label="Row ${(i / 10 | 0) + 1}, column ${i % 10 + 1}, ${BK[S.world[i]] || 'empty'}"></button>`).join('')}</div>
+  <div class="bk-grid">${Array.from({ length: 80 }, (_, i) => `<button type="button" data-i="${i}" class="${Object.hasOwn(BK,S.world[i]) ? 'bk-' + S.world[i] : ''}" aria-label="Row ${(i / 10 | 0) + 1}, column ${i % 10 + 1}, ${Object.hasOwn(BK,S.world[i]) ? BK[S.world[i]] : 'empty'}"></button>`).join('')}</div>
   <p class="muted">Tap a space to place a block. Tap the block again to take it back.</p>
   <button type="button" class="btn alt sm" data-look>Block look: ${S.blocky ? 'on' : 'off'}</button>`;
   box.onclick = e => {

@@ -138,7 +138,7 @@ WG.renderLessonPills = function () {
         btn.className = active
             ? 'px-3 py-1.5 rounded-xl text-xs font-display font-extrabold whitespace-nowrap bg-garden-600 text-white shadow-sm transition-all'
             : 'px-3 py-1.5 rounded-xl text-xs font-display font-extrabold whitespace-nowrap bg-white text-slate-600 border border-cream-200 hover:bg-cream-100 transition-all';
-        btn.innerHTML = `<span class="mr-1">${lesson.icon}</span><span class="urdu-text">${lesson.urduTitle}</span>`;
+        btn.innerHTML = `<span class="mr-1">${lesson.icon}</span><span lang="ur" class="urdu-text">${lesson.urduTitle}</span>`;
         btn.onclick = () => {
             if (WG.currentTab === 'poem' && lesson.id !== 'all') {
                 window.selectReadingChapter(lesson.id);
@@ -166,7 +166,7 @@ WG.renderLessonPills = function () {
 WG.updateLessonContextLabels = function () {
     const lesson = WG.getActiveLessonObj();
     const badge = document.getElementById('garden-lesson-badge');
-    if (badge) badge.innerHTML = `<span>${lesson.icon}</span> <span class="urdu-text">${lesson.urduTitle}</span>`;
+    if (badge) badge.innerHTML = `<span>${lesson.icon}</span> <span lang="ur" class="urdu-text">${lesson.urduTitle}</span>`;
     const subtitle = document.getElementById('garden-subtitle');
     if (subtitle) subtitle.textContent = lesson.id === 'all'
         ? 'Plant new high-frequency seeds and water thirsty sprouts so they grow into blooming flowers.'

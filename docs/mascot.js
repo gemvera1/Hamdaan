@@ -34,6 +34,8 @@ const looks = {
     "nervous","shades","crossed","tongue","dance","jump","confused","sad","dizzy","tease","smirk",
     "beggar","pro2","master","legend"].filter(pose => pose !== "curious")
 };
+// Casual pokes show ordinary expressions only; ranks and special reactions have explicit triggers.
+const casualPoses = ["happy","reading","thinking","proud","party","wow","calm","sleepy","curious","strong","yum","write","puzzled","shades","crossed","dance","jump","smirk","tease","pakistan"];
 const alternates = {
   curious:"thinking",strong:"proud",pro:"proud",pro2:"proud",master:"party",legend:"party",
   jump:"party",dance:"party",shades:"proud",crossed:"proud",forgive:"calm",write:"reading",
@@ -119,13 +121,13 @@ export function bindMascot(frame, assets) {
     timer = setTimeout(() => {bubble.hidden = true;},3200);
   }
   function tap() {
-    const options = looks[selector.value];
+    const options = looks[selector.value].filter(pose => casualPoses.includes(pose));
     const now = Date.now();
     quick = now - lastTap < 1500 ? quick + 1 : 1;
     lastTap = now; taps++;
     if (selector.value === 'sunflower') {
-      if (quick >= 6) { pose(quick >= 10 ? 'rage' : 'angry', 'Whoa, tickles! Give me a moment!'); return; }
-      if (quick === 5 || taps % 5 === 0) { pose('noob', 'Hehe, cheeky noob! Just teasing!'); return; }
+      if (quick >= 6) { pose(quick >= 10 ? 'rage' : 'angry', 'A big pretend expression! Take a break whenever you need.'); return; }
+      if (quick === 5 || taps % 5 === 0) { pose('noob', 'Silly Noob pose! Everyone starts somewhere.'); return; }
     }
     const next = options[turn++ % options.length];
     pose(next,words[next] || next.charAt(0).toUpperCase() + next.slice(1) + "!");

@@ -7,9 +7,11 @@ let canvas, ctx, bits = [], running = false;
 
 // Own confetti, so it also works offline
 window.confetti = function (o = {}) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!canvas) {
     canvas = document.createElement('canvas');
     canvas.className = 'confetti-layer';
+    canvas.setAttribute('aria-hidden','true');
     document.body.appendChild(canvas);
     ctx = canvas.getContext('2d');
   }
@@ -54,25 +56,31 @@ function blast() {
 }
 
 const CHEERS = ['dance', 'jump', 'jet', 'pro', 'clown', 'master', 'cool', 'kind', 'gem'];
-let turn = 0, box = null;
+let turn = 0, box = null, cheerReturn = null;
 const waiting = [];
 function next() {
   if (box || !waiting.length) return;
   const { title, text, img } = waiting.shift();
+  if (!cheerReturn) cheerReturn = document.activeElement;
   box = document.createElement('div');
   box.className = 'cheer';
   box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', title);
   box.innerHTML = `<h2></h2><img src="${img}" alt="Plant friend celebrating"><p></p><button type="button">Continue ➜</button>`;
   box.querySelector('h2').textContent = title;
   box.querySelector('p').textContent = text;
   const btn = box.querySelector('button');
-  // a short pause so an excited tap does not skip the party
-  btn.disabled = true;
-  setTimeout(() => { btn.disabled = false; btn.focus(); }, 900);
-  btn.onclick = () => { box.remove(); box = null; next(); };
+  const close = () => {
+    box.remove(); box = null;
+    if (waiting.length) next();
+    else {const target=cheerReturn?.isConnected && !cheerReturn.disabled ? cheerReturn : document.querySelector('#feedback-area button:not(:disabled)');cheerReturn=null;target?.focus({preventScroll:true});}
+  };
+  btn.onclick = close;
+  box.addEventListener('keydown', e => { if(e.key==='Escape'){e.preventDefault();close();} else if(e.key==='Tab'){e.preventDefault();btn.focus();} });
   document.body.appendChild(box);
-  blast();
+  btn.focus();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) blast();
 }
 W.celebrate = function (title, text = 'شاباش! You did it!', img) {
   waiting.push({ title, text, img: img || `img/cheer-${CHEERS[turn++ % CHEERS.length]}.webp` });

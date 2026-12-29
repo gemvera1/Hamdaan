@@ -9,7 +9,7 @@ applyHide();
 
 /* ---- time limit and quiet hours (set by parent) ---- */
 const mins = t => Math.round((S.time[t] || 0) / 60);
-setInterval(() => { if (document.hidden || Date.now() - wbLast > 60000) return; const t = today(); S.time[t] = (S.time[t] || 0) + 30; save(); lockCheck(); }, 30000); setTimeout(lockCheck, 1500);
+setInterval(() => { if (document.hidden || window.missionStudyPaused || Date.now() - wbLast > 60000) return; const t = today(); S.time[t] = (S.time[t] || 0) + 30; save(); lockCheck(); }, 30000); setTimeout(lockCheck, 1500);
 function lockCheck() {
   if ($('#pLock') || (pOK && location.hash.startsWith('#/parent')) || !S.pin) return;
   const t = today(), lim = S.plimit ? (S.plimit + (S.extra[t] || 0)) * 60 : 0, q = S.quiet && S.quiet.split('-').map(Number); let why = '';
@@ -89,9 +89,9 @@ function pData(m) {
   <section class="card"><h2>🔑 Security</h2><div class="row"><button class="btn alt sm" id="cp">Change PIN</button></div><p class="muted">The PIN is stored on this device. It keeps children out of Parent Mode but is not bank-level security.</p></section>
   <section class="card"><h2>🧹 Reset</h2><p class="muted">Erase your child’s progress but keep your PIN and settings.</p><div class="row"><button class="btn alt sm" id="rp">Reset progress…</button></div><div id="rc"></div></section>`;
   $('#ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'noorquest-backup-' + today() + '.json'; a.click(); };
-  $('#im').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (typeof o !== 'object' || o.xp == null) throw 0; localStorage.setItem(KEY, JSON.stringify(o)); location.reload(); } catch (x) { showBanner('That file is not an Islamic Studies backup'); } }); };
+  $('#im').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if(f.size > 10e6) throw Error('Backup too large'); const next = normalizeNoorState(JSON.parse(await f.text()), true); if(!confirm('Replace the current local Islamic Studies progress with this backup?')) return; replaceNoorStorage(next); location.reload(); } catch { showBanner('That file is not a valid Islamic Studies backup. Current progress is unchanged.'); } finally { e.target.value = ''; } };
   $('#cp').onclick = () => { S.pin = ''; save(); pOK = false; viewParent(); };
-  $('#rp').onclick = () => { $('#rc').innerHTML = `<p>Erase all XP, stars, badges and traits?</p><div class="row"><button class="btn sm" id="y">Yes, reset</button><button class="btn alt sm" id="n">Keep</button></div>`; $('#n').onclick = () => $('#rc').innerHTML = ''; $('#y').onclick = () => { const keep = {}; ['pin', 'rec', 'plimit', 'quiet', 'hide', 'brk', 'goal', 'name', 'fs', 'accent', 'sound'].forEach(k => keep[k] = S[k]); localStorage.setItem(KEY, JSON.stringify(keep)); location.hash = '#/'; location.reload(); }; };
+  $('#rp').onclick = () => { $('#rc').innerHTML = `<p>Erase all XP, stars, badges and traits?</p><div class="row"><button class="btn sm" id="y">Yes, reset</button><button class="btn alt sm" id="n">Keep</button></div>`; $('#n').onclick = () => $('#rc').innerHTML = ''; $('#y').onclick = () => { const keep = {}; ['pin', 'rec', 'plimit', 'quiet', 'hide', 'brk', 'goal', 'name', 'fs', 'accent', 'sound'].forEach(k => keep[k] = S[k]); replaceNoorStorage(keep); location.hash = '#/'; location.reload(); }; };
 }
 
 /* ---- child Home: parent message, task, suggested hero ---- */
