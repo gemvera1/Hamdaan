@@ -1,10 +1,10 @@
-import {bindPace} from "./pace.js?v=1";
+import {bindPace} from "./pace.js?v=2";
 import {bindNavigation} from "./navigation.js?v=5";
 import {bindTheme} from "./theme.js?v=2";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=7";
 import {bindStudyTime,localDay} from "./study-time.js?v=5";
 
-export function startPreview(subjects,{guest=false}={}) {
+export function startPreview(subjects,{guest=false,parentAllowed=false}={}) {
   const get = id => document.getElementById(id);
   const frame = get("subject-frame");
   const theme = bindTheme(frame);
@@ -12,9 +12,14 @@ export function startPreview(subjects,{guest=false}={}) {
   const title = get("launchTitle");
   const status = get("status");
   const report = get("parent-report");
+  const allowParent = !guest && parentAllowed === true;
+  const subjectHeading = get("dash-subject-heading");
+  let parentOpen = false;
+  const cards = new Map();
   let active;
-  const pace = bindPace(subjects,frame,open,home);
+  const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView});
   const navigation = bindNavigation(subjects,open,home);
+  if(guest)get("brand").href="?guest=1";
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
     canOpen: id => active?.id === id,
@@ -47,46 +52,49 @@ export function startPreview(subjects,{guest=false}={}) {
     active=undefined;
     theme.show();clock.show();pace.home();frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
-    report.hidden=false;title.textContent=guest?"Welcome, learner!":"Welcome, Hamdaan!";
-    get("learner-prompt").textContent=guest?"Guest mode · your learning progress is separate and saved on this browser.":`Your learning journey across all ${subjects.length} subjects.`;
+    title.textContent=guest?"Ready to learn?":"Hi, Hamdaan!";
+    get("learner-prompt").textContent="Pick a subject and let's go!";
     get("learner-prompt").hidden=false;get("worlds").hidden=false;
     const last=subjects.find(subject=>subject.id===localStorage.getItem("mission.preview.last"));
     get("continue").hidden=!last;
     if(last){get("continue").textContent="Continue "+last.name+" →";get("continue").onclick=()=>open(last);}
     status.textContent="";
-    renderReport();navigation.show();
+    renderChild();navigation.show();
     window.scrollTo({top:0,behavior:"instant"});
   }
-  function showReport() {
-    pace.showParent();report.hidden=false;renderReport();get("reportDay").scrollIntoView({block:"start",behavior:"smooth"});
+  function setParentView(open) {
+    parentOpen=allowParent && open;
+    subjectHeading.textContent=parentOpen?"Subject results":"All subjects";
+    if(parentOpen){report.hidden=false;renderReport();}
+    else {report.hidden=true;restoreCards();renderChild(); for(const id of ["report","overview-metrics","weekly-chart","day-breakdown"])get(id)?.replaceChildren();}
+  }
+  function renderChild() {
+    const chosen=get("mission-mascot").value;
+    get("dashboard-mascot").src=({red:"islamic-studies/img/mascot/happy.webp",green:"urdu/img/happy.webp",sunflower:"sunflower/happy.webp"})[chosen]||"urdu/img/happy.webp";
+  }
+  function restoreCards() {
+    for(const [link,template] of cards){link.replaceChildren(...Array.from(template.childNodes,n=>n.cloneNode(true)));link.style.removeProperty("--subject-color");link.style.removeProperty("--subject-wash");}
   }
   function renderReport() {
+    if(!allowParent||!parentOpen)return;
     const day=get("reportDay").value||localDay();
     renderMissionDashboard(subjects,day);
   }
   for (const [index,subject] of subjects.entries()) {
     const link = get("setup").querySelectorAll("a.world")[index].cloneNode(true);
-    link.href = "./" + subject.folder + "/";
-    const heading = link.querySelector(".world-heading");
+    link.href = "./" + subject.folder + "/" + (guest?"?guest=1":"");
     link.dataset.subject=subject.id;
-    const label = document.createElement("span");
-    label.className = "world-label";
-    const detail = document.createElement("small");
-    detail.id = "progress-"+subject.id;
-    detail.className = "world-progress";
-    label.append(heading.querySelector("strong"),detail);
-    heading.append(label);
+    cards.set(link,link.cloneNode(true));
     link.onclick = event => {event.preventDefault();open(subject);};
     get("worlds").append(link);
   }
-  const toggle = document.createElement("button");
-  toggle.type = "button";toggle.textContent="Results";
-  toggle.onclick = showReport;
-  get("top-bar").querySelector(".header-inner").append(toggle);
-  const observer = new MutationObserver(() => {toggle.hidden = !get("lesson").hidden;});
-  observer.observe(get("lesson"),{attributes:true,attributeFilter:["hidden"]});
-  get("reportDay").onchange = renderReport;
-  get("mission-mascot").addEventListener("change",()=>{if(!get("dashboard").hidden)renderReport()});
+  if(allowParent){
+    get("reportDay").onchange=renderReport;
+  }else{
+    document.querySelector(".dash-overview").remove();
+    document.querySelector(".dash-results").remove();
+  }
+  get("mission-mascot").addEventListener("change",()=>{if(!get("dashboard").hidden){renderChild();renderReport();}});
   get("setup").hidden = true;
   home();
 }

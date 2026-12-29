@@ -3,3 +3,35 @@
 @media(max-width:900px){.pace-grid{grid-template-columns:1fr 1fr}.dash-worlds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pace-grid,.pace-parent-grid{grid-template-columns:1fr}.pace-card{padding:13px}.pace-card h2{font-size:1.28rem}.pace-session{gap:4px;padding:4px}.pace-ring{width:38px;height:38px;flex-basis:38px}.pace-session-text{flex:1 1 74px}.pace-session-text strong{font-size:.7rem}.pace-session-text small{font-size:.58rem}.pace-session button{font-size:.7rem;padding:4px 6px}.pace-choices #pace-picks{gap:6px}}
 @media(prefers-reduced-motion:reduce){.pace-fill,.pace-friend{transition:none}.pace-celebrate .pace-star{animation:none}}
+
+/* Learner home: choices only; detailed reports are in the signed-in parent view. */
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:14px;gap:10px}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world-heading{gap:10px;min-width:0}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world-heading strong{font-size:clamp(.88rem,2vw,1.12rem);line-height:1.25}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{font-size:1.8rem;flex:none}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds{margin-top:7px}
+.mission-dashboard:not(.pace-parent-mode) .dash-hero{min-height:116px;padding-block:10px}
+.mission-dashboard:not(.pace-parent-mode) #dashboard-mascot{height:110px}
+.mission-dashboard:not(.pace-parent-mode) .dash-date{display:none}
+.pace-choices{gap:6px}
+.pace-choices h2,.pace-journey h2{margin:0;font-size:1.25rem}
+.pace-choices p,.pace-journey p{margin:0}
+.pace-subject{min-height:56px;font-size:1rem;font-weight:700}
+.pace-journey{gap:4px}.pace-track{height:83px;margin-top:4px}
+.pace-parent-entry{display:flex;justify-content:flex-end;padding:4px 0}
+#pace-parent-open{font-size:.8rem;background:transparent;color:var(--muted);min-height:44px}
+.pace-parent-mode .pace-parent-entry{display:none}
+@media(max-width:620px){.mission-dashboard:not(.pace-parent-mode) .dash-hero{grid-template-columns:1fr 84px;min-height:95px;padding:10px 12px}.mission-dashboard:not(.pace-parent-mode) #dashboard-mascot{height:84px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{min-height:66px;padding:8px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{font-size:1.4rem}.pace-grid{gap:9px}.pace-track{height:67px}.pace-friend{width:52px;height:52px}.pace-card{padding:12px}.mission-dashboard{gap:12px}}
+
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{flex-direction:row;min-height:76px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .launch-arrow{flex:none;font-size:1.05rem}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{width:40px;height:40px}
+@media(max-width:620px){.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{min-height:65px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world-heading{gap:6px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{width:31px;height:31px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .launch-arrow{font-size:.9rem}}
+/* Subject worlds retain distinct, easy-to-recognise accents. */
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="islamic"]{--world-accent:#15916e}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="urdu"]{--world-accent:#79952a}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="math"]{--world-accent:#546ccd}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="pakistan"]{--world-accent:#28846f}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="science"]{--world-accent:#ac6934}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds [data-subject="english"]{--world-accent:#9964bb}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{border-inline-start:4px solid var(--world-accent);background:color-mix(in srgb,var(--card) 94%,var(--world-accent))}
+.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world:hover{background:color-mix(in srgb,var(--card) 84%,var(--world-accent))}
+@media(min-width:1000px){.mission-dashboard:not(.pace-parent-mode) .dash-worlds .world{min-height:94px;padding:18px}.mission-dashboard:not(.pace-parent-mode) .dash-worlds .icon{width:48px;height:48px;font-size:2rem}.mission-dashboard:not(.pace-parent-mode) #dashboard-mascot{height:126px}}

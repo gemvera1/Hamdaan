@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="en">
-<head><script src="guest-storage.js?v=1"></script>
+<head><style>
+#experience{width:100%;border:0;border-radius:24px;display:block;height:800px}
+#dashboard.alt:not(.pace-parent-mode)>:is(.dash-hero,.dash-subjects,#pace-today),#dashboard.pace-parent-mode #experience{display:none!important}
+#experience-control{display:grid;gap:8px;margin:14px 0}#experience-control select{padding:12px;font:inherit;border-radius:12px;background:var(--card);color:var(--ink)}
+</style><script src="guest-storage.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f7f5">
 <title>Hamdaan’s Mission Control</title>
 <link rel="stylesheet" href="mission.css?v=9">
-<link rel="stylesheet" href="theme-contrast.css?v=1"><link rel="stylesheet" href="pace.css?v=1"></head>
+<link rel="stylesheet" href="theme-contrast.css?v=1"><link rel="stylesheet" href="pace.css?v=2"></head>
 <body>
 <header id="top-bar">
   <div class="header-inner">
@@ -75,9 +79,9 @@
       <p id="learner-prompt">Your learning journey across all six subjects.</p><button id="continue" type="button" hidden>Continue learning →</button></div>
     <img id="dashboard-mascot" src="urdu/img/happy.webp" alt="Your learning companion">
   </div>
-  <section class="dash-overview" aria-label="Learning overview"><div id="overview-metrics" class="dash-metrics"></div></section>
-  <section class="dash-subjects" aria-labelledby="dash-subject-heading"><div class="dash-section-title"><h2 id="dash-subject-heading">My subjects</h2><span>Saved learning results</span></div><div class="worlds dash-worlds" id="worlds"></div></section>
-  <section class="dash-results" aria-label="Learning results"><div class="dash-section-title"><h2>Learning results</h2><label class="dash-date-picker" for="reportDay">View day <input id="reportDay" type="date"></label></div>
+  <section class="dash-overview" hidden aria-label="Learning overview"><div id="overview-metrics" class="dash-metrics"></div></section>
+  <section class="dash-subjects" aria-labelledby="dash-subject-heading"><div class="dash-section-title"><h2 id="dash-subject-heading">All subjects</h2></div><div class="worlds dash-worlds" id="worlds"></div></section>
+  <section class="dash-results" hidden aria-label="Learning results"><div class="dash-section-title"><h2>Learning results</h2><label class="dash-date-picker" for="reportDay">View day <input id="reportDay" type="date"></label></div>
     <div class="dash-insights"><section class="dash-panel"><h3>Study over the last 7 days</h3><div id="weekly-chart"></div></section><section class="dash-panel"><h3>Study by subject</h3><div id="day-breakdown"></div></section></div>
     <section class="dash-panel" id="parent-report"><div class="dash-section-title"><h3>Activity details</h3><span id="report-date-label"></span></div><div id="report" aria-live="polite"></div><p class="muted dash-storage-note">Results reflect saved progress in this browser and recorded learning activity; unrecorded work is not estimated.</p></section>
   </section>
@@ -88,7 +92,7 @@
 </main>
 <script>window.WG = {};</script>
 <script src="firebase-web.js"></script>
-<script type="module" src="hosted.js?v=20"></script>
+<script type="module" src="hosted.js?v=23"></script>
 </body>
 </html>
 
