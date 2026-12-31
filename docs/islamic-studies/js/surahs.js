@@ -78,7 +78,7 @@ function viewSurah(n) {
   const pa=el('pa'), ps=el('ps'), finish=el('sr-finish'), rec=el('rec'), spd=el('spd'), repeat=el('rep'), follow=el('sr-follow');
   const st = t => { el('st').textContent = t; };
   const scrollPlayer = () => window.scrollTo({top:0,behavior:'auto'});
-  const setOffset = () => root.style.setProperty('--sr-top', (document.querySelector('.top')?.getBoundingClientRect().height || 0)+'px');
+  const setOffset = () => { const header=document.querySelector('.top'); const offset=header?header.getBoundingClientRect().height+(parseFloat(getComputedStyle(header).top)||0):0;root.style.setProperty('--sr-top',offset+'px'); };
   setOffset(); const observer = typeof ResizeObserver==='function' ? new ResizeObserver(setOffset) : null;
   if (observer && document.querySelector('.top')) observer.observe(document.querySelector('.top'));
   window.addEventListener('resize',setOffset);
