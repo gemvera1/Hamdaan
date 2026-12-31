@@ -1,0 +1,45 @@
+/* Quran recitation reader: responsive, persistent transport and quiet study tools. */
+#app .surah-reader{--sr-top:0px;min-width:0}
+#app .sr-title{display:flex;align-items:center;gap:18px;padding:12px 16px}
+#app .sr-title h1{margin:0;font-size:clamp(1.18rem,3vw,1.8rem);line-height:1.3}
+#app .sr-title p{margin:4px 0 0;font-size:.88rem}
+#app .sr-title .arname{font-size:clamp(2rem,5vw,2.6rem);flex:none}
+#app .sr-dock{position:sticky;top:var(--sr-top);z-index:25;padding:10px 12px;box-shadow:0 4px 14px #0002;display:grid;gap:7px;background:var(--card)}
+#app .sr-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:stretch}
+#app .sr-dock .btn,#app .sr-bottom .btn{min-height:44px;padding:6px 11px;line-height:1.2;font-size:.9rem;white-space:nowrap}
+#app .sr-nav select,#app .sr-options select{min-width:0;width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:9px;padding:5px}
+#app .sr-nav select{font-size:.92rem;font-weight:600;text-align:center;text-overflow:ellipsis}
+#app .sr-status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;line-height:1.3}
+#app .sr-status #sr-count{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
+#app .sr-dock progress{width:100%;height:8px;accent-color:var(--acc);border:0;border-radius:6px;background:var(--soft);overflow:hidden}
+#app .sr-dock progress::-webkit-progress-bar{background:var(--soft)}#app .sr-dock progress::-webkit-progress-value{background:var(--acc)}
+#app .sr-transport{display:grid;grid-template-columns:48px minmax(0,1fr) 48px 48px;gap:6px}
+#app .sr-transport .btn{font-size:1rem;padding:5px 8px}
+#app .sr-finish{background:var(--accsoft);color:var(--ink);border:2px solid var(--acc);padding:14px}
+#app .sr-finish[hidden]{display:none}
+#app .sr-finish h2,#app .sr-finish p{margin:0 0 8px}
+#app .sr-finish-actions,#app .sr-tools,#app .sr-bottom{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#app .sr-finish-actions .btn{flex:1;min-height:44px;text-align:center;white-space:normal}
+#app .sr-settings{padding:10px 14px}
+#app .sr-settings summary{font-weight:600;cursor:pointer;min-height:44px;display:list-item;padding:8px 0}
+#app .sr-options{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));margin:4px 0 10px}
+#app .sr-options label{display:grid;gap:4px;font-size:.85rem}
+#app .sr-follow{display:flex;gap:6px;align-items:center;min-height:44px}
+#app .sr-follow input{width:20px;height:20px;accent-color:var(--acc)}
+#app .sr-ayahs{padding:10px;gap:10px}
+#app .sr-ayahs .ayah{min-height:66px;border:2px solid var(--line);gap:9px;padding:10px}
+#app .sr-ayahs .ayah .ar{font-size:clamp(1.65rem,4.6vw,2.2rem);min-width:0;overflow-wrap:anywhere}
+#app .sr-ayahs .ayah.now{border-color:var(--acc);background:var(--accsoft);color:var(--ink);box-shadow:inset 4px 0 0 var(--acc)}
+#app .sr-verse-play{flex:none;font-size:1rem;color:var(--ink2)}
+#app .sr-ayahs .ayah.bism{cursor:pointer}
+#app .sr-ayahs .ayah.bism .ar{text-align:center}
+#app .sr-bottom{justify-content:center;margin:14px 0}
+#app .surah-reader :is(button,a,select,summary):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media(max-width:480px){
+#app .sr-title{gap:8px;padding:9px 10px}#app .sr-title .arname{font-size:1.7rem}
+#app .sr-dock{padding:8px;gap:6px}#app .sr-nav{gap:4px}#app .sr-nav .btn{font-size:.77rem;padding:4px 6px}#app .sr-nav select{font-size:.8rem;padding:3px}
+#app .sr-transport{grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:4px}
+#app .sr-transport .btn{font-size:.92rem}#app .sr-options{grid-template-columns:1fr 1fr}#app .sr-options label:first-child{grid-column:1/-1}
+#app .sr-ayahs{padding:6px}#app .sr-ayahs .ayah{padding:8px 6px;gap:5px}#app .sr-ayahs .vn{width:29px;height:29px}
+}
+@media(max-height:420px) and (orientation:landscape){#app .sr-dock{position:relative;top:auto}}

@@ -13,9 +13,16 @@ function surahData(n) {
   const d = { n, name: e[1], ar: e[2], count: e[3], note: e[5], segs: null, tr: '' };
   if (e[4]) for (const code in NQ.LC) for (const [h, lines] of NQ.LC[code]) if (e[4].test(h) && lines[0] && lines[0].startsWith('AR:')) {
     const segs = lines[0].slice(3).split('۝').map(x => x.trim()).filter(Boolean);
-    d.bism = n !== 1 && /^بِسْمِ/.test(segs[0]); d.segs = d.bism ? segs.slice(1) : segs; d.tr = (lines[1] || '').replace(/^TR:/, '');
+    const includedBism = n !== 1 && /^بِسْمِ/.test(segs[0]); d.bism = n !== 1; d.segs = includedBism ? segs.slice(1) : segs; d.tr = (lines[1] || '').replace(/^TR:/, '');
     return d;
   }
+  // These short Surahs have no corresponding lesson text in the curriculum.
+  const short = {
+    112: ['قُلْ هُوَ اللَّهُ أَحَدٌ','اللَّهُ الصَّمَدُ','لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ'],
+    113: ['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','مِنْ شَرِّ مَا خَلَقَ','وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'],
+    114: ['قُلْ أَعُوذُ بِرَبِّ النَّاسِ','مَلِكِ النَّاسِ','إِلَٰهِ النَّاسِ','مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ','الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ','مِنَ الْجِنَّةِ وَالنَّاسِ']
+  };
+  if (short[n]) { d.segs = short[n]; d.bism = true; }
   return d;
 }
 const surahFor = head => { const e = SURAH_LIST.find(x => x[4] && x[4].test(head)); return e ? e[0] : null; };
@@ -27,41 +34,120 @@ function viewSurahs() {
 
 function viewSurah(n) {
   n = +n; const d = surahData(n); if (!d) return go('#/surahs');
+  if (window.__surahDispose) window.__surahDispose();
+  const index = SURAH_LIST.findIndex(s => s[0] === n), total = d.count;
+  const prev = SURAH_LIST[index - 1], next = SURAH_LIST[index + 1];
   const rec0 = RECITERS.some(r => r[0] === S.qari) ? S.qari : RECITERS[0][0];
-  const total = d.count; let cur = -1, mode = 'one', playing = false, rep = 1, repLeft = 1, hide = false;
-  const audio = new Audio(); audio.preload = 'auto'; let seq = [], seqI = 0;
+  const all = [...(d.bism ? [-1] : []), ...Array.from({length:total}, (_, i) => i)];
+  const audio = new Audio(); audio.preload = 'auto';
+  let seq = [], seqI = 0, cur = -99, mode = 'all', state = 'idle', rep = 1, repLeft = 1, completed = 0, request = 0, disposed = false, earned = false, hide = false, retryLoad = false;
+  const link = (s, dir) => s ? '<a class="btn alt" href="#/surah/'+s[0]+'" aria-label="'+(dir === 'prev' ? 'Previous' : 'Next')+' Surah: '+esc(s[1])+'">'+(dir === 'prev' ? '← Previous' : 'Next →')+'</a>' : '<a class="btn alt" href="#/surahs">'+(dir === 'prev' ? '← All Surahs' : 'All Surahs →')+'</a>';
   pageShell(`${crumbs([['Home', '#/'], ['Surahs', '#/surahs'], [esc(d.name)]])}
-  <section class="card pattern chhead"><div class="arname big" lang="ar">${d.ar}</div><div><h1>Surah ${esc(d.name)}</h1><p class="muted">${d.count} verses · ${esc(d.note)}</p></div></section>
-  <section class="card player"><div class="row"><button class="btn" id="pa">▶ Play whole Surah</button><button class="btn alt" id="ps" disabled>⏹ Stop</button></div>
-  <div class="row"><label class="lbl">Qari <select id="rec">${RECITERS.map(r => `<option value="${r[0]}" ${r[0] === rec0 ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></label>
-  <label class="lbl">Repeat each verse <select id="rep"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option></select></label>
-  <label class="lbl">Speed <select id="spd"><option value="1">Normal</option><option value=".8">Slow</option><option value=".65">Slower</option></select></label></div>
-  <div class="row">${d.segs ? '<button class="btn alt sm" id="hd">🙈 Hide text (memorise)</button><button class="btn alt sm" id="tr">🇬🇧 Show translation</button>' : ''}</div><p class="fb" id="st" aria-live="polite">Tap a verse to hear it, or play the whole Surah.</p></section>
-  ${d.tr ? `<div class="card hidden" id="trbox" dir="auto"><b>Translation</b><p>${esc(d.tr)}</p></div>` : ''}
-  <section class="card ayahs" id="ay">${d.bism ? `<div class="ayah bism" data-i="-1"><p class="ar" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</p></div>` : ''}
-  ${Array.from({ length: total }, (_, i) => `<button class="ayah" data-i="${i}" aria-label="Play verse ${i + 1}"><span class="vn">${i + 1}</span>${d.segs ? `<span class="ar" lang="ar" dir="rtl">${esc(d.segs[i] || '')}</span>` : `<span class="muted">Verse ${i + 1} — tap to listen &amp; repeat</span>`}</button>`).join('')}</section>`);
-  if (typeof SURAH_VID !== 'undefined' && SURAH_VID[n]) { const w = document.createElement('section'); w.innerHTML = `<h2 class="sec">🎬 Watch &amp; learn this Surah</h2><div class="vids">${SURAH_VID[n].map((id, k) => vidCard(id, `Surah ${d.name} video ${k + 1}`)).join('')}</div>`; app().appendChild(w); bindVids(w); }
-  const st = t => { $('#st').textContent = t; };
-  const rec = () => $('#rec').value, ay = i => (n === 1 ? i + 1 : i + 1); // verse numbers equal index+1 once bismillah is removed
-  const urlFor = i => i === -1 ? ayahUrl(rec(), 1, 1) : ayahUrl(rec(), n, n === 1 ? i + 1 : i + 1);
-  const mark = i => $$('.ayah', app()).forEach(b => b.classList.toggle('now', +b.dataset.i === i));
-  const stop = (msg) => { audio.pause(); playing = false; mark(-99); $('#ps').disabled = true; $('#pa').textContent = '▶ Play whole Surah'; if (msg) st(msg); };
-  const playSeq = () => {
-    if (seqI >= seq.length) { const full = mode === 'all'; stop(full ? 'MashaAllah! You listened to the whole Surah.' : 'Done.'); if (full) { addXp(8, `Listened to Surah ${d.name}`, 'listen:' + n); cheer('MashaAllah!'); } return; }
-    cur = seq[seqI]; mark(cur); const b = $(`.ayah[data-i="${cur}"]`); if (b) { b.classList.add('revealed'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    audio.src = urlFor(cur); audio.playbackRate = +$('#spd').value; playing = true; $('#ps').disabled = false;
-    st(cur === -1 ? 'Bismillah…' : `Verse ${cur + 1} of ${total}${rep > 1 ? ` · repeat ${rep - repLeft + 1}/${rep}` : ''}`);
-    audio.play().catch(() => stop('Could not play the audio. Check your internet connection and try again.'));
+  <div class="surah-reader" id="surah-reader">
+    <section class="card sr-title"><div class="arname big" lang="ar" dir="rtl">${d.ar}</div><div><h1>Surah ${esc(d.name)}</h1><p class="muted">${total} verses · Surah ${index+1} of ${SURAH_LIST.length}</p></div></section>
+    <section class="card sr-dock" aria-label="Recitation controls">
+      <div class="sr-nav">${link(prev,'prev')}<select id="sr-choose" aria-label="Choose a Surah">${SURAH_LIST.map(s=>'<option value="'+s[0]+'" '+(s[0]===n?'selected':'')+'>'+esc(s[1])+'</option>').join('')}</select>${link(next,'next')}</div>
+      <div class="sr-status"><span id="st" role="status" aria-live="polite">Ready to listen</span><span id="sr-count">0 / ${total}</span></div>
+      <progress id="sr-progress" value="0" max="${total}" aria-label="Verses completed"></progress>
+      <div class="sr-transport">
+        <button class="btn alt" id="sr-back" aria-label="Previous verse" disabled>⏮</button>
+        <button class="btn sr-play" id="pa">▶ Play Surah</button>
+        <button class="btn alt" id="sr-forward" aria-label="Next verse">⏭</button>
+        <button class="btn alt" id="ps" aria-label="Stop and reset" disabled>⏹</button>
+      </div>
+    </section>
+    <section class="card sr-finish" id="sr-finish" hidden tabindex="-1">
+      <h2 id="sr-finish-title">MashaAllah! Surah complete</h2><p id="sr-finish-note">You listened to all ${total} verses.</p>
+      <div class="sr-finish-actions"><button class="btn alt" id="sr-replay">↻ Listen again</button><a class="btn" href="${next?'#/surah/'+next[0]:'#/surahs'}">${next?'Next: '+esc(next[1])+' →':'Choose another Surah →'}</a></div>
+    </section>
+    <details class="card sr-settings"><summary>Learning tools &amp; reciter</summary>
+      <div class="sr-options">
+        <label>Qari<select id="rec">${RECITERS.map(r=>'<option value="'+r[0]+'" '+(r[0]===rec0?'selected':'')+'>'+esc(r[1])+'</option>').join('')}</select></label>
+        <label>Repeat each verse<select id="rep"><option value="1">1×</option><option value="3">3×</option><option value="5">5×</option></select></label>
+        <label>Speed<select id="spd"><option value="1">Normal</option><option value=".8">Slow</option><option value=".65">Slower</option></select></label>
+      </div>
+      <div class="sr-tools">${d.segs?'<button class="btn alt" id="hd" aria-pressed="false">Hide text</button>':''}${d.tr?'<button class="btn alt" id="tr" aria-expanded="false">Show translation</button>':''}<label class="sr-follow"><input type="checkbox" id="sr-follow" checked> Follow the verse</label></div>
+      <p class="muted">Tap any verse to listen and repeat. Recitation needs internet.</p>
+    </details>
+    ${d.tr?'<div class="card hidden" id="trbox" dir="auto"><b>Translation</b><p>'+esc(d.tr)+'</p></div>':''}
+    <section class="card ayahs sr-ayahs" id="ay" aria-label="Surah verses">${d.bism?'<button class="ayah bism" data-i="-1" aria-label="Listen to Bismillah"><span class="ar" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</span><span aria-hidden="true" class="sr-verse-play">▶</span></button>':''}
+    ${Array.from({length:total},(_,i)=>'<button class="ayah" data-i="'+i+'" aria-label="Listen to verse '+(i+1)+'"><span class="vn">'+(i+1)+'</span>'+(d.segs?'<span class="ar" lang="ar" dir="rtl">'+esc(d.segs[i]||'')+'</span>':'<span class="muted">Verse '+(i+1)+'</span>')+'<span aria-hidden="true" class="sr-verse-play">▶</span></button>').join('')}</section>
+    <div class="sr-bottom"><a class="btn alt" href="#/surahs">All Surahs</a><button class="btn alt" id="sr-top">↑ Back to player</button>${link(next,'next')}</div>
+  </div>`);
+  const root = $('#surah-reader'), el = id => root.querySelector('#'+id), verses = [...root.querySelectorAll('.ayah')];
+  const pa=el('pa'), ps=el('ps'), finish=el('sr-finish'), rec=el('rec'), spd=el('spd'), repeat=el('rep'), follow=el('sr-follow');
+  const st = t => { el('st').textContent = t; };
+  const scrollPlayer = () => window.scrollTo({top:0,behavior:'auto'});
+  const setOffset = () => root.style.setProperty('--sr-top', (document.querySelector('.top')?.getBoundingClientRect().height || 0)+'px');
+  setOffset(); const observer = typeof ResizeObserver==='function' ? new ResizeObserver(setOffset) : null;
+  if (observer && document.querySelector('.top')) observer.observe(document.querySelector('.top'));
+  window.addEventListener('resize',setOffset);
+  const label = () => cur===-1?'Bismillah':'Verse '+(cur+1)+' of '+total;
+  const update = () => {
+    const active = state==='playing'||state==='loading';
+    pa.textContent = active?'⏸ Pause':state==='paused'?'▶ Resume':state==='error'?'↻ Retry':state==='finished'?'↻ Play again':'▶ Play Surah';
+    ps.disabled=state==='idle'||state==='finished';
+    el('sr-back').disabled=cur<=0 && !(cur===0&&d.bism);
+    el('sr-forward').disabled=cur>=total-1;
+    el('sr-count').textContent=completed+' / '+total; el('sr-progress').value=completed;
+    verses.forEach(b=>{const on=+b.dataset.i===cur && state!=='idle' && state!=='finished' && state!=='verse-done';b.classList.toggle('now',on);if(on){b.setAttribute('aria-current','true');b.classList.add('revealed')}else b.removeAttribute('aria-current');b.querySelector('.sr-verse-play').textContent=on&&active?'⏸':'▶';});
   };
-  audio.onended = () => { if (repLeft > 1) { repLeft--; return playSeq(); } repLeft = rep; seqI++; playSeq(); };
-  audio.onerror = () => stop('Could not load the recitation. Check your internet connection and try again.');
-  const start = (list, m) => { audio.pause(); mode = m; seq = list; seqI = 0; rep = +$('#rep').value; repLeft = rep; S.qari = rec(); save(); playSeq(); };
-  $('#pa').onclick = () => { if (playing) return stop('Paused.'); start([...(d.bism || n === 1 ? [] : []), ...(d.bism ? [-1] : []), ...Array.from({ length: total }, (_, i) => i)], 'all'); $('#pa').textContent = '⏸ Pause'; };
-  $('#ps').onclick = () => stop('Stopped.');
-  $$('.ayah', app()).forEach(b => b.onclick = () => { sfx.click(); const i = +b.dataset.i; start([i], 'one'); });
-  $('#spd').onchange = () => { audio.playbackRate = +$('#spd').value; };
-  if ($('#hd')) $('#hd').onclick = () => { hide = !hide; $('#ay').classList.toggle('hide-text', hide); $$('.ayah', app()).forEach(b => b.classList.remove('revealed')); $('#hd').textContent = hide ? '👁 Show text' : '🙈 Hide text (memorise)'; st(hide ? 'Say each verse from memory, then tap it to hear and check.' : 'Text is visible again.'); };
-  if ($('#tr')) $('#tr').onclick = () => { const t = $('#trbox').classList.toggle('hidden'); $('#tr').textContent = t ? '🇬🇧 Show translation' : '🇬🇧 Hide translation'; };
-  window.__surahAudio = audio;
-  const prev = location.hash; addEventListener('hashchange', function once() { audio.pause(); removeEventListener('hashchange', once); });
+  const scrollVerse=()=>{
+    if(!follow.checked) return;
+    const b=verses.find(v=>+v.dataset.i===cur);if(!b)return;
+    const r=b.getBoundingClientRect(), dock=root.querySelector('.sr-dock').getBoundingClientRect(), nav=document.querySelector('.tabs');
+    const bottom=nav&&getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:window.innerHeight;
+    if(r.top<dock.bottom+12 || r.bottom>bottom-12) window.scrollBy({top:r.top-Math.max(dock.bottom+12, (dock.bottom+bottom-r.height)/2),behavior:'smooth'});
+  };
+  const urlFor=i=>i===-1?ayahUrl(rec.value,1,1):ayahUrl(rec.value,n,i+1);
+  const fail=(msg, reload=true)=>{ if(disposed||!['loading','playing'].includes(state)) return; request++;audio.pause();state='error';retryLoad=reload;st(msg);update(); };
+  const attempt=()=>{
+    const token=++request;state='loading';st('Loading '+label()+'…');update();
+    audio.playbackRate=+spd.value;
+    try { Promise.resolve(audio.play()).then(()=>{if(!disposed&&token===request&&state==='loading'){state='playing';st(label()+(rep>1?' · Repeat '+(rep-repLeft+1)+'/'+rep:''));update();}}).catch(()=>{if(!disposed&&token===request)fail('Audio could not play. Tap Retry.',!!audio.error);}); }
+    catch(e){if(token===request)fail('Audio could not play. Tap Retry.',true);}
+  };
+  const complete=()=>{
+    const full=mode==='all'&&completed===total, reachedEnd=cur===total-1;
+    request++;audio.pause();state=full?'finished':'verse-done';if(full)cur=-99;update();
+    if(full){el('sr-finish-title').textContent='MashaAllah! Surah complete';el('sr-finish-note').textContent='You listened to all '+total+' verses.';finish.hidden=false;st('Surah complete');if(!earned){earned=true;try{addXp(8,'Listened to Surah '+d.name,'listen:'+n);cheer('MashaAllah!');}catch(e){console.warn(e);}}scrollPlayer();try{finish.focus({preventScroll:true})}catch(e){}}
+    else if(reachedEnd){el('sr-finish-title').textContent='Last verse complete';el('sr-finish-note').textContent='Listen to the whole Surah or choose the next one.';finish.hidden=false;st('Last verse complete');scrollPlayer();}else st('Verse practice complete. Choose another verse or Play Surah.');
+  };
+  const playSeq=()=>{
+    if(disposed)return;
+    if(seqI>=seq.length){complete();return;}
+    cur=seq[seqI];retryLoad=false;audio.src=urlFor(cur);attempt();scrollVerse();
+  };
+  audio.onended=()=>{
+    if(disposed||!['playing','loading'].includes(state))return;
+    if(repLeft>1){repLeft--;try{audio.currentTime=0}catch(e){}attempt();return;}
+    if(cur>=0) completed++;
+    repLeft=rep;seqI++;playSeq();
+  };
+  audio.onerror=()=>fail('Could not load recitation. Check internet and tap Retry.');
+  audio.onwaiting=()=>{if(state==='playing')st('Buffering '+label()+'…')};
+  audio.onplaying=()=>{if(state==='playing'||state==='loading'){state='playing';st(label()+(rep>1?' · Repeat '+(rep-repLeft+1)+'/'+rep:''));update();}};
+  const saveRec=()=>{S.qari=rec.value;save();};
+  const start=(list,m)=>{
+    request++;audio.pause();finish.hidden=true;mode=m;seq=list;seqI=0;rep=+repeat.value;repLeft=rep;completed=0;saveRec();playSeq();
+  };
+  const pause=()=>{request++;audio.pause();state='paused';st('Paused · '+label());update();};
+  const reset=()=>{request++;audio.pause();audio.removeAttribute('src');audio.load();state='idle';cur=-99;completed=0;finish.hidden=true;st('Ready to listen');update();};
+  pa.onclick=()=>{if(state==='playing'||state==='loading')pause();else if(state==='paused')attempt();else if(state==='error'){if(retryLoad)playSeq();else attempt();}else start(all,'all');};
+  ps.onclick=reset;el('sr-replay').onclick=()=>start(all,'all');
+  el('sr-choose').onchange=e=>go('#/surah/'+e.target.value);
+  el('sr-top').onclick=scrollPlayer;
+  const skipTo = i => { if(i<0||i>=all.length)return;const continuous=mode==='all'||mode==='partial';start(continuous?all.slice(i):[all[i]],continuous?'partial':'one'); };
+  el('sr-back').onclick=()=>skipTo(all.indexOf(cur)-1);
+  el('sr-forward').onclick=()=>skipTo(all.indexOf(cur)+1);
+  verses.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(cur===i&&(state==='playing'||state==='loading'))pause();else if(cur===i&&state==='paused')attempt();else start([i],'one');});
+  rec.onchange=()=>{saveRec();if(cur!==-99 && ['playing','loading','paused','error'].includes(state)){request++;audio.pause();retryLoad=true;state='error';st('Reciter changed. Tap Retry to continue.');update();}};
+  repeat.onchange=()=>{rep=+repeat.value;repLeft=rep;if(['playing','loading','paused','error'].includes(state))st('Repeat '+rep+'× from this verse');};
+  spd.onchange=()=>{audio.playbackRate=+spd.value;};
+  if(el('hd'))el('hd').onclick=()=>{hide=!hide;el('ay').classList.toggle('hide-text',hide);verses.forEach(b=>b.classList.remove('revealed'));el('hd').textContent=hide?'Show text':'Hide text';el('hd').setAttribute('aria-pressed',String(hide));};
+  if(el('tr'))el('tr').onclick=()=>{const closed=el('trbox').classList.toggle('hidden');el('tr').textContent=closed?'Show translation':'Hide translation';el('tr').setAttribute('aria-expanded',String(!closed));};
+  if(typeof SURAH_VID!=='undefined'&&SURAH_VID[n]){const w=document.createElement('section');w.innerHTML='<h2 class="sec">🎬 Watch &amp; learn this Surah</h2><div class="vids">'+SURAH_VID[n].map((id,k)=>vidCard(id,'Surah '+d.name+' video '+(k+1))).join('')+'</div>';app().appendChild(w);bindVids(w);w.addEventListener('click',e=>{if(e.target.closest('.vthumb')&&(state==='playing'||state==='loading'))pause();},true);}
+  const dispose=()=>{if(disposed)return;disposed=true;request++;audio.onended=audio.onerror=audio.onwaiting=audio.onplaying=null;audio.pause();audio.removeAttribute('src');audio.load();observer?.disconnect();window.removeEventListener('resize',setOffset);window.removeEventListener('hashchange',dispose);window.removeEventListener('pagehide',dispose);if(window.__surahDispose===dispose)window.__surahDispose=null;};
+  window.__surahAudio=audio;window.__surahDispose=dispose;window.addEventListener('hashchange',dispose);window.addEventListener('pagehide',dispose);
+  update();
 }
