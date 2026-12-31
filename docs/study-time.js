@@ -81,29 +81,41 @@ export function activeSlices(start,end,lastAction,visible,idle=90000){
   }
   return out;
 }
+// Recitation intervals are measured by the media player, not by screen taps.
+export function creditRecitationSlices(storage,slices){
+  for(const {day,seconds} of slices){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(seconds)||seconds<=0)continue;
+    const base=Math.max(readClock(storage,"islamic",day),nonnegative(readJSON(storage,"mission-control.pace.v1.day."+day).seconds?.islamic),nonnegative(readJSON(storage,"noorquest.v2").dailyStudy?.days?.[day]?.seconds),nonnegative(readJSON(storage,"noorquest.v2").time?.[day]));
+    try{storage.setItem(timeKey("islamic",day),String(base+seconds))}catch{}
+  }
+}
 export function bindStudyTime(frame){
-  let subject,ready=false,paused=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible";
+  let subject,ready=false,paused=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible",recitation=false,docRef=null,winRef=null;
   function tick(){
-    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&!paused&&ready&&!!subject&&subject!=="math"&&subject!=="english");
+    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&!paused&&ready&&!!subject&&subject!=="math"&&subject!=="english"&&!recitation);
     lastTick=now;
     for(const {day,seconds} of slices){
       try{localStorage.setItem(timeKey(subject,day),String(readClock(localStorage,subject,day)+seconds))}catch{}
     }
   }
   function interacted(){tick();if(!paused)lastAction=Date.now();}
+  const onRoute=()=>{tick();try{recitation=subject==="islamic"&&/^#\/surah\/\d+(?:\/|$)/.test(winRef.location.hash)&&!!winRef.missionRecitationClock;}catch{recitation=false}lastAction=Date.now();};
+  const events=["pointerdown","keydown","wheel","touchstart","input","click"];
+  function detach(){if(docRef)for(const e of events)docRef.removeEventListener(e,interacted,true);try{winRef?.removeEventListener("hashchange",onRoute)}catch{}docRef=null;winRef=null;recitation=false;}
   frame.addEventListener("load",()=>{
-    if(!subject)return;
+    tick();detach();if(!subject)return;
     try{
       const w=frame.contentWindow,doc=frame.contentDocument;if(!doc?.body||w.location.href==='about:blank')return;
       w.missionSetStudyPaused?.(paused);w.missionStudyPaused=paused;
       if(subject==="math"||subject==="english")return;
       ready=true;lastTick=lastAction=Date.now();
-      for(const event of ["pointerdown","keydown","wheel","touchstart","input","click"])doc.addEventListener(event,interacted,{passive:true,capture:true});
+      docRef=doc;winRef=w;onRoute();w.addEventListener("hashchange",onRoute);
+      for(const event of events)doc.addEventListener(event,interacted,{passive:true,capture:true});
     }catch{}
   });
   function flushMath(){if(subject==="math"||subject==="english"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
   window.addEventListener("pagehide",()=>{tick();flushMath()});
   document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready&&!paused)lastAction=lastTick});
   setInterval(tick,1000);
-  return {show(id){tick();flushMath();subject=id;ready=false;paused=false;lastAction=0;lastTick=Date.now()},pause(value){tick();const next=!!value;try{const w=frame.contentWindow;w.missionSetStudyPaused?.(next);w.missionStudyPaused=next}catch{}paused=next;lastTick=Date.now();lastAction=!paused&&ready&&visible?lastTick:0}};
+  return {creditRecitation(slices){if(subject!=="islamic"||!ready||!recitation||paused||!visible)return false;creditRecitationSlices(localStorage,slices);return true;},show(id){tick();flushMath();detach();subject=id;ready=false;paused=false;lastAction=0;lastTick=Date.now()},pause(value){tick();const next=!!value;try{const w=frame.contentWindow;if(next)w.missionPauseRecitation?.();w.missionSetStudyPaused?.(next);w.missionStudyPaused=next}catch{}paused=next;lastTick=Date.now();lastAction=!paused&&ready&&visible?lastTick:0}};
 }

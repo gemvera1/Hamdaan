@@ -1,7 +1,7 @@
 import {adventureLabels} from "./adventure-modes.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20261231-blockworld1";
+import {startPreview} from "./preview.js?v=20261231-recitation-time1";
 import {createProgressSync} from "./account-progress.js?v=20261229-charts1";
 import {localDay} from "./study-time.js?v=20261229-audit4";
 

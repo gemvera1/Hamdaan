@@ -2,11 +2,11 @@ import {combined} from "./account-progress.js?v=20261229-charts1";
 import {captureProgress} from "./progress-view.js?v=20261229-devices1";
 import {mountAccountProgress} from "./account-progress.js?v=20261229-charts1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
-import {bindPace} from "./pace.js?v=20261229-audit4";
+import {bindPace} from "./pace.js?v=20261231-recitation-time1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-devices1";
-import {bindStudyTime,localDay} from "./study-time.js?v=20261229-audit4";
+import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-time1";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
   const get = id => document.getElementById(id);
@@ -27,6 +27,10 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
     canOpen: id => active?.id === id,
+    recordRecitation(slices){
+      if(active?.id==="islamic"&&clock.creditRecitation(slices)){pace.creditRecitation(slices);return true;}return false;
+    },
+    recitationStopped(){if(active?.id==="islamic")void account?.sync?.flush();},
     beforeSignOut(){home();return account?.sync?.flush(true)},
     save(id, nextState, route) {
       if (id === active?.id) {
@@ -55,7 +59,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    if(!adopt){const dest="./" + subject.folder + "/" + "?v=nav-20261229-recovery1"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+    if(!adopt){const dest="./" + subject.folder + "/" + "?v=20261231-recitation-time1"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
       if(historyEntry)frame.src=dest;else frame.contentWindow.location.replace(new URL(dest,location.href).href);
     }
     get("dashboard").hidden = true;
@@ -66,6 +70,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   }
   function home({preserveFrame=false,historyEntry=true}={}) {
     const previous=active?.id;
+    try{if(previous==="islamic")frame.contentWindow?.missionFlushRecitation?.()}catch{}
     if(previous&&historyEntry)historySubject(null);
     active=undefined;
     if(preserveFrame){clock.pause(true);try{frame.contentWindow.speechSynthesis?.cancel();for(const media of frame.contentDocument.querySelectorAll("audio,video"))media.pause()}catch{}}

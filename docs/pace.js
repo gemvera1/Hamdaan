@@ -1,4 +1,4 @@
-import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=20261229-audit4";
+import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=20261231-recitation-time1";
 const LABEL={islamic:"Islamic Studies",urdu:"Urdu",math:"Maths",pakistan:"Pakistan Studies",science:"Science",english:"English"};
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const el=(tag,attrs={},text)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs))k==="class"?n.className=v:n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n};
@@ -55,8 +55,9 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
   if(snap.id){const label=snap.mode==="break"?"Break time":snap.mode==="paused"?"Paused":sf>=1?"Circle filled — your choice":snap.idle?"Ready when you are":"Time passing";if(caption.textContent!==label)caption.textContent=label;ring.setAttribute("aria-label",label+". Indicates time, not learning progress.");pause.textContent=snap.mode==="running"?"Pause":"Resume";pause.disabled=snap.mode==="break";breakBtn.textContent=snap.mode==="break"?"Ready to return":"Take a break";breakText.hidden=snap.mode!=="break";if(snap.mode==="break"){const rest=(Date.now()-breakStarted)/1000;breakText.textContent=rest>=snap.settings.breakMinutes*60?"Take more time if you like, or return whenever ready.":"Stretch, drink water, play or rest. Return whenever ready.";}}
   updateParent();
  }
- let frameDoc,nativeObserver;const activity=()=>{if(!frameDoc?.getElementById("wbBreak"))clock.interact()};const events=["pointerdown","keydown","touchstart","wheel","input","click"];
- frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;clock.loaded();nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
+ let frameDoc,frameWin,nativeObserver;
+ const syncMediaRoute=()=>{try{clock.setMediaMode(clock.snapshot().id==="islamic"&&/^#\/surah\/\d+(?:\/|$)/.test(frameWin.location.hash)&&!!frameWin.missionRecitationClock)}catch{clock.setMediaMode(false)}};const activity=()=>{if(!frameDoc?.getElementById("wbBreak"))clock.interact()};const events=["pointerdown","keydown","touchstart","wheel","input","click"];
+ frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;try{frameWin?.removeEventListener("hashchange",syncMediaRoute)}catch{}frameWin=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;clock.loaded();frameWin=frame.contentWindow;syncMediaRoute();frameWin.addEventListener("hashchange",syncMediaRoute);nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
  document.addEventListener("visibilitychange",()=>{clock.setVisible(document.visibilityState==="visible");draw()});
  window.addEventListener("pagehide",()=>clock.setVisible(false));
  window.addEventListener("pageshow",()=>{clock.setVisible(document.visibilityState==="visible");draw()});
@@ -64,5 +65,5 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  get("mission-mascot").addEventListener("change",draw);
  setInterval(()=>{clock.tick();draw()},1000);
  showParent(false);renderPicks();draw();
- return {open(id){clock.open(id);toolbar.hidden=false;draw()},home(){clock.close();toolbar.hidden=true;showParent(false);renderPicks();draw()},showParent(open=true){showParent(open)},snapshot:()=>clock.snapshot()};
+ return {open(id){clock.open(id);toolbar.hidden=false;draw()},home(){clock.close();toolbar.hidden=true;showParent(false);renderPicks();draw()},showParent(open=true){showParent(open)},snapshot:()=>clock.snapshot(),creditRecitation:slices=>clock.creditMedia(slices)};
 }

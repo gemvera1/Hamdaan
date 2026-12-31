@@ -14,14 +14,18 @@ export function createPace(storage,now=()=>Date.now()){
  function configure(next){write("settings",next)}
  function day(date=localDay(new Date(now()))){const d=read("day."+date,{});return {seconds:Object.fromEntries(SUBJECTS.map(id=>[id,Math.max(0,Number(d.seconds?.[id])||0)])),sessions:d.sessions&&typeof d.sessions==="object"?d.sessions:{}}}
  function total(date){return Object.values(day(date).seconds).reduce((a,b)=>a+b,0)}
- let id=null,started=false,mode="paused",last=now(),lastAction=0,visible=true,ready=false;
- function tick(){const t=now();if(id&&started&&ready&&mode==="running"){for(const slice of activeSlices(last,t,lastAction,visible)){const d=day(slice.day),session=d.sessions[id]||{seconds:0,finished:false};session.seconds=(Number(session.seconds)||0)+slice.seconds;d.sessions[id]=session;d.seconds[id]+=slice.seconds;write("day."+slice.day,d)}}last=t}
- function open(subject){tick();id=subject;started=true;mode="running";ready=false;last=now();lastAction=0;const date=localDay(new Date(last)),d=day(date);if(!d.sessions[id]||d.sessions[id].finished){d.sessions[id]={seconds:0,finished:false};write("day."+date,d)}}
+ let id=null,started=false,mode="paused",last=now(),lastAction=0,visible=true,ready=false,mediaMode=false;
+ function credit(slices){for(const slice of slices){if(!Number.isFinite(slice.seconds)||slice.seconds<=0)continue;const d=day(slice.day),session=d.sessions[id]||{seconds:0,finished:false};session.seconds=(Number(session.seconds)||0)+slice.seconds;d.sessions[id]=session;d.seconds[id]+=slice.seconds;write("day."+slice.day,d)}}
+ function tick(){const t=now();if(id&&started&&ready&&mode==="running"&&!mediaMode)credit(activeSlices(last,t,lastAction,visible));last=t}
+ function setMediaMode(value){tick();mediaMode=!!value;last=now();lastAction=last}
+ function creditMedia(slices){if(id==="islamic"&&started&&ready&&mode==="running"&&mediaMode&&visible){credit(slices);lastAction=now();}}
+
+ function open(subject){tick();id=subject;started=true;mode="running";ready=false;mediaMode=false;last=now();lastAction=0;const date=localDay(new Date(last)),d=day(date);if(!d.sessions[id]||d.sessions[id].finished){d.sessions[id]={seconds:0,finished:false};write("day."+date,d)}}
  function loaded(){tick();ready=true;last=now();if(mode==="running")lastAction=last}
  function interact(){tick();if(id&&ready&&mode==="running"&&visible)lastAction=now()}
  function setMode(m){tick();mode=m;last=now();lastAction=mode==="running"&&ready&&visible?last:0}
  function setVisible(v){tick();visible=v;last=now();lastAction=0}
- function close(finished=false){tick();if(id&&finished){const date=localDay(new Date(now())),d=day(date);if(d.sessions[id])d.sessions[id].finished=true;write("day."+date,d)}id=null;started=false;ready=false;mode="paused";lastAction=0}
+ function close(finished=false){tick();if(id&&finished){const date=localDay(new Date(now())),d=day(date);if(d.sessions[id])d.sessions[id].finished=true;write("day."+date,d)}id=null;started=false;ready=false;mediaMode=false;mode="paused";lastAction=0}
  function snapshot(){const date=localDay(new Date(now())),d=day(date),s=settings();return {date,id,mode,ready,idle:mode==="running"&&(!lastAction||now()-lastAction>=90000),elapsed:id?Number(d.sessions[id]?.seconds)||0:0,total:total(date),goal:s.goal*60,target:id?s.times[id]*60:0,bySubject:d.seconds,sessions:d.sessions,settings:s}}
- return {settings,configure,day,total,open,loaded,interact,setMode,setVisible,close,tick,snapshot}
+ return {settings,configure,day,total,open,loaded,interact,setMode,setVisible,close,tick,snapshot,setMediaMode,creditMedia}
 }
