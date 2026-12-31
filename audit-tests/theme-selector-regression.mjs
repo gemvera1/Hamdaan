@@ -41,7 +41,7 @@ try{
 
   if(process.env.THEME_EVIDENCE&&['voyage','race','block','space','cyber','library','time','agent'].includes(mode)){
    await parent.p.getByRole('button',{name:'Learn',exact:true}).click();await parent.p.locator('#experience .scene').waitFor();
-   const math=parent.p.locator('#experience .places [data-world="math"]');if(await math.getAttribute('aria-pressed')!=='true')await math.click();await parent.p.locator('.hero-progress-value').getByText('65%',{exact:true}).waitFor();
+   const math=parent.p.locator('#experience .places [data-world="math"]');if(await math.getAttribute('aria-pressed')!=='true'){await math.click();if(mode==='block'){await parent.p.locator('#focus-home').click();await parent.p.locator('#dashboard').waitFor()}}await parent.p.locator('.hero-progress-value').getByText('65%',{exact:true}).waitFor();
    await parent.p.locator('#brand').evaluate(e=>e.dataset.adventureSubtitle='DEMO – SAMPLE CURRICULUM PROGRESS');await parent.p.evaluate(()=>window.scrollTo(0,0));await parent.p.screenshot({fullPage:true,path:path.join(process.env.THEME_EVIDENCE,'Hamdaan-'+mode+'-parent-demo.png'),animations:'disabled'});
    await parent.p.getByRole('button',{name:/Parent.*all learners/}).click();
   }

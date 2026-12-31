@@ -1,7 +1,7 @@
 import {adventureLabels} from "./adventure-modes.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20261229-voyages1";
+import {startPreview} from "./preview.js?v=20261231-blockworld1";
 import {createProgressSync} from "./account-progress.js?v=20261229-charts1";
 import {localDay} from "./study-time.js?v=20261229-audit4";
 
@@ -13,6 +13,11 @@ const subjects = [
   {id:"science",name:"Science",folder:"wonderlab"},
   {id:"english",name:"English · WordQuest",folder:"english"}
 ];
+const requestedTheme=new URLSearchParams(location.search).get('theme');
+if(requestedTheme&&Object.hasOwn(adventureLabels,requestedTheme)){
+ const guestLink=document.querySelector('.login-guest');
+ if(guestLink)guestLink.href='?guest=1&theme='+encodeURIComponent(requestedTheme);
+}
 const frame = document.getElementById("subject-frame");
 const date = document.getElementById("reportDay");
 date.value = date.max = localDay();
@@ -77,6 +82,8 @@ async function experience(admin,change){
  const put=(key,value)=>{try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}};
  let shared=valid(getSaved(sharedKey))?getSaved(sharedKey):'classic';
  let override=valid(getSaved(localKey))?getSaved(localKey):null;
+ // An explicit preview URL chooses a theme on this device only.
+ if(valid(requestedTheme)){override=requestedTheme;put(localKey,override);try{const url=new URL(location.href);url.searchParams.delete('theme');history.replaceState(history.state,'',url.href)}catch{}}
  let current=null,api,ref,request=0,connected=false,pending=false;
  function apply(mode){if(!valid(mode)||mode===current)return;current=mode;change(mode)}
  apply(override||shared);
