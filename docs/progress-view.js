@@ -1,4 +1,4 @@
-import {localDay,studyTime,timeLabel} from "./study-time.js?v=20261229-audit4";
+import {localDay,studyTime,timeLabel,readRecitation,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2",english:"wordquest_english_state_v1"};
 const n=x=>Math.max(0,Math.floor(Number(x)||0));
 const values=x=>Object.values(x||{});
@@ -116,6 +116,7 @@ function renderCard(subject,day){
  if(data.primary.total)primary.append(progressBar(data.primary,theme.color));
  const details=element("div","dash-card-details");
  for(const m of data.details){const x=element("div","dash-small-metric");x.append(element("b",null,displayMetric(m)),element("span",null,m.label));details.append(x)}
+ if(subject.id==="islamic"){const rec=readRecitation(day);const x=element("div","dash-small-metric");x.append(element("b",null,time(recitationSeconds(rec))),element("span",null,"Qur’an recitation"));details.append(x);}
  const footer=element("div","dash-card-foot");footer.append(element("span",null,"◷ "+time(elapsed(subject.id,day))+" on "+dateLabel(day,{day:"numeric",month:"short"})),element("span","dash-open","Open subject →"));
  link.replaceChildren(heading,primary,details,footer);
 }
@@ -128,7 +129,16 @@ export function progressSection(subject,day){
  summary.append(element("span","dash-activity-name",theme.icon+" "+subject.name),element("span","dash-activity-summary",displayMetric(model.primary)+" "+model.primary.label.toLowerCase()),element("span","dash-activity-time",time(elapsed(subject.id,day))),element("span","dash-event-count",events.length+" records"));
  row.append(summary);
  const content=element("div","dash-event-list");
- if(!events.length)content.append(element("p","muted","No dated results recorded for this subject on this day."));
+ if(subject.id==="islamic"){
+  const rec=readRecitation(day),seconds=recitationSeconds(rec);
+  const section=element("details","dash-activity-group"),head=element("summary","dash-activity-heading");
+  head.append(element("strong",null,"Qur’an recitation"),element("span",null,seconds?time(seconds):"No separate time recorded"));section.append(head);
+  const list=element("div","dash-event-list");
+  for(const [id,s] of Object.entries(rec)){const item=element("div","dash-event");item.append(element("strong",null,RECITATION_SURAHS[id]),element("span",null,time(s)));list.append(item)}
+  list.append(element("p","muted","Listening time is included in Islamic Studies total. Earlier listening without a separate record is not estimated."));
+  section.append(list);content.append(section);
+ }
+ if(!events.length)content.append(element("p","muted","No other dated results recorded for this subject on this day."));
  for(const event of events){const item=element("div","dash-event");const col=element("div");col.append(element("strong",null,String(event.topic||"Learning activity")),element("span",null,event.result));const when=Number(event.at)>0?new Date(event.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"";item.append(col,element("time",null,when));content.append(item)}
  row.append(content);if(events.length)row.open=true;return row;
 }
@@ -176,12 +186,13 @@ export function captureProgress(subjects,storage=localStorage){
  for(const d of ordered){
   const row={};
   for(const s of subjects){
-   const seconds=n(elapsed(s.id,d,storage)),events=activityEvents(s.id,d,storage);
+   const recitation=s.id==="islamic"?readRecitation(d,storage):{};
+   const seconds=Math.max(n(elapsed(s.id,d,storage)),n(recitationSeconds(recitation))),events=activityEvents(s.id,d,storage);
    if(!seconds&&!events.length)continue;
    // Keep exact counts and seconds, plus the latest recorded outcomes.
    const count=events.length;
    const recent=ordered.indexOf(d)>=ordered.length-21?events.slice(0,6).map(e=>({topic:s.id==="urdu"?"Urdu vocabulary practice":String(e.topic||"Learning activity").slice(0,100),result:s.id==="urdu"?(/^Recalled correctly/.test(e.result)?"Recalled correctly":"Practised"):String(e.result).slice(0,160),at:n(e.at)})):[];
-   row[s.id]={seconds,count,recent};
+   row[s.id]={seconds,count,recent,...(Object.keys(recitation).length?{recitation}:{})};
   }
   if(Object.keys(row).length)history[d]=row;
  }

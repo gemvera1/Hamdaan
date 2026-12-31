@@ -1,6 +1,6 @@
 import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
-import {captureProgress} from "./progress-view.js?v=20261229-devices1";
-import {localDay,timeLabel} from "./study-time.js?v=20261229-audit4";
+import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
+import {localDay,timeLabel,recitationBreakdown,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
 const format=v=>timeLabel(num(v))||"0 min";
@@ -69,6 +69,10 @@ export function combined(devices,choice="all"){
     if(!item||!Object.hasOwn(colors,id))continue;
     const out=row[id]||={seconds:0,count:0,recent:[]};
     out.seconds+=num(item.seconds);out.count+=num(item.count);
+    if(id==="islamic"){
+      const rec=recitationBreakdown(item.recitation);
+      if(Object.keys(rec).length){out.recitation??={};for(const [surah,seconds] of Object.entries(rec))out.recitation[surah]=(out.recitation[surah]||0)+seconds;}
+    }
     out.recent.push(...(Array.isArray(item.recent)?item.recent:[]).filter(e=>e&&typeof e.result==="string").map(e=>({topic:id==="urdu"?"Urdu vocabulary practice":String(e.topic||"Learning activity"),result:id==="urdu"?(/^Recalled correctly/.test(e.result)?"Recalled correctly":"Practised"):e.result,at:num(e.at)})));
     out.recent.sort((a,b)=>b.at-a.at);out.recent=out.recent.slice(0,18);
    }
@@ -123,7 +127,14 @@ export function mergeBrowserReports(current,previous){
  // copied the same date, so overlapping totals use the larger known value.
  for(const [day,items] of Object.entries(merged.history))for(const [id,item] of Object.entries(items)){
   const now=current.history?.[day]?.[id],old=previous.history?.[day]?.[id];
-  if(now&&old){item.seconds=Math.max(num(now.seconds),num(old.seconds));item.count=Math.max(num(now.count),num(old.count));}
+  if(now&&old){
+   item.seconds=Math.max(num(now.seconds),num(old.seconds));item.count=Math.max(num(now.count),num(old.count));
+   if(id==="islamic"){
+    const first=recitationBreakdown(now.recitation),second=recitationBreakdown(old.recitation),both={};
+    for(const surah of new Set([...Object.keys(first),...Object.keys(second)]))both[surah]=Math.max(first[surah]||0,second[surah]||0);
+    if(Object.keys(both).length){item.recitation=both;item.seconds=Math.max(item.seconds,num(recitationSeconds(both)));}
+   }
+  }
   const seen=new Set();item.recent=item.recent.filter(e=>{const key=JSON.stringify([e.at,e.topic,e.result]);if(seen.has(key))return false;seen.add(key);return true}).slice(0,6);
  }
  for(const day of Object.keys(merged.history).sort().slice(0,-365))delete merged.history[day];
@@ -257,6 +268,14 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
   const foot=el("div","apr-subject-foot");foot.append(el("span","",format(daily.seconds)+" · "+num(daily.count)+" outcomes on "+dateName(day,{day:"numeric",month:"short"})));
   if(canLearn){const practise=makeButton("Practise",()=>onLearn(s),"apr-practise");practise.dataset.aprFocus="practice:"+s.id;foot.append(practise)}
   c.append(foot);
+  if(s.id==="islamic"){
+   const rec=recitationBreakdown(daily.recitation),seconds=recitationSeconds(rec);
+   const d=el("details","apr-outcomes apr-recitation"),summary=el("summary","","🎧 Qur’an recitation · "+(seconds?format(seconds):"No separate time recorded"));
+   d.dataset.aprSubject=s.id+":recitation";summary.dataset.aprFocus="recitation:"+s.id;d.append(summary);
+   for(const [surah,seconds] of Object.entries(rec)){const row=el("div","apr-outcome");row.append(el("strong","",RECITATION_SURAHS[surah]),el("span","",format(seconds)));d.append(row);}
+   d.append(el("p","apr-muted",seconds?"Included in Islamic Studies study time, not counted twice.":"Earlier listening without a separate record cannot be estimated."));
+   c.append(d);
+  }
   if(daily.count){
    const d=el("details","apr-outcomes"),summary=el("summary","","Recorded activity ("+num(daily.count)+")");d.dataset.aprSubject=s.id;summary.dataset.aprFocus="outcomes:"+s.id;d.append(summary);
    for(const e of daily.recent||[]){const row=el("div","apr-outcome");row.append(el("strong","",e.topic),el("span","",e.result));d.append(row)}

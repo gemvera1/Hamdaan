@@ -81,12 +81,31 @@ export function activeSlices(start,end,lastAction,visible,idle=90000){
   }
   return out;
 }
+// Only built-in Surah identifiers are stored/synced, never audio or personal text.
+export const RECITATION_SURAHS=Object.freeze({1:"Al-Fatihah",108:"Al-Kawthar",109:"Al-Kafirun",110:"An-Nasr",111:"Al-Masad (Al-Lahab)",112:"Al-Ikhlas",113:"Al-Falaq",114:"An-Nas"});
+export function recitationBreakdown(value){
+  const result={};
+  for(const id of Object.keys(RECITATION_SURAHS)){
+    const seconds=nonnegative(value?.[id]);
+    if(seconds>0)result[id]=Math.round(seconds*1000)/1000;
+  }
+  return result;
+}
+export function recitationSeconds(value){return Object.values(recitationBreakdown(value)).reduce((a,b)=>a+b,0);}
+export function readRecitation(day,storage=localStorage){return recitationBreakdown(readJSON(storage,timeKey("recitation",day)));}
 // Recitation intervals are measured by the media player, not by screen taps.
-export function creditRecitationSlices(storage,slices){
+export function creditRecitationSlices(storage,slices,surah){
   for(const {day,seconds} of slices){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(seconds)||seconds<=0)continue;
     const base=Math.max(readClock(storage,"islamic",day),nonnegative(readJSON(storage,"mission-control.pace.v1.day."+day).seconds?.islamic),nonnegative(readJSON(storage,"noorquest.v2").dailyStudy?.days?.[day]?.seconds),nonnegative(readJSON(storage,"noorquest.v2").time?.[day]));
-    try{storage.setItem(timeKey("islamic",day),String(base+seconds))}catch{}
+    try{
+      storage.setItem(timeKey("islamic",day),String(base+seconds));
+      if(Object.hasOwn(RECITATION_SURAHS,String(surah))){
+        const key=timeKey("recitation",day),logged=readJSON(storage,key);
+        logged[surah]=nonnegative(logged[surah])+seconds;
+        storage.setItem(key,JSON.stringify(recitationBreakdown(logged)));
+      }
+    }catch{}
   }
 }
 export function bindStudyTime(frame){
@@ -117,5 +136,5 @@ export function bindStudyTime(frame){
   window.addEventListener("pagehide",()=>{tick();flushMath()});
   document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready&&!paused)lastAction=lastTick});
   setInterval(tick,1000);
-  return {creditRecitation(slices){if(subject!=="islamic"||!ready||!recitation||paused||!visible)return false;creditRecitationSlices(localStorage,slices);return true;},show(id){tick();flushMath();detach();subject=id;ready=false;paused=false;lastAction=0;lastTick=Date.now()},pause(value){tick();const next=!!value;try{const w=frame.contentWindow;if(next)w.missionPauseRecitation?.();w.missionSetStudyPaused?.(next);w.missionStudyPaused=next}catch{}paused=next;lastTick=Date.now();lastAction=!paused&&ready&&visible?lastTick:0}};
+  return {creditRecitation(slices,surah){if(subject!=="islamic"||!ready||!recitation||paused||!visible)return false;creditRecitationSlices(localStorage,slices,surah);return true;},show(id){tick();flushMath();detach();subject=id;ready=false;paused=false;lastAction=0;lastTick=Date.now()},pause(value){tick();const next=!!value;try{const w=frame.contentWindow;if(next)w.missionPauseRecitation?.();w.missionSetStudyPaused?.(next);w.missionStudyPaused=next}catch{}paused=next;lastTick=Date.now();lastAction=!paused&&ready&&visible?lastTick:0}};
 }

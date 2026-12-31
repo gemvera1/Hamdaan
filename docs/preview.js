@@ -1,12 +1,12 @@
-import {combined} from "./account-progress.js?v=20261229-charts1";
-import {captureProgress} from "./progress-view.js?v=20261229-devices1";
-import {mountAccountProgress} from "./account-progress.js?v=20261229-charts1";
+import {combined} from "./account-progress.js?v=20261231-recitation-results1";
+import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
+import {mountAccountProgress} from "./account-progress.js?v=20261231-recitation-results1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
-import {bindPace} from "./pace.js?v=20261231-recitation-time1";
+import {bindPace} from "./pace.js?v=20261231-recitation-results1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261229-devices1";
-import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-time1";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261231-recitation-results1";
+import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-results1";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
   const get = id => document.getElementById(id);
@@ -27,8 +27,8 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
     canOpen: id => active?.id === id,
-    recordRecitation(slices){
-      if(active?.id==="islamic"&&clock.creditRecitation(slices)){pace.creditRecitation(slices);return true;}return false;
+    recordRecitation(slices,surah){
+      if(active?.id==="islamic"&&clock.creditRecitation(slices,surah)){pace.creditRecitation(slices);return true;}return false;
     },
     recitationStopped(){if(active?.id==="islamic")void account?.sync?.flush();},
     beforeSignOut(){home();return account?.sync?.flush(true)},

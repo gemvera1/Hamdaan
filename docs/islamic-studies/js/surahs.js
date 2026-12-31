@@ -9,17 +9,19 @@ function recitationSlices(from,to,seconds){
     out.push({day,seconds:seconds*(end-t)/(to-from)});t=end;
   }return out;
 }
-function createRecitationClock(audio){
+function createRecitationClock(audio,surah){
   let running=false,visible=!document.hidden,last=Date.now(),position=0,rate=1,closed=false;
   function credit(slices){
     try{
-      if(window.parent!==window){window.parent.missionShell?.recordRecitation?.(slices);return;}
+      if(window.parent!==window){window.parent.missionShell?.recordRecitation?.(slices,surah);return;}
       for(const {day,seconds} of slices){
         const key='mission-control.study-time.islamic.'+day;
         const pace=JSON.parse(localStorage.getItem('mission-control.pace.v1.day.'+day)||'{}');
         const study=JSON.parse(localStorage.getItem('noorquest.v2')||'{}');
         const previous=Math.max(0,Number(localStorage.getItem(key))||0,Number(pace.seconds?.islamic)||0,Number(study.dailyStudy?.days?.[day]?.seconds)||0,Number(study.time?.[day])||0);
         localStorage.setItem(key,String(previous+seconds));
+        const recKey='mission-control.study-time.recitation.'+day,rec=JSON.parse(localStorage.getItem(recKey)||'{}');
+        if(SURAH_LIST.some(s=>s[0]===surah)){rec[surah]=(Number(rec[surah])||0)+seconds;localStorage.setItem(recKey,JSON.stringify(rec));}
       }
     }catch{}
   }
@@ -79,7 +81,7 @@ function viewSurah(n) {
   const prev = SURAH_LIST[index - 1], next = SURAH_LIST[index + 1];
   const rec0 = RECITERS.some(r => r[0] === S.qari) ? S.qari : RECITERS[0][0];
   const all = [...(d.bism ? [-1] : []), ...Array.from({length:total}, (_, i) => i)];
-  const audio = new Audio(); audio.preload = 'auto'; const studyClock=createRecitationClock(audio);
+  const audio = new Audio(); audio.preload = 'auto'; const studyClock=createRecitationClock(audio,n);
   let seq = [], seqI = 0, cur = -99, mode = 'all', state = 'idle', rep = 1, repLeft = 1, completed = 0, request = 0, disposed = false, earned = false, hide = false, retryLoad = false;
   const link = (s, dir) => s ? '<a class="btn alt" href="#/surah/'+s[0]+'" aria-label="'+(dir === 'prev' ? 'Previous' : 'Next')+' Surah: '+esc(s[1])+'">'+(dir === 'prev' ? '← Previous' : 'Next →')+'</a>' : '<a class="btn alt" href="#/surahs">'+(dir === 'prev' ? '← All Surahs' : 'All Surahs →')+'</a>';
   pageShell(`${crumbs([['Home', '#/'], ['Surahs', '#/surahs'], [esc(d.name)]])}

@@ -62,6 +62,14 @@
     el.prepend(homeCard());
   }
   const oldHome=viewHome;viewHome=function(){oldHome();decorateHome()};
+  function recitationResult(){
+    let rec={};try{rec=JSON.parse(localStorage.getItem('mission-control.study-time.recitation.'+todayKey())||'{}')||{}}catch{}
+    const rows=SURAH_LIST.map(s=>[s[1],Math.max(0,Number(rec[s[0]])||0)]).filter(a=>Number.isFinite(a[1])&&a[1]>0);
+    const total=rows.reduce((a,r)=>a+r[1],0);
+    return '<details class="card" style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;font-weight:600">🎧 Qur’an recitation · '+(total?fmt(total):'No separate time recorded')+'</summary>'+
+      (rows.length?'<div class="dm-results-grid">'+rows.map(([name,seconds])=>'<div><strong>'+fmt(seconds)+'</strong><span>'+esc(name)+'</span></div>').join('')+'</div>':'')+
+      '<p class="muted">'+(total?'Listening time is included in Islamic Studies study time.':'Earlier listening without a separate record cannot be estimated.')+'</p><a class="btn alt" href="#/surahs">Listen to Surahs</a></details>';
+  }
   function routeSummary(){
     active=false;tick();save();
     const d=day(),c=current(),l=lesson();
@@ -69,7 +77,7 @@
     const review=d.review.slice(-12).reverse();
     pageShell('<section class="card dm-results"><span class="dm-kicker">TODAY’S ISLAMIC STUDIES</span><h1>'+(d.finished?'Mission completed!':'Learning results')+'</h1>'+
       '<div class="dm-results-grid"><div><strong>'+(embedded?'Recorded':fmt(d.seconds))+'</strong><span>Active learning</span></div><div><strong>'+d.firstCorrect+'/'+d.attempted+'</strong><span>First-attempt correct</span></div><div><strong>'+(d.attempted?accuracy+'%':'—')+'</strong><span>Accuracy</span></div><div><strong>'+d.recalled+'/'+d.recallTotal+'</strong><span>Self-reported recall</span></div></div>'+
-      '<p>'+d.activities+' activities completed · '+d.lessons.length+' lessons finished today.</p>'+(d.badges?.length?'<p><b>Badges earned:</b> '+d.badges.map(esc).join(' · ')+'</p>':'')+
+      recitationResult()+'<p>'+d.activities+' activities completed · '+d.lessons.length+' lessons finished today.</p>'+(d.badges?.length?'<p><b>Badges earned:</b> '+d.badges.map(esc).join(' · ')+'</p>':'')+
       '<h2>What to review</h2>'+(review.length?'<ul>'+review.map(q=>'<li><b>'+esc(q.question)+'</b><br><span>'+esc(q.answer)+'</span></li>').join('')+'</ul>':'<p class="muted">No missed answers recorded today.</p>')+
       '<h2>Next step</h2><p>'+(d.finished?'Well done. Come back tomorrow to continue '+(l?esc(l.title):'your chapter')+'.':'Continue the guided mission. You can take a break without losing your saved progress.')+'</p>'+
       '<div class="row">'+(!d.finished?'<a class="btn" href="#/mission">Continue mission</a>':'')+'<a class="btn alt" href="#/">Home</a><a class="btn alt" href="#/lab">Free practice</a></div></section>');
