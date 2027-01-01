@@ -28,8 +28,8 @@ Object.assign(GEN,{
   compareFrac(){const d=rand(4,8),a=rand(1,d-1),b=rand(1,d-1);return choose(`${a}/${d}  ___  ${b}/${d}`,['<','>','='],a>b?'>':a<b?'<':'=','Compare the top numbers.');},
   addFrac:()=>fraction(false), subFrac:()=>fraction(true),
   clock(){const h=rand(1,12),m=rand(0,11)*5,hand=(deg,len)=>`<line x1="70" y1="70" x2="70" y2="${70-len}" transform="rotate(${deg} 70 70)"/>`;
-    return pic(two('What time does the clock show?',['Hour','Minutes'],[h,m],'The short hand shows the hour.'),
-      art('<circle cx="70" cy="70" r="64"/>'+label(70,22,12)+label(124,74,3)+label(70,126,6)+label(16,74,9)+hand(h%12*30+m/2,30)+hand(m*6,48),140,140));},
+    return pic(two('What time does the clock show?',['Hour','Minutes'],[h,m],'The short hand shows the hour; each number is five minutes for the long hand.'),
+      art('<circle cx="70" cy="70" r="64"/>'+Array.from({length:12},(_,i)=>{const angle=i*Math.PI/6;return label(70+49*Math.sin(angle),74-49*Math.cos(angle),i||12)}).join('')+hand(h%12*30+m/2,30)+hand(m*6,48),140,140));},
   duration(){const h=rand(1,9),m=pick([15,30,45]);return one(`A cartoon runs from ${h}:00 to ${h}:${m}. How long is it?`,m,'Count the minutes.','minutes');},
   toMinutes(){const h=rand(1,4),m=pick([10,15,20,30,45]);return one(`${h} h ${m} min = ? minutes`,h*60+m,'1 hour is 60 minutes.','minutes');},
   wpTime(){const s=rand(2,6),a=rand(1,3);return one(`Zain starts at ${s}:00 PM and studies for ${a} h. At what hour does he finish?`,s+a,'Count on from the start.',':00 PM');},
