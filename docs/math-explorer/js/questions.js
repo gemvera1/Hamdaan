@@ -17,7 +17,7 @@ function convert(big,small,per){
   const x=rand(2,8), y=rand(10,per-5), t=x*per+y;
   return Math.random()<.5
     ? one(`Convert ${x} ${big} ${y} ${small} into ${small}.`,t,`1 ${big} = ${f(per)} ${small}.`,small)
-    : two(`Convert ${f(t)} ${small} into ${big} and ${small}.`,[big,small],[x,y],`${f(per)} ${small} = 1 ${big}.`);
+    : two(`Convert ${f(t)} ${small} into ${big} and ${small}. Use as many whole ${big} as possible, then the remaining ${small}.`,[big,small],[x,y],`${f(per)} ${small} = 1 ${big}.`);
 }
 function word(text,a,b,op,unit){
   return {...one(text,op==='+'?a+b:a-b,op==='+'?'Put the amounts together.':'Take the used amount away.',unit)};
@@ -25,7 +25,7 @@ function word(text,a,b,op,unit){
 const GEN={
   place(){const n=rand(1000,9999),i=rand(0,3),d=+String(n)[i],m=10**(3-i);return one(`What is the value of the ${['thousands','hundreds','tens','ones'][i]} digit in ${f(n)}?`,d*m,`The digit is ${d}. Multiply it by ${f(m)}.`);},
   compare(){const a=rand(2000,8999),b=a+pick([-1000,-100,-10,-1,0,1,10,100,1000]);return {...one(`${f(a)}  ___  ${f(b)}`,a>b?'>':a<b?'<':'=','Compare from the thousands digit first.'),options:['<','>','=']};},
-  pattern(){const s=pick([10,50,100,500,1000])*pick([1,-1]),a=s>0?rand(1000,4500):rand(5000,9500);return one(`Next number:\n${[0,1,2,3].map(i=>f(a+s*i)).join(', ')}, ___`,a+s*4,`The pattern changes by ${s} each time.`);},
+  pattern(){const s=pick([10,50,100,500,1000])*pick([1,-1]),a=s>0?rand(1000,4500):rand(5000,9500);return one(`Next number (same change each step):\n${[0,1,2,3].map(i=>f(a+s*i)).join(', ')}, ___`,a+s*4,`The pattern changes by ${s} each time.`);},
   counting(){const s=pick([10,100,1000]),n=rand(100,9999-s);return one(`What is ${f(s)} more than ${f(n)}?`,n+s,`Add ${f(s)}.`);},
   add:()=>addSub(false), sub:()=>addSub(true),
   wpAddSub(){const add=Math.random()<.5,a=rand(3500,6500),b=rand(1100,3000);
