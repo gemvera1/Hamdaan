@@ -1,8 +1,8 @@
-import {combined} from "./account-progress.js?v=20270101-urdu-report2";
+import {combined} from "./account-progress.js?v=20270101-parent-summary1";
 import {captureProgress} from "./progress-view.js?v=20270101-urdu-report2";
-import {mountAccountProgress} from "./account-progress.js?v=20270101-urdu-report2";
+import {mountAccountProgress} from "./account-progress.js?v=20270101-parent-summary1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
-import {bindPace} from "./pace.js?v=20261231-recitation-results1";
+import {bindPace} from "./pace.js?v=20270101-parent-summary1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20270101-urdu-report2";
@@ -34,7 +34,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     try{const report=captureProgress([{id:previous.subject}]);account.sync.recordCompletedSession(completeSession(previous,report,day=>activityEvents(previous.subject,day),RECITATION_SURAHS))}catch{}
   }
   function flushRecitation(){try{if(active?.id==="islamic")frame.contentWindow?.missionFlushRecitation?.()}catch{}}
-  const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView,onPause:value=>clock.pause(value)});
+  const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView,onPause:value=>clock.pause(value),getAccountToday:account?()=>progressHub?.todayReport():null});
   const navigation = bindNavigation(subjects,open,home,{onProgress:account?()=>setView("mine"):undefined});
   if(guest)get("brand").href="?guest=1";
   const save = id => localStorage.setItem("mission.preview.last",id);

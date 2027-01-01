@@ -226,13 +226,16 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
  if(admin)buttons.parent=makeButton("Parent · all learners",onParent);
  tabs.append(...Object.values(buttons));dash.prepend(tabs);tabs.after(panel);
  let view="learn",day=localDay(),choice="all",selected=user.uid,records={},unsub,loaded=false,query="";
- let adminError="",rendering=false;
+ let adminError="",rendering=false,currentToday=null,selectionMade=false;
+ // Prefer the unique learner explicitly enabled for parent session reports.
+ // The parent can select any account, and the choice is never overridden.
+ function selectReportingLearner(){if(selectionMade)return;const enabled=Object.entries(records).filter(([id,d])=>id!==user.uid&&d?.parentSessionEmailEnabled===true);if(enabled.length===1){selected=enabled[0][0];choice="all";selectionMade=true;}}
  const header=el("div","apr-heading"),content=el("div","apr-content"),list=el("div","apr-learners"),search=el("input","apr-search"),listStatus=el("p","apr-muted");
  search.placeholder="Find a learner by email or name";search.type="search";search.setAttribute("aria-label","Search learners");
  search.oninput=()=>{query=search.value.toLowerCase();renderList()};
  const identity=el("span","apr-identity"),note=el("p","apr-note"),syncNote=el("span","apr-sync");syncNote.setAttribute("role","status");
  const title=el("h1","","My progress"),titleWrap=el("div");titleWrap.append(title,identity);
- const refresh=makeButton("Refresh",async()=>{void sync?.flush(true);if(view==="parent"&&admin&&typeof api?.getDocs==="function"){try{const snap=await api.getDocs(api.collection(db,"progress"));records=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));loaded=true;adminError=""}catch{adminError="Could not refresh other accounts; showing the last saved results."}}render()});
+ const refresh=makeButton("Refresh",async()=>{void sync?.flush(true);if(view==="parent"&&admin&&typeof api?.getDocs==="function"){try{const snap=await api.getDocs(api.collection(db,"progress"));records=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));loaded=true;adminError="";selectReportingLearner()}catch{adminError="Could not refresh other accounts; showing the last saved results."}}render()});
  const tools=el("div","apr-tools");const plan=makeButton("Study plan & theme",()=>document.getElementById("pace-parent")?.scrollIntoView({block:"start",behavior:"smooth"}));plan.hidden=true;tools.append(syncNote,refresh,plan);header.append(titleWrap,tools);
  const adminBlock=el("section","apr-admin"),searchLabel=el("label","","Search learners");searchLabel.append(search);adminBlock.append(el("h2","","Learner accounts"),searchLabel,listStatus,list);adminBlock.hidden=true;
  const filter=el("div","apr-filters"),dateWrap=el("label","","View day"),date=el("input");date.type="date";date.max=day;date.value=day;date.onchange=()=>{if(validDay(date.value)){day=date.value;render()}};dateWrap.append(date);
@@ -259,7 +262,7 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
   const shown=rows.filter(([id,d])=>(ownerName(id,d)+" "+(d?.missionIdentity?.email||d?.email||"")+" "+id).toLowerCase().includes(query));
   list.replaceChildren(...shown.map(([id,data])=>{
    const ds=id===user.uid?ownDevices():decodeDevices(data),report=combined(ds),total=sumDay(report,localDay(),"seconds");
-   const b=makeButton("",()=>{selected=id;choice="all";render()},"apr-learner");
+   const b=makeButton("",()=>{selected=id;choice="all";selectionMade=true;render()},"apr-learner");
    b.setAttribute("aria-pressed",String(selected===id));b.dataset.aprFocus="learner:"+id;
    const left=el("div");left.append(el("strong","",ownerName(id,data)),el("small","",id===user.uid?(user.email||"Your account"):(data?.missionIdentity?.email||data?.email||"Older saved account")));
    const last=Math.max(0,...Object.values(ds).map(d=>d.updatedAt||0));if(last)left.append(el("small","","Last record: "+new Date(last).toLocaleDateString("en-GB")));b.append(left,el("span","",Object.keys(ds).length?format(total)+" today":"Awaiting updated sign-in"));
@@ -320,6 +323,8 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    device.replaceChildren(new Option("All recorded devices", "all"),...keys.map((k,i)=>new Option(devices[k].legacy?"Earlier Urdu cloud record":devices[k].local?"This browser":"Browser "+(i+1)+" · "+(devices[k].updatedAt?new Date(devices[k].updatedAt).toLocaleDateString("en-GB"):"Earlier record"),k)));device.value=choice;deviceWrap.hidden=keys.length<=1;
    date.value=day;
    const report=combined(devices,choice),total=sumDay(report,day,"seconds"),events=sumDay(report,day,"count"),week=sevenDays(day).reduce((n,d)=>n+sumDay(report,d,"seconds"),0),active=subjects.filter(s=>num(report.history[day]?.[s.id]?.seconds)||num(report.history[day]?.[s.id]?.count)).length;
+   const today=localDay(),todayHistory=report.history[today]||{};
+   currentToday={name:view==="parent"?ownerName(id,account):user.displayName||"My account",day:today,ready:isOwn||loaded,hasRecords:keys.length>0,isOwn,selectedBrowser:choice!=="all",total:sumDay(report,today,"seconds"),bySubject:Object.fromEntries(subjects.map(s=>[s.id,num(todayHistory[s.id]?.seconds)]))};
    note.textContent=!keys.length?"This earlier account has no report from the updated website yet. Progress will appear after its next sign-in.":choice==="all"&&keys.length>1?"All recorded browsers on this account are included. Study time and outcomes combine devices; completed curriculum items are counted once using their IDs. Older totals without item IDs are conservative; new maths answers are added across devices. Simultaneous sessions may overlap. Select a browser for its own record.":"Study time and learning outcomes from recorded activity. Older unrecorded activity is not estimated.";
    const recordedDates=Object.keys(report.history).sort();note.textContent+=" "+keys.filter(k=>!devices[k].legacy).length+" recorded browser(s). Sign into the same learner account on each device; guest work is browser-only.";if(recordedDates.length)note.textContent+=" Recorded on "+recordedDates.length+" date"+(recordedDates.length===1?"":"s")+" ("+dateName(recordedDates[0],{day:"numeric",month:"short",year:"numeric"})+" to "+dateName(recordedDates.at(-1),{day:"numeric",month:"short",year:"numeric"})+").";
    if(isOwn&&localStorage.getItem(RECOVERED_KEY))note.textContent+=" Earlier browser progress is included. Overlapping records use the best recorded totals, rather than counting the same work twice.";
@@ -332,17 +337,17 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
   }finally{rendering=false}
  }
  function set(next){
-  view=next;panel.hidden=next==="learn";adminBlock.hidden=next!=="parent";plan.hidden=next!=="parent";
+  view=next;if(next==="learn")currentToday=null;panel.hidden=next==="learn";adminBlock.hidden=next!=="parent";plan.hidden=next!=="parent";
   for(const [v,b] of Object.entries(buttons)){if(v===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
   if(next!=="parent"&&unsub){unsub();unsub=null}
   if(next==="parent"&&admin&&api&&db&&!unsub){
    loaded=false;adminError="";
    unsub=api.onSnapshot(api.collection(db,"progress"),snap=>{
-    records=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));loaded=true;adminError="";render()
+    records=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));loaded=true;adminError="";selectReportingLearner();render()
    },()=>{adminError="Could not load other accounts. Check your admin connection and reload.";render()});
   }else if(next==="parent"&&(!api||!db))adminError="Account directory unavailable offline.";
   if(next!=="learn"){void sync?.flush();render()}
  }
  sync?.subscribe(()=>{if(!panel.hidden)render()});
- return {set,render,flush:()=>sync?.flush(),panel};
+ return {set,render,flush:()=>sync?.flush(),todayReport:()=>currentToday,panel};
 }
