@@ -1,3 +1,4 @@
+import {mergeUrduRows,urduSessionDelta,urduSessionTopics} from "./urdu-report.js?v=20270101-urdu-report2";
 // Completed-session reporting uses the existing active-time and activity ledgers.
 // This module has no recipient, account identifier, or external endpoint.
 const number=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
@@ -9,16 +10,21 @@ export function createSession(subject,report,now=Date.now(),id=crypto.randomUUID
 export function completeSession(session,report,eventsForDay,surahNames,now=Date.now()){
  if(!session||!allowed.has(session.subject)||now<session.startedAt)return null;
  const id=session.subject,days=report.history||{},before=session.baseline.history||{};
- let seconds=0,count=0;const topics=new Set();
+ let seconds=0,count=0,urduTotal={};const topics=new Set();
  for(const [day,subjects] of Object.entries(days)){
   const row=subjects[id];if(!row)continue;const old=before[day]?.[id]||{};
   seconds+=Math.max(0,number(row.seconds)-number(old.seconds));
   const events=(eventsForDay(day)||[]).filter(e=>Number(e.at)>=session.startedAt&&Number(e.at)<=now);
-  count+=Math.max(Math.max(0,number(row.count)-number(old.count)),events.length);
+  const delta=id==="urdu"?urduSessionDelta(old.urdu,row.urdu):{};
+  if(id==="urdu")urduTotal=mergeUrduRows(urduTotal,delta);
+  count+=Math.max(Math.max(0,number(row.count)-number(old.count)),events.length,number(delta.actions),number(delta.right)+number(delta.wrong),delta.done?1:0);
   for(const e of events)if(e.topic)topics.add(id==="urdu"?"Urdu vocabulary practice":String(e.topic).replace(/[\r\n\t]/g," ").slice(0,100));
   if(id==="islamic")for(const [surah,duration] of Object.entries(row.recitation||{})){
    if(number(duration)>number(old.recitation?.[surah])&&surahNames[surah])topics.add("Qur’an recitation: "+surahNames[surah]);
   }
+ }
+ if(id==="urdu"){
+  for(const topic of urduSessionTopics(urduTotal))topics.add(topic);
  }
  if(id==="math"){
   const metrics=r=>[r.metrics?.math?.primary,...(r.metrics?.math?.details||[])];

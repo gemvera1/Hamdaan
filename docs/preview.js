@@ -1,13 +1,13 @@
-import {combined} from "./account-progress.js?v=20270101-session-mail1";
-import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
-import {mountAccountProgress} from "./account-progress.js?v=20270101-session-mail1";
+import {combined} from "./account-progress.js?v=20270101-urdu-report2";
+import {captureProgress} from "./progress-view.js?v=20270101-urdu-report2";
+import {mountAccountProgress} from "./account-progress.js?v=20270101-urdu-report2";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
 import {bindPace} from "./pace.js?v=20261231-recitation-results1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261231-recitation-results1";
-import {createSession,completeSession} from "./session-report.js?v=20270101-session-mail1";
-import {activityEvents} from "./progress-view.js?v=20261231-recitation-results1";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20270101-urdu-report2";
+import {createSession,completeSession} from "./session-report.js?v=20270101-urdu-report2";
+import {activityEvents} from "./progress-view.js?v=20270101-urdu-report2";
 import {RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-results1";
 
@@ -40,6 +40,13 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   const save = id => localStorage.setItem("mission.preview.last",id);
   window.missionShell = {
     canOpen: id => active?.id === id,
+    beginLearning(id){if(active?.id===id&&!session)beginSession(active)},
+    completeDailyLesson(id){
+      if(id!=="urdu"||active?.id!==id)return;
+      // Word Garden calls this only after the saved learner lesson finishes.
+      // Do not begin a second session on the celebration screen.
+      finishSession();void account?.sync?.flush();
+    },
     recordRecitation(slices,surah){
       if(active?.id==="islamic"&&clock.creditRecitation(slices,surah)){pace.creditRecitation(slices);return true;}return false;
     },
@@ -73,7 +80,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    if(!adopt){const dest="./" + subject.folder + "/" + "?v=20261231-recitation-time1"+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+    if(!adopt){const dest="./" + subject.folder + "/" + "?v="+(subject.id==="urdu"?"20270101-urdu-report2":"20261231-recitation-time1")+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
       if(historyEntry)frame.src=dest;else frame.contentWindow.location.replace(new URL(dest,location.href).href);
     }
     get("dashboard").hidden = true;

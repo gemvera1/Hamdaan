@@ -100,6 +100,7 @@ window.toggleMute = function () {
 };
 
 window.switchTab = function (tab) {
+    if(tab==='poem'&&WG.appState.activeProfile!=='parent')window.missionBeginLearning?.();
     WG.currentTab = tab;
     ['garden', 'difficult', 'learn', 'parent', 'poem'].forEach(t => {
         const el = document.getElementById('view-' + t);

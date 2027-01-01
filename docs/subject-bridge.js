@@ -14,5 +14,7 @@
     window.recordMissionProgress?.(subject, key, state);
     (currentShell()||shell)?.save(subject, state, location.hash);
   };
+  window.missionBeginLearning=()=>currentShell()?.beginLearning?.(subject);
+  window.missionCompleteDailyLesson=()=>currentShell()?.completeDailyLesson?.(subject);
   window.addEventListener("hashchange", () => (currentShell()||shell)?.route(subject, location.hash));
 })();

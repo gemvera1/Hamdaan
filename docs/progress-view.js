@@ -1,3 +1,4 @@
+import {readUrduHistory} from "./urdu-report.js?v=20270101-urdu-report2";
 import {localDay,studyTime,timeLabel,readRecitation,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 const progressKeys={islamic:"noorquest.v2",urdu:"wordgarden_urdu_v11",math:"g3_math_explorer_stats_v1",science:"wonderlab_g3_science_state_v1",pakistan:"pak-explorer.v2",english:"wordquest_english_state_v1"};
 const n=x=>Math.max(0,Math.floor(Number(x)||0));
@@ -180,6 +181,8 @@ export function captureProgress(subjects,storage=localStorage){
   const st=storedProgress(s.id,storage);
   for(const source of [st.days,st.studyDays,st.time,st.dailyStudy?.days])for(const d of Object.keys(source||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(d))days.add(d);
  }
+ const urduHistory=subjects.some(s=>s.id==="urdu")?readUrduHistory(storedProgress("urdu",storage).profiles?.son):{};
+ for(const d of Object.keys(urduHistory))days.add(d);
  const ordered=[...days].filter(d=>d<=day).sort().slice(-365);
  const metrics=Object.fromEntries(subjects.map(s=>[s.id,subjectMetrics(s.id,storedProgress(s.id,storage),storage)]));
  const history={};
@@ -188,11 +191,13 @@ export function captureProgress(subjects,storage=localStorage){
   for(const s of subjects){
    const recitation=s.id==="islamic"?readRecitation(d,storage):{};
    const seconds=Math.max(n(elapsed(s.id,d,storage)),n(recitationSeconds(recitation))),events=activityEvents(s.id,d,storage);
-   if(!seconds&&!events.length)continue;
-   // Keep exact counts and seconds, plus the latest recorded outcomes.
-   const count=events.length;
+   const urdu=s.id==="urdu"?urduHistory[d]:undefined;
+   const count=Math.max(events.length,urdu?.actions||0);
+   if(!seconds&&!count&&!urdu?.done)continue;
+   // Urdu's native daily record includes the repeated responses that are not
+   // represented by Word Garden's older word-streak event log.
    const recent=ordered.indexOf(d)>=ordered.length-21?events.slice(0,6).map(e=>({topic:s.id==="urdu"?"Urdu vocabulary practice":String(e.topic||"Learning activity").slice(0,100),result:s.id==="urdu"?(/^Recalled correctly/.test(e.result)?"Recalled correctly":"Practised"):String(e.result).slice(0,160),at:n(e.at)})):[];
-   row[s.id]={seconds,count,recent,...(Object.keys(recitation).length?{recitation}:{})};
+   row[s.id]={seconds,count,recent,...(urdu?{urdu}:{}),...(Object.keys(recitation).length?{recitation}:{})};
   }
   if(Object.keys(row).length)history[d]=row;
  }

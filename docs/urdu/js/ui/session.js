@@ -32,6 +32,7 @@ window.startSession = function (mode) {
         WG.showToast('No words available to practice yet — add some first!', 'warn');
         return;
     }
+    if(WG.appState.activeProfile!=='parent')window.missionBeginLearning?.();
     WG.session = {
         mode, queue, index: 0, correct: 0,
         total: queue.length, pointsEarned: 0, retryIds: new Set(),
@@ -51,6 +52,7 @@ window.startDifficultSession = function () {
         WG.showToast('No difficult words yet — great job!', 'info');
         return;
     }
+    if(WG.appState.activeProfile!=='parent')window.missionBeginLearning?.();
     WG.session = {
         mode: 'difficult',
         queue: difficult.map(w => ({ word: w, type: 'choice' })),

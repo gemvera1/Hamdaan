@@ -1,6 +1,7 @@
-import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270101-session-mail1";
+import {mergeUrduRows} from "./urdu-report.js?v=20270101-urdu-report2";
+import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270101-urdu-report2";
 import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
-import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
+import {captureProgress} from "./progress-view.js?v=20270101-urdu-report2";
 import {localDay,timeLabel,recitationBreakdown,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
@@ -70,6 +71,7 @@ export function combined(devices,choice="all"){
     if(!item||!Object.hasOwn(colors,id))continue;
     const out=row[id]||={seconds:0,count:0,recent:[]};
     out.seconds+=num(item.seconds);out.count+=num(item.count);
+    if(id==="urdu"&&item.urdu&&typeof item.urdu==="object")out.urdu=mergeUrduRows(out.urdu,item.urdu);
     if(id==="islamic"){
       const rec=recitationBreakdown(item.recitation);
       if(Object.keys(rec).length){out.recitation??={};for(const [surah,seconds] of Object.entries(rec))out.recitation[surah]=(out.recitation[surah]||0)+seconds;}
@@ -130,6 +132,7 @@ export function mergeBrowserReports(current,previous){
   const now=current.history?.[day]?.[id],old=previous.history?.[day]?.[id];
   if(now&&old){
    item.seconds=Math.max(num(now.seconds),num(old.seconds));item.count=Math.max(num(now.count),num(old.count));
+   if(id==="urdu"&&(now.urdu||old.urdu))item.urdu=mergeUrduRows(now.urdu,old.urdu,true);
    if(id==="islamic"){
     const first=recitationBreakdown(now.recitation),second=recitationBreakdown(old.recitation),both={};
     for(const surah of new Set([...Object.keys(first),...Object.keys(second)]))both[surah]=Math.max(first[surah]||0,second[surah]||0);
@@ -290,10 +293,16 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    d.append(el("p","apr-muted",seconds?"Included in Islamic Studies study time, not counted twice.":"Earlier listening without a separate record cannot be estimated."));
    c.append(d);
   }
+  if(s.id==="urdu"&&daily.urdu){
+   const u=daily.urdu,box=el("div","apr-subject-metrics");
+   box.append(figure("Daily lesson",u.done?"Completed":"Not yet completed"),figure("Words practised",String(num(u.words))),figure("Correct answers",String(num(u.right))),figure("Incorrect answers",String(num(u.wrong))));
+   if(num(u.reading))box.append(figure("Reading completed",String(num(u.reading))));
+   c.append(box);
+  }
   if(daily.count){
    const d=el("details","apr-outcomes"),summary=el("summary","","Recorded activity ("+num(daily.count)+")");d.dataset.aprSubject=s.id;summary.dataset.aprFocus="outcomes:"+s.id;d.append(summary);
    for(const e of daily.recent||[]){const row=el("div","apr-outcome");row.append(el("strong","",e.topic),el("span","",e.result));d.append(row)}
-   if(num(daily.count)>(daily.recent||[]).length)d.append(el("p","apr-muted","Recent outcome details shown; total includes all recorded outcomes."));
+   if(num(daily.count)>(daily.recent||[]).length)d.append(el("p","apr-muted",s.id==="urdu"?"Totals include Urdu’s saved daily lesson and practice responses, even if individual entries were not logged.":"Recent outcome details shown; total includes all recorded outcomes."));
    c.append(d);
   }
   return c;

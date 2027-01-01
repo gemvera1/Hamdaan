@@ -50,8 +50,13 @@ WG.today = function () {
   });
   return h;
 };
+function recordedAction(h){
+  const prior=Math.max(Array.isArray(h.seen)?h.seen.length:Number(h.words)||0,(Number(h.right)||0)+(Number(h.wrong)||0),h.done?1:0,Number(h.recordedActions)||0);
+  h.recordedActions=prior+1;
+}
 WG.track = function (w, result) {
   const h = WG.today(), k = w && WG.normalizeTargetKey(w.target);
+  recordedAction(h);
   if (k) { h.seen = h.seen || []; if (!h.seen.includes(k)) h.seen.push(k); }
   if (result) h[result] = (h[result] || 0) + 1;
 };
@@ -61,7 +66,7 @@ function log() {
 }
 // The timer only counts while the lesson is open and being used
 setInterval(() => {
-  if (document.hidden || Date.now() - last > 120000) return;
+  if (document.hidden || window.missionStudyPaused || Date.now() - last > 120000 || (phase==='🌟 Lesson complete'&&live())) return;
   if (!live()) {
     // other practice and the reading page count as study time too
     if ((WG.session && !$('view-learn').classList.contains('hidden')) || WG.currentTab === 'poem') {
@@ -262,7 +267,7 @@ function story() {
     // the next reading turn moves on to the following chapter
     const ids = WG.LESSONS.map(l => l.id).filter(i => (p.chapterReadings[i] || []).length);
     p.readingChapterId = ids[(ids.indexOf(id) + 1) % ids.length];
-    p.points = (p.points || 0) + 5; state().story = true; step(5); WG.saveState(); WG.updateHeaderStats(); show();
+    p.points = (p.points || 0) + 5; state().story = true; const h=WG.today(); recordedAction(h); h.readingCompleted=(h.readingCompleted||0)+1; step(5); WG.saveState(); WG.updateHeaderStats(); show();
   });
 }
 function lockForReading(btn) {
@@ -288,12 +293,16 @@ function lockForReading(btn) {
 }
 function end() {
   const d = state(), p = P();
+  const firstCompletion=p.lessonDone!==today();
   p.lessonDone = today(); phase = '🌟 Lesson complete';
+  log(); // Save the completion immediately, not on the next timer tick.
   screen(`<p class="text-2xl font-black">Shabash! Lesson complete! ⭐</p><p class="font-bold text-slate-600">${d.taught.length} new words · ${d.old.length} older words · ${p.words.filter(isHard).length} still to practise tomorrow</p>${button('home', 'Back to my garden', 'bg-garden-500 text-white')}`);
   on('home', () => { window.exitSession(); window.switchTab('garden'); });
   WG.saveState(); WG.updateHeaderStats();
+  if(firstCompletion && WG.appState.activeProfile!=='parent')window.missionCompleteDailyLesson?.();
 }
 function open() {
+  if(WG.appState.activeProfile!=='parent')window.missionBeginLearning?.();
   WG.session = null; q = []; seen = ''; last = Date.now();
   window.switchTab('learn');
   $('session-lobby').classList.add('hidden'); $('session-complete').classList.add('hidden'); $('session-arena').classList.remove('hidden');
