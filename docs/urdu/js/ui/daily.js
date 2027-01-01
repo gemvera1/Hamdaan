@@ -184,9 +184,10 @@ function show() {
     on('no', () => { say(w); struggle(w, item); done(); });
   } else {
     const balloon = type === 'balloon', pick = balloon || type === 'pick', pool = [], seen = new Set([pick ? w.target : w.meaning]);
+    const conflicts = WG.assessmentConflicts(P().words), used=[w];
     for (const o of mix(P().words)) {
       const v = pick ? o.target : o.meaning;
-      if (o.meaning && o.meaning !== w.meaning && !seen.has(v)) { seen.add(v); pool.push(v); }
+      if (o.meaning && !seen.has(v) && !used.some(x=>conflicts(x,o))) { seen.add(v); pool.push(v); used.push(o); }
       if (pool.length === 3) break;
     }
     const choices = mix([...seen]);
@@ -205,8 +206,10 @@ function show() {
   }
 }
 function match(ids) {
-  const words = ids.map(word).filter(w => w && w.meaning);
+  const conflicts=WG.assessmentConflicts(P().words),words=[];
+  for(const w of ids.map(word))if(w&&w.meaning&&!words.some(x=>conflicts(x,w)))words.push(w);
   if (!words.length) return show();
+  if(words.length===1){q.unshift(['pick',words[0].id]);return show()}
   let chosen = null, left = words.length;
   screen(`<p class="font-bold">Match each word with its meaning</p><div class="grid grid-cols-2 gap-3"><div class="grid gap-3">${mix(words).map(w => button('w' + words.indexOf(w), w.target, 'urdu-text text-2xl bg-white border-2 border-cream-200')).join('')}</div>
     <div class="grid gap-3">${mix(words).map(w => button('m' + words.indexOf(w), w.meaning)).join('')}</div></div>`);
@@ -214,7 +217,7 @@ function match(ids) {
     on('w' + i, b => { box().querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); chosen = { i, b }; say(w); });
     on('m' + i, b => {
       if (!chosen) return;
-      if (words[chosen.i].meaning !== w.meaning) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
+      if (chosen.i !== i) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
       [b, chosen.b].forEach(x => { x.disabled = true; x.style.opacity = .35; });
       chosen = null;
       WG.burst?.();
