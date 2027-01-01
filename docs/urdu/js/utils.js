@@ -78,3 +78,24 @@ WG.playTone = function (kind) {
         osc.stop(ctx.currentTime + 0.25);
     } catch (e) {}
 };
+/* Do not offer another valid translation as a distractor. Retain all written meanings. */
+WG.assessmentTargetKey = value => String(value || '').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').trim().replace(/\s+/g,' ');
+WG.assessmentMeaningKeys = value => {
+    const aliases = [['help','assistance','assist'],['kindness','compassion'],['home','house'],['reply','answer'],['bravery','courage'],['happiness','joy'],['sadness','sorrow'],['begin','start'],['finish','end'],['large','big'],['small','little'],['quick','fast'],['beautiful','pretty']];
+    const keys = String(value || '').normalize('NFKC').toLowerCase().split(/\s*[/;]\s*/).map(v => v.trim().replace(/^(a|an|the) /,'').replace(/[.!]$/,'').replace(/\s+/g,' ')).filter(Boolean);
+    return new Set(keys.flatMap(v => aliases.find(group => group.includes(v)) || [v]));
+};
+WG.assessmentConflicts = function (words) {
+    const targetMeanings = new Map();
+    for (const w of words) {
+        const key = WG.assessmentTargetKey(w.target);
+        if (!targetMeanings.has(key)) targetMeanings.set(key,new Set());
+        for (const m of WG.assessmentMeaningKeys(w.meaning)) targetMeanings.get(key).add(m);
+    }
+    return (a,b) => {
+        const x=WG.assessmentTargetKey(a.target),y=WG.assessmentTargetKey(b.target);
+        if(x && x===y)return true;
+        const am=targetMeanings.get(x)||WG.assessmentMeaningKeys(a.meaning),bm=targetMeanings.get(y)||WG.assessmentMeaningKeys(b.meaning);
+        return [...am].some(m=>bm.has(m));
+    };
+};
