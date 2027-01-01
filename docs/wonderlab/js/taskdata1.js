@@ -15,7 +15,7 @@ Object.assign(TASKS, {
   ] },
   { t: "Now You Know: fill in the blanks (page 3)", k: 2, type: 'fill', bank: ['food', 'energy', 'plants', 'grow', 'water', 'sleep'],
     items: [
-      ["Animals need ____ to stay alive and healthy.", 'food'],
+      ["The things animals eat to get nutrients are called ____.", 'food'],
       ["Food gives animals ____ to move around and do work.", 'energy'],
       ["Plant-eaters such as goats and deer eat grass and leaves, which are ____.", 'plants'],
       ["Animals need food to ____ bigger.", 'grow']
@@ -246,7 +246,7 @@ Object.assign(TASKS, {
     ["Oil dissolves completely in water.", false],
     ["Steam is water in the form of gas (vapour).", true],
     ["Butter melts when it is cooled.", false],
-    ["Coconut oil freezes in winter.", true]
+    ["Coconut oil can become solid when cooled enough.", true]
   ] },
   { t: "Exercise C: answer 7 short-answer questions", k: 8, type: 'short', items: [
     ["Name the three states of materials.", "Solid, liquid and gas."],
