@@ -19,3 +19,12 @@ Classic, Star Explorer and Grow Club remain available. Eight additional experien
 ## Install Hamdaan as an app
 
 Open the published Mission Control in Chrome/Edge or Safari and choose **Install Hamdaan app** at the bottom of the screen. Android and desktop supported browsers can install the progressive web app; iPad and iPhone use Safari’s Add to Home Screen. The installed shell runs the same six subjects, themes and Firebase account system in the existing GitHub Pages origin. No separate curriculum or storage namespace is introduced. The worker deliberately keeps lessons and accounts network-first and only caches the static connection-help page; it does not cache account records or promise offline lessons. Apple home-screen browser storage and Google login behavior should be checked on the actual device.
+
+
+## Robux Challenge
+
+The verified learner account enabled for parent session reporting opens with 15 days credited from the original 100-day agreement (85 one-hour study days left as of 1 January 2027). The challenge reads the same dated, combined account progress reports as Results, so separate sessions and subjects contribute together. Calendar dates qualify once; extra time on one day does not qualify other dates. The child may request 1, 2, 3 or 4 hours per day (85, 60, 40 or 30 qualifying days at the starting point). Changes approved in Parent progress take effect the next day and preserve the fraction of the remaining challenge already earned; the reward is checked and awarded by the parent, never automatically purchased.
+
+Parent controls use the existing verified administrator interface and per-account Firestore progress document. Learner requests and parent agreement updates are separate fields. A denied write is reported rather than changing the plan locally. Live Firebase rules must be verified before treating the UI restriction as a server-enforced anti-tamper boundary. Account study records measure tracked time, not comprehension; simultaneous device sessions can overlap. The report history retains up to 365 recorded dates per browser, so very old or removed data cannot be inferred.
+
+Run `node audit-tests/robux-challenge-regression.mjs` and `node audit-tests/robux-approval-regression.mjs` for the countdown and simulated approval regressions.

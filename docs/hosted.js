@@ -1,8 +1,8 @@
 import {adventureLabels} from "./adventure-modes.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20270101-parent-summary1";
-import {createProgressSync} from "./account-progress.js?v=20270101-parent-summary1";
+import {startPreview} from "./preview.js?v=20270101-robux1";
+import {createProgressSync} from "./account-progress.js?v=20270101-robux1";
 import {localDay} from "./study-time.js?v=20261229-audit4";
 
 const subjects = [
@@ -162,3 +162,4 @@ async function matchesAdmin(email){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.toLowerCase()));
  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')==='0d2feea74ec19a0ad8f04b0179ba82fcff7e442dc90ae6e4dab25ae7d981db09';
 }
+

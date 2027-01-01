@@ -1,6 +1,6 @@
-import {combined} from "./account-progress.js?v=20270101-parent-summary1";
+import {combined} from "./account-progress.js?v=20270101-robux1";
 import {captureProgress} from "./progress-view.js?v=20270101-urdu-report2";
-import {mountAccountProgress} from "./account-progress.js?v=20270101-parent-summary1";
+import {mountAccountProgress} from "./account-progress.js?v=20270101-robux1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
 import {bindPace} from "./pace.js?v=20270101-parent-summary1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
@@ -193,4 +193,5 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   home();document.documentElement.dataset.missionReady="true";
   return world.set;
 }
+
 

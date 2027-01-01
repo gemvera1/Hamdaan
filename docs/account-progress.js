@@ -1,3 +1,4 @@
+import {mountLearnerChallenge,mountParentChallenge} from "./robux-challenge.js?v=20270101-robux1";
 import {mergeUrduRows} from "./urdu-report.js?v=20270101-urdu-report2";
 import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270101-urdu-report2";
 import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
@@ -210,7 +211,7 @@ export function createProgressSync(user,subjects,api,db){
  const reconnect=()=>void flush(true);window.addEventListener("online",reconnect);
  const pagehide=()=>void flush();window.addEventListener("pagehide",pagehide);
  void flush(true); // A sign-in creates a record even before the first answer.
- return {deviceId,devices,sessionReportingEnabled,recordCompletedSession,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility);window.removeEventListener?.("online",reconnect);window.removeEventListener?.("pagehide",pagehide)}};
+ return {deviceId,devices,challengeAccount:()=>remote,sessionReportingEnabled,recordCompletedSession,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility);window.removeEventListener?.("online",reconnect);window.removeEventListener?.("pagehide",pagehide)}};
 }
 
 function dateName(day,opts={weekday:"short",day:"numeric",month:"short"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
@@ -225,6 +226,8 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
  const buttons={learn:makeButton("Learn",onLearn),mine:makeButton("My progress",onMyProgress)};
  if(admin)buttons.parent=makeButton("Parent · all learners",onParent);
  tabs.append(...Object.values(buttons));dash.prepend(tabs);tabs.after(panel);
+ const learnerChallenge=mountLearnerChallenge({dashboard:dash,user,admin,sync,api,db,readReport:()=>combined(ownDevices())});
+ const parentChallenge=admin?mountParentChallenge({api,db}):null;
  let view="learn",day=localDay(),choice="all",selected=user.uid,records={},unsub,loaded=false,query="";
  let adminError="",rendering=false,currentToday=null,selectionMade=false;
  // Prefer the unique learner explicitly enabled for parent session reports.
@@ -250,7 +253,7 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    canImport=false;migrate.hidden=true;void sync?.flush(true);render();
   }),feedback);
  }
- panel.append(header,adminBlock,migrate,filter,note,content);
+ panel.append(header,adminBlock,...(parentChallenge?[parentChallenge.card]:[]),migrate,filter,note,content);
  function ownerName(id,data){if(id===user.uid)return user.displayName||user.email||"My account";return data?.missionIdentity?.name||data?.missionIdentity?.email||data?.email||"Earlier account "+id.slice(0,8)}
  function ownDevices(){return sync?sync.devices():{local:{report:captureAccountProgress(subjects),updatedAt:Date.now(),local:true}}}
  function renderList(){
@@ -322,6 +325,7 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
    const keys=Object.keys(devices);if(choice!=="all"&&!keys.includes(choice))choice="all";
    device.replaceChildren(new Option("All recorded devices", "all"),...keys.map((k,i)=>new Option(devices[k].legacy?"Earlier Urdu cloud record":devices[k].local?"This browser":"Browser "+(i+1)+" · "+(devices[k].updatedAt?new Date(devices[k].updatedAt).toLocaleDateString("en-GB"):"Earlier record"),k)));device.value=choice;deviceWrap.hidden=keys.length<=1;
    date.value=day;
+   if(parentChallenge)parentChallenge.update(view==="parent"&&!isOwn?{id,name:ownerName(id,account),account,report:combined(devices),ready:loaded&&Object.hasOwn(records,id)}:null);
    const report=combined(devices,choice),total=sumDay(report,day,"seconds"),events=sumDay(report,day,"count"),week=sevenDays(day).reduce((n,d)=>n+sumDay(report,d,"seconds"),0),active=subjects.filter(s=>num(report.history[day]?.[s.id]?.seconds)||num(report.history[day]?.[s.id]?.count)).length;
    const today=localDay(),todayHistory=report.history[today]||{};
    currentToday={name:view==="parent"?ownerName(id,account):user.displayName||"My account",day:today,ready:isOwn||loaded,hasRecords:keys.length>0,isOwn,selectedBrowser:choice!=="all",total:sumDay(report,today,"seconds"),bySubject:Object.fromEntries(subjects.map(s=>[s.id,num(todayHistory[s.id]?.seconds)]))};
@@ -337,7 +341,7 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
   }finally{rendering=false}
  }
  function set(next){
-  view=next;if(next==="learn")currentToday=null;panel.hidden=next==="learn";adminBlock.hidden=next!=="parent";plan.hidden=next!=="parent";
+  view=next;learnerChallenge.setView(next);if(next!=="parent")parentChallenge?.update(null);if(next==="learn")currentToday=null;panel.hidden=next==="learn";adminBlock.hidden=next!=="parent";plan.hidden=next!=="parent";
   for(const [v,b] of Object.entries(buttons)){if(v===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
   if(next!=="parent"&&unsub){unsub();unsub=null}
   if(next==="parent"&&admin&&api&&db&&!unsub){
@@ -351,3 +355,4 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
  sync?.subscribe(()=>{if(!panel.hidden)render()});
  return {set,render,flush:()=>sync?.flush(),todayReport:()=>currentToday,panel};
 }
+
