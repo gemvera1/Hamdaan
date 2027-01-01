@@ -93,20 +93,18 @@ function renderCurrentQuestion() {
     const prof = WG.getActiveProfile();
     const allWords = Array.isArray(prof.words) && prof.words.length ? prof.words : WG.INITIAL_URDU_CURRICULUM;
 
-    const pool = allWords.filter(w =>
-        w.id !== word.id &&
-        String(w.meaning || '').trim().toLowerCase() !== correctMeaning
-    );
+    const conflicts = WG.assessmentConflicts(allWords);
+    const pool = allWords.filter(w => w.id !== word.id && !conflicts(word,w));
 
     const seen = new Set([correctMeaning]);
-    const distractors = [];
+    const distractors = [], used = [word];
     for (const w of shuffle(pool)) {
         const m = String(w.meaning || '').trim();
         const k = m.toLowerCase();
-        if (!k || seen.has(k)) continue;
+        if (!k || seen.has(k) || used.some(x=>conflicts(x,w))) continue;
         if (/^was\b|^were\b|^did\b|^doing\b/i.test(m) && /^was\b|^were\b|^did\b|^doing\b/i.test(correctMeaning)) continue;
         seen.add(k);
-        distractors.push(m);
+        distractors.push(m);used.push(w);
         if (distractors.length === 3) break;
     }
     const choices = shuffle([word.meaning, ...distractors]);
