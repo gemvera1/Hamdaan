@@ -3,6 +3,7 @@ const appContainer = document.getElementById('appContainer');
 function renderApp() {
   renderHeader();
   const nav = state.activeNav;
+  window.missionScienceScene?.(nav);
   if (nav === 'units') renderUnitsOverview(appContainer);
   else if (nav === 'worlds') renderScienceWorlds(appContainer);
   else if (nav === 'play') renderSciencePlay(appContainer);

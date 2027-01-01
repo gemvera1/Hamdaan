@@ -55,6 +55,7 @@ export function initialiseMathStudy(state,storage){
 }
 export function studyTime(id,day,storage=localStorage){
   const parent=readClock(storage,id,day);
+  if(id==="science")return Math.max(parent,readClock(storage,"science-native",day));
   if(id==="english")return Math.max(parent,nonnegative(readJSON(storage,"wordquest_english_state_v1").days?.[day]?.seconds));
   if(id!=="math")return parent;
   const state=readJSON(storage,MATH_KEY);
@@ -109,9 +110,9 @@ export function creditRecitationSlices(storage,slices,surah){
   }
 }
 export function bindStudyTime(frame){
-  let subject,ready=false,paused=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible",recitation=false,docRef=null,winRef=null;
+  let subject,ready=false,paused=false,lastTick=Date.now(),lastAction=0,visible=document.visibilityState==="visible",recitation=false,nativeScience=false,docRef=null,winRef=null;
   function tick(){
-    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&!paused&&ready&&!!subject&&subject!=="math"&&subject!=="english"&&!recitation);
+    const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,visible&&!paused&&ready&&!!subject&&subject!=="math"&&subject!=="english"&&!recitation&&!nativeScience,subject==="science"?240000:90000);
     lastTick=now;
     for(const {day,seconds} of slices){
       try{localStorage.setItem(timeKey(subject,day),String(readClock(localStorage,subject,day)+seconds))}catch{}
@@ -120,19 +121,20 @@ export function bindStudyTime(frame){
   function interacted(){tick();if(!paused)lastAction=Date.now();}
   const onRoute=()=>{tick();try{recitation=subject==="islamic"&&/^#\/surah\/\d+(?:\/|$)/.test(winRef.location.hash)&&!!winRef.missionRecitationClock;}catch{recitation=false}lastAction=Date.now();};
   const events=["pointerdown","keydown","wheel","touchstart","input","click"];
-  function detach(){if(docRef)for(const e of events)docRef.removeEventListener(e,interacted,true);try{winRef?.removeEventListener("hashchange",onRoute)}catch{}docRef=null;winRef=null;recitation=false;}
+  function detach(){if(docRef)for(const e of events)docRef.removeEventListener(e,interacted,true);try{winRef?.removeEventListener("hashchange",onRoute)}catch{}docRef=null;winRef=null;recitation=false;nativeScience=false;}
   frame.addEventListener("load",()=>{
     tick();detach();if(!subject)return;
     try{
       const w=frame.contentWindow,doc=frame.contentDocument;if(!doc?.body||w.location.href==='about:blank')return;
       w.missionSetStudyPaused?.(paused);w.missionStudyPaused=paused;
       if(subject==="math"||subject==="english")return;
+      nativeScience=subject==="science"&&w.missionScienceNativeClock===true;
       ready=true;lastTick=lastAction=Date.now();
       docRef=doc;winRef=w;onRoute();w.addEventListener("hashchange",onRoute);
       for(const event of events)doc.addEventListener(event,interacted,{passive:true,capture:true});
     }catch{}
   });
-  function flushMath(){if(subject==="math"||subject==="english"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
+  function flushMath(){if(subject==="math"||subject==="english"||subject==="science"){try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}}}
   window.addEventListener("pagehide",()=>{tick();flushMath()});
   document.addEventListener("visibilitychange",()=>{tick();visible=document.visibilityState==="visible";lastTick=Date.now();if(visible&&ready&&!paused)lastAction=lastTick});
   setInterval(tick,1000);

@@ -1,15 +1,15 @@
-import {combined} from "./account-progress.js?v=20270101-robux1";
-import {captureProgress} from "./progress-view.js?v=20270101-urdu-report2";
-import {mountAccountProgress} from "./account-progress.js?v=20270101-robux1";
+import {combined} from "./account-progress.js?v=20270101-science-time1";
+import {captureProgress} from "./progress-view.js?v=20270101-science-time1";
+import {mountAccountProgress} from "./account-progress.js?v=20270101-science-time1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
-import {bindPace} from "./pace.js?v=20270101-parent-summary1";
+import {bindPace} from "./pace.js?v=20270101-science-time1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
-import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20270101-urdu-report2";
+import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20270101-science-time1";
 import {createSession,completeSession} from "./session-report.js?v=20270101-urdu-report2";
-import {activityEvents} from "./progress-view.js?v=20270101-urdu-report2";
-import {RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
-import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-results1";
+import {activityEvents} from "./progress-view.js?v=20270101-science-time1";
+import {RECITATION_SURAHS} from "./study-time.js?v=20270101-science-time1";
+import {bindStudyTime,localDay} from "./study-time.js?v=20270101-science-time1";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
   const get = id => document.getElementById(id);
@@ -80,7 +80,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     frame.title = subject.name;
     theme.show(subject.id);
     clock.show(subject.id);pace.open(subject.id);
-    if(!adopt){const dest="./" + subject.folder + "/" + "?v="+(subject.id==="urdu"?"20270101-urdu-report2":"20261231-recitation-time1")+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
+    if(!adopt){const dest="./" + subject.folder + "/" + "?v="+(subject.id==="urdu"?"20270101-urdu-report2":subject.id==="science"?"20270101-science-time1":"20261231-recitation-time1")+(guest?"&guest=1":"") + (target ? (target.startsWith("#/")?target:"") : (route.startsWith("#") ? route : ""));
       if(historyEntry)frame.src=dest;else frame.contentWindow.location.replace(new URL(dest,location.href).href);
     }
     get("dashboard").hidden = true;

@@ -1,4 +1,4 @@
-import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=20261231-recitation-time1";
+import {createPace,DEFAULTS,SUBJECTS,fraction,formatTime} from "./pace-clock.js?v=20270101-science-time1";
 const LABEL={islamic:"Islamic Studies",urdu:"Urdu",math:"Maths",pakistan:"Pakistan Studies",science:"Science",english:"English"};
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const el=(tag,attrs={},text)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs))k==="class"?n.className=v:n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n};
@@ -50,7 +50,7 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  const copy=el("div",{class:"pace-session-text"}),caption=el("strong",{id:"pace-session-caption"},"Time passing");copy.append(caption,el("small",{},"Time, not mastery"));
  let breakStarted=0;
  const setMode=mode=>{clock.setMode(mode);onPause(mode!=="running")};
- const pause=button("Pause","pace-pause",()=>{setMode(clock.snapshot().mode==="running"?"paused":"running");draw()}),breakBtn=button("Take a break","pace-break",()=>{const resting=clock.snapshot().mode==="break";setMode(resting?"running":"break");breakStarted=resting?0:Date.now();draw()}),done=button("Done for now","pace-done",()=>{clock.close(true);goHome()});
+ const pause=button("Pause","pace-pause",()=>{setMode(clock.snapshot().mode==="running"?"paused":"running");draw()}),breakBtn=button("Take a break","pace-break",()=>{const resting=clock.snapshot().mode==="break";setMode(resting?"running":"break");breakStarted=resting?0:Date.now();draw()}),done=button("Done for now","pace-done",()=>{try{frame.contentWindow?.missionFlushStudyTime?.()}catch{}clock.close(true);goHome()});
  const breakText=el("p",{id:"pace-break-copy",class:"pace-break-copy",hidden:"",role:"status"},"Stretch, drink water, play or rest. Return whenever ready.");
  toolbar.append(ring,copy,pause,breakBtn,done,breakText);bar.append(toolbar);
  function draw(){
@@ -65,7 +65,7 @@ export function bindPace(subjects,frame,openSubject,goHome,{parentAllowed=false,
  }
  let frameDoc,frameWin,nativeObserver;
  const syncMediaRoute=()=>{try{clock.setMediaMode(clock.snapshot().id==="islamic"&&/^#\/surah\/\d+(?:\/|$)/.test(frameWin.location.hash)&&!!frameWin.missionRecitationClock)}catch{clock.setMediaMode(false)}};const activity=()=>{if(!frameDoc?.getElementById("wbBreak"))clock.interact()};const events=["pointerdown","keydown","touchstart","wheel","input","click"];
- frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;try{frameWin?.removeEventListener("hashchange",syncMediaRoute)}catch{}frameWin=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;clock.loaded();frameWin=frame.contentWindow;syncMediaRoute();frameWin.addEventListener("hashchange",syncMediaRoute);nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
+ frame.addEventListener("load",()=>{if(frameDoc)for(const e of events)frameDoc.removeEventListener(e,activity,true);frameDoc=null;try{frameWin?.removeEventListener("hashchange",syncMediaRoute)}catch{}frameWin=null;nativeObserver?.disconnect();if(!clock.snapshot().id)return;try{frameDoc=frame.contentDocument;if(!frameDoc?.body||frame.contentWindow.location.href==="about:blank")return;frameWin=frame.contentWindow;clock.loaded(frameWin.missionScienceNativeClock===true);syncMediaRoute();frameWin.addEventListener("hashchange",syncMediaRoute);nativeObserver=new MutationObserver(()=>{if(frameDoc?.getElementById("wbBreak")&&clock.snapshot().mode==="running"){setMode("paused");draw()}});nativeObserver.observe(frameDoc.body,{childList:true,subtree:true});for(const e of events)frameDoc.addEventListener(e,activity,{capture:true,passive:true})}catch{}draw()});
  document.addEventListener("visibilitychange",()=>{clock.setVisible(document.visibilityState==="visible");draw()});
  window.addEventListener("pagehide",()=>clock.setVisible(false));
  window.addEventListener("pageshow",()=>{clock.setVisible(document.visibilityState==="visible");draw()});
