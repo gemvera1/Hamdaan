@@ -106,7 +106,7 @@ Object.assign(TASKS, {
      bank: ["trees", "shrubs", "herbs", "climbers", "creepers", "rings"],
      items: [
       ["Neem, mango and banyan are ____ with woody trunks.", "trees"],
-      ["A rose plant is a ____ with hard woody stems near the ground.", "shrubs"],
+      ["Rose plants are ____ with hard woody stems near the ground.", "shrubs"],
       ["Pea and money plants are ____ that need support.", "climbers"],
       ["Pumpkin and watermelon are ____ that spread on the ground.", "creepers"],
       ["The ____ in a tree trunk show its yearly growth.", "rings"]
@@ -126,7 +126,7 @@ Object.assign(TASKS, {
       ["____ fix the plant in the soil and take in water and minerals.", "roots"],
       ["The ____ carries water from the roots up to the leaves.", "stem"],
       ["Food is made in the ____ of a plant.", "leaves"],
-      ["____ become fruits that hold seeds.", "flowers"],
+      ["Fruits that hold seeds develop from parts of ____.", "flowers"],
       ["Seeds need water and ____ to grow.", "warmth"]
      ] },
    { t: "Exercise B: one-word answers", k: 5, type: "word", icon: "🔤", intro: "Type a one-word answer for each question.",
@@ -135,7 +135,7 @@ Object.assign(TASKS, {
       ["Which part of a plant makes food?", "leaf", ["leaves"]],
       ["What gas do leaves give out during photosynthesis?", "oxygen"],
       ["What is the green colour in leaves called?", "chlorophyll"],
-      ["Which part of a flower plant becomes a fruit?", "flower", ["flowers"]]
+      ["Fruit develops from the ovary inside which part of the plant?", "flower", ["flowers","the flower"]]
      ] },
    { t: "Exercise C: short answers", k: 6, type: "short", icon: "📚",
      items: [
@@ -237,9 +237,9 @@ Object.assign(TASKS, {
      ] },
    { t: "Odd one out", k: 7, type: "mcq", icon: "🧐",
      items: [
-      ["Which bird is the odd one out?", ["Ostrich (cannot fly)", "Sparrow", "Kite", "Hummingbird"]],
-      ["Which bird is the odd one out?", ["Duck (swims)", "Eagle", "Hawk", "Vulture"]],
-      ["Which bird is the odd one out?", ["Hummingbird (sips nectar)", "Kingfisher", "Heron", "Eagle"]],
+      ["Which of these birds cannot fly?", ["Ostrich", "Sparrow", "Kite", "Hummingbird"]],
+      ["Which is a swimming water bird rather than a bird of prey?", ["Duck", "Eagle", "Hawk", "Vulture"]],
+      ["Which of these birds mainly feeds on nectar?", ["Hummingbird", "Kingfisher", "Heron", "Eagle"]],
       ["Which nest builder is the odd one out?", ["Adélie penguin (nest of pebbles on the ground)", "Tailor bird", "Weaver bird", "Woodpecker"]]
      ] },
    { t: "Brainstorm: which beak cannot eat meat?", k: 8, type: "multi", icon: "🧠",
@@ -302,9 +302,9 @@ Object.assign(TASKS, {
      items: [
       ["Which organ pumps blood?", "heart"],
       ["What is the liquid in the mouth that mixes with food called?", "saliva"],
-      ["Which gas do we breathe in?", "oxygen"],
+      ["Which gas from the air does our body need to release energy from food?", "oxygen"],
       ["Which organs are like balloons and help us breathe?", "lungs", ["lung"]],
-      ["Which organs remove urine from the body?", "kidneys", ["kidney"]]
+      ["Which organs filter the blood and make urine?", "kidneys", ["kidney"]]
      ] },
    { t: "Exercise D: short answers", k: 6, type: "short", icon: "📚",
      items: [
@@ -312,7 +312,7 @@ Object.assign(TASKS, {
       ["What is an organ system?", "A group of organs working together is called an organ system."],
       ["How many bones does an adult have? How is a baby different?", "An adult has 206 bones. A baby has more than 300 bones, which join together as the baby grows."],
       ["What does the nervous system do?", "The brain, spinal cord and nerves carry messages between the sense organs and the brain to control actions and understand feelings."],
-      ["Name four ways our body removes waste.", "Kidneys remove urine, skin removes sweat, the large intestine removes solid waste and the lungs remove carbon dioxide."],
+      ["Name four ways our body removes waste.", "Kidneys filter blood and make urine, skin removes sweat, the large intestine removes solid waste and the lungs remove carbon dioxide."],
       ["Which system helps to produce babies?", "The reproductive system."]
      ] },
    { t: "Organ-system crossword", k: 7, type: "crossword", icon: "🧩",
