@@ -1,11 +1,14 @@
-import {combined} from "./account-progress.js?v=20261231-recitation-results1";
+import {combined} from "./account-progress.js?v=20270101-session-mail1";
 import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
-import {mountAccountProgress} from "./account-progress.js?v=20261231-recitation-results1";
+import {mountAccountProgress} from "./account-progress.js?v=20270101-session-mail1";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
 import {bindPace} from "./pace.js?v=20261231-recitation-results1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20261231-recitation-results1";
+import {createSession,completeSession} from "./session-report.js?v=20270101-session-mail1";
+import {activityEvents} from "./progress-view.js?v=20261231-recitation-results1";
+import {RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
 import {bindStudyTime,localDay} from "./study-time.js?v=20261231-recitation-results1";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
@@ -20,7 +23,17 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   const subjectHeading = get("dash-subject-heading");
   let parentOpen = false;
   const cards = new Map();
-  let active,progressHub,reportTimer;
+  let active,progressHub,reportTimer,session;
+  // A baseline is ephemeral, and only the parent-enabled signed-in account
+  // writes completed sessions. No guest/other learner session queue.
+  function beginSession(subject){if(!account?.sync)return;try{session=createSession(subject,captureProgress([subject]))}catch{session=null}}
+  function finishSession(){
+    if(!session)return;
+    const previous=session;session=null;
+    if(!account?.sync?.sessionReportingEnabled())return;
+    try{const report=captureProgress([{id:previous.subject}]);account.sync.recordCompletedSession(completeSession(previous,report,day=>activityEvents(previous.subject,day),RECITATION_SURAHS))}catch{}
+  }
+  function flushRecitation(){try{if(active?.id==="islamic")frame.contentWindow?.missionFlushRecitation?.()}catch{}}
   const pace = bindPace(subjects,frame,open,home,{parentAllowed:allowParent,onParentChange:setParentView,onPause:value=>clock.pause(value)});
   const navigation = bindNavigation(subjects,open,home,{onProgress:account?()=>setView("mine"):undefined});
   if(guest)get("brand").href="?guest=1";
@@ -53,7 +66,8 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     if (active?.id === subject.id) return;
     progressHub?.set("learn");get("dashboard").dataset.progressView="learn";
     if(historyEntry&&!adopt)historySubject(subject.id);
-    active = subject;world.prepare(subject.id,target);
+    if(active){flushRecitation();clock.show();pace.home();finishSession()}
+    active = subject;beginSession(subject);world.prepare(subject.id,target);
     save(subject.id);
     const route = localStorage.getItem("mission.preview.route." + subject.id) || "";
     frame.title = subject.name;
@@ -70,11 +84,11 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   }
   function home({preserveFrame=false,historyEntry=true}={}) {
     const previous=active?.id;
-    try{if(previous==="islamic")frame.contentWindow?.missionFlushRecitation?.()}catch{}
+    flushRecitation();
     if(previous&&historyEntry)historySubject(null);
     active=undefined;
     if(preserveFrame){clock.pause(true);try{frame.contentWindow.speechSynthesis?.cancel();for(const media of frame.contentDocument.querySelectorAll("audio,video"))media.pause()}catch{}}
-    theme.show();clock.show();pace.home();if(!preserveFrame)frame.removeAttribute("src");
+    theme.show();clock.show();pace.home();finishSession();if(!preserveFrame)frame.removeAttribute("src");
     get("lesson").hidden=true;get("dashboard").hidden=false;
     title.textContent=guest?"Ready to learn?":account?.user?.displayName?"Hi, "+account.user.displayName.split(" ")[0]+"!":"Ready to learn?";
     get("learner-prompt").textContent="Pick a subject and let's go!";
@@ -92,6 +106,13 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
       (target||get("continue"))?.focus({preventScroll:true});
     }
   }
+  // A regular page exit finalizes the session; backgrounding and BFCache
+  // leave the active session paused. If offline, the next sync retries it.
+  window.addEventListener("pagehide",event=>{
+    if(event.persisted)return;
+    flushRecitation();finishSession();void account?.sync?.flush();
+  });
+  window.addEventListener("pageshow",()=>{if(active&&!session)beginSession(active)});
   // Browser Back/Forward may navigate the embedded history without clicking
   // a dashboard control. Keep the surrounding shell and the loaded subject aligned.
   frame.addEventListener("load",()=>{
