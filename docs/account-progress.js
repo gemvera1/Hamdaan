@@ -1,3 +1,4 @@
+import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270101-session-mail1";
 import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
 import {captureProgress} from "./progress-view.js?v=20261231-recitation-results1";
 import {localDay,timeLabel,recitationBreakdown,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20261231-recitation-results1";
@@ -161,6 +162,14 @@ export function createProgressSync(user,subjects,api,db){
  let deviceId=localStorage.getItem(key);
  if(!deviceId){deviceId=crypto.randomUUID().replaceAll("-","");localStorage.setItem(key,deviceId)}
  let remote={},status="Connecting to your account…",sent="",inFlight=null,closed=false;
+ // The opt-in is set in the private progress record by the parent. This is
+ // account-scoped storage; it also allows offline recording after opt-in.
+ const optInKey="mission-parent-session-email-opt-in-v1";
+ function sessionReportingEnabled(){try{return localStorage.getItem(optInKey)==="true"}catch{return false}}
+ function recordCompletedSession(session){
+  if(closed||!sessionReportingEnabled()||!session)return;
+  try{saveCompletedSession(localStorage,session);void flush()}catch{}
+ }
  const listeners=new Set();
  const notify=()=>listeners.forEach(f=>f());
  const ref=api.doc(db,"progress",user.uid);
@@ -171,7 +180,7 @@ export function createProgressSync(user,subjects,api,db){
   if(closed)return;
   if(inFlight){await inFlight;return flush(force)}
   let payload;
-  try{payload=JSON.stringify(captureAccountProgress(subjects))}catch{status="Browser storage could not be read.";notify();return}
+  try{const report=captureAccountProgress(subjects);if(sessionReportingEnabled())report.completedSessions=readCompletedSessions(localStorage);payload=JSON.stringify(report)}catch{status="Browser storage could not be read.";notify();return}
   if(!force&&payload===sent)return;
   status="Saving progress…";notify();
   inFlight=Promise.resolve().then(async()=>{
@@ -184,7 +193,12 @@ export function createProgressSync(user,subjects,api,db){
   return inFlight;
  }
  const unsub=api.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-  if(!snap.metadata?.fromCache)remote=snap.data()||{};
+  if(!snap.metadata?.fromCache){
+   remote=snap.data()||{};
+   const enabled=remote.parentSessionEmailEnabled===true,wasEnabled=sessionReportingEnabled();
+   try{if(enabled)localStorage.setItem(optInKey,"true");else localStorage.removeItem(optInKey)}catch{}
+   if(enabled!==wasEnabled)void flush();
+  }
   notify();
  },()=>{status="Account connection unavailable. Showing saved browser progress.";notify()});
  const timer=setInterval(()=>{if(!document.hidden)void flush()},30000);
@@ -193,7 +207,7 @@ export function createProgressSync(user,subjects,api,db){
  const reconnect=()=>void flush(true);window.addEventListener("online",reconnect);
  const pagehide=()=>void flush();window.addEventListener("pagehide",pagehide);
  void flush(true); // A sign-in creates a record even before the first answer.
- return {deviceId,devices,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility);window.removeEventListener?.("online",reconnect);window.removeEventListener?.("pagehide",pagehide)}};
+ return {deviceId,devices,sessionReportingEnabled,recordCompletedSession,get status(){return status},flush,subscribe(f){listeners.add(f);return()=>listeners.delete(f)},close(){closed=true;clearInterval(timer);unsub();document.removeEventListener("visibilitychange",visibility);window.removeEventListener?.("online",reconnect);window.removeEventListener?.("pagehide",pagehide)}};
 }
 
 function dateName(day,opts={weekday:"short",day:"numeric",month:"short"}){return new Date(day+"T12:00:00").toLocaleDateString("en-GB",opts)}
