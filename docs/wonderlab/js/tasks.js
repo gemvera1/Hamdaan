@@ -45,20 +45,22 @@ TASK_WIDGETS.fill = (box, t, done) => {
 TASK_WIDGETS.mcq = (box, t, done, c) => mountQuiz(box, t.items.map(([q, o]) => ({ q, options: o, answer: 0, explain: `The answer is “${o[0]}”.` })), { keyPrefix: c.key, onFinish: () => done() });
 TASK_WIDGETS.tf = (box, t, done, c) => mountQuiz(box, t.items.map(([s, b]) => ({ q: s, options: ['True', 'False'], answer: b ? 0 : 1, explain: b ? 'That is true.' : 'That is false.' })), { keyPrefix: c.key, noShuffle: true, onFinish: () => done() });
 
+const scienceWordKey = s => normAns(String(s).normalize('NFKC')).replace(/^(the|a|an) /,'');
 TASK_WIDGETS.word = (box, t, done) => {
   const fin = new Set();
   box.innerHTML = `<ol class="space-y-3">${t.items.map(([q], i) => `<li class="rounded-xl border border-slate-200 p-3" data-i="${i}"><p class="font-semibold mb-2">${i + 1}. ${esc(q)}</p>
-    <div class="flex flex-wrap gap-2 items-center"><input type="text" autocomplete="off" aria-label="Answer ${i + 1}" class="w rounded-lg border-2 border-slate-300 px-3 py-1.5 text-lg"><button type="button" class="go ${BTN_GO}">Check</button><span class="res font-bold"></span></div></li>`).join('')}</ol>`;
+    <div class="flex flex-wrap gap-2 items-center"><input type="text" autocomplete="off" aria-label="Answer ${i + 1}" class="w rounded-lg border-2 border-slate-300 px-3 py-1.5 text-lg"><button type="button" class="go ${BTN_GO}">Check</button><button type="button" class="example ${BTN} bg-slate-100 text-slate-800">Show example</button><span class="res font-bold" role="status"></span></div></li>`).join('')}</ol>`;
   box.querySelectorAll('li').forEach(li => {
-    const i = +li.dataset.i, [, ans, alt = []] = t.items[i], ok = [ans, ...alt].map(normAns), inp = li.querySelector('.w'), res = li.querySelector('.res'); let tries = 0;
+    const i = +li.dataset.i, [, ans, alt = []] = t.items[i], ok = [ans, ...alt].map(scienceWordKey), inp = li.querySelector('.w'), res = li.querySelector('.res'), go = li.querySelector('.go'), example = li.querySelector('.example');
+    const complete = reviewed => { if(fin.has(i))return;fin.add(i);inp.disabled=true;go.disabled=true;example.disabled=true;res.textContent=reviewed?'Reviewed ✓':'✅ Yes!';res.className='res font-bold text-emerald-700';if(!reviewed){inp.classList.add('bg-emerald-50','border-emerald-400');Juice.cheer()}if(fin.size===t.items.length)done(); };
     const check = () => {
       if (fin.has(i)) return;
-      if (ok.includes(normAns(inp.value))) { fin.add(i); inp.disabled = true; inp.classList.add('bg-emerald-50', 'border-emerald-400'); res.textContent = '✅ Yes!'; res.className = 'res font-bold text-emerald-700'; Juice.cheer(); if (fin.size === t.items.length) done(); }
-      else { tries++; shakeEl(inp); Juice.oops();
-        if (tries >= 3) { fin.add(i); inp.value = ans; inp.disabled = true; res.textContent = `The answer is “${ans}”.`; res.className = 'res font-bold text-indigo-700'; if (fin.size === t.items.length) done(); }
-        else { res.textContent = tries === 2 ? `❌ Hint: it starts with “${ans[0].toUpperCase()}”.` : '❌ Try again!'; res.className = 'res font-bold text-rose-600'; } }
+      if (!inp.value.trim()) {res.textContent='Type an answer first.';return}
+      if (ok.includes(scienceWordKey(inp.value))) complete(false);
+      else {res.textContent='That wording was not recognised. Try another answer or review the example.';res.className='res font-bold text-indigo-700';}
     };
-    li.querySelector('.go').addEventListener('click', check); inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    go.addEventListener('click', check); inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    let showing=false;example.addEventListener('click',()=>{if(fin.has(i))return;if(showing){complete(true);return}showing=true;res.textContent='Example answer: '+ans;example.textContent='I reviewed the answer';});
   });
 };
 
