@@ -1,3 +1,108 @@
+# Grade 3 WordQuest — age-appropriate teaching edition
+
+**January 2027 content revision.** The original SLO transcription, curriculum topics, 59-topic / 180-session pathway, ten units, three cumulative checks and 167 outcome-specific observation criteria below are retained. The previous sample lesson text and readings in the historical guide are superseded by this revision. No textbook page is required by the learner. Original reading titles are source-aligned, not copied Oxford passages. This is an original instructional adaptation, not an official Oxford edition.
+
+## New student learning content
+
+- 22 original standalone texts across the named genres (including bonus reading), 110 reading comprehension questions and 22 open written/evidence tasks. Fiction and nonfiction passages generally 150–230 words with meaningful context; poems and plays use appropriate form.
+- 59 topic lessons, each with a contextual worked example, two teaching checks, a distinct guided and independent question, and a substantive written/oral performance task. Existing 167 guided/independent success criteria and delayed recall remain intact. Writing and speaking require review rather than automatic mastery. Prior records remain; new challenge answers and reading bookmarks are separate.
+- All Grade 3 teaching content is authored in grade3-content.js; this table connects each revision to the unchanged source mapping. Earlier source images were previously transcribed in the documented inventory; the exact full textbook passages were not supplied.
+
+## New topic coverage
+
+| Unit | Topic | SLO references from original topic mapping | New application |
+|---|---|---|---|
+| 1 | A school-day detective | 9-11,13-17 | Read the library story. Make a three-box plan and write a five-sentence summary, then infer one character trait from a specific action. |
+| 1 | Sound safari | 1-3,8,27 | Mark syllables in six words: umbrella, beautiful, computer, helicopter, watermelon, elephant. Read a two-sentence passage aloud, then sort six fresh words by short vowel/glide. |
+| 1 | Word detective: nouns, verbs, adjectives | 18,20-26 | Rewrite three plain sentences about a school day with stronger verbs and specific adjectives. Underline common/proper nouns; explain why one verb fits the event. |
+| 1 | Map and directions | 12,15,18 | Draw a four-place map with a legend and arrows. Give three directions from two different starting points, including behind, beyond, forward and backward; describe upward/downward on stairs. |
+| 1 | Talk with kindness | 4-7,19,31 | Role-play a friendly disagreement about an activity. Take three turns each, name a feeling, make a specific request, state an opinion with a reason and describe an object respectfully. |
+| 1 | Writer's workshop: familiar story | 9-11,14,28-30 | Plan and write a 100–150-word familiar-setting story in three short paragraphs. Include a meaningful choice, a clear ending, three precise verbs and one descriptive detail. Read it aloud and revise. |
+| 2 | Instructions explorer | 1-3,5-7,16,20,24 | Read both craft texts and make a materials/steps/safety chart. Follow a safe craft with an adult, alternate leader and follower, then identify one unclear instruction and improve it. |
+| 2 | Question lab | 8,17-19,22 | Write and ask eight interview questions using different question words and two yes/no questions. Record a meaningful answer to each; correct word order and punctuation. |
+| 2 | Time machine: present, past and future | 9-10,11-13 | Write four connected sentences about a project: a usual routine, current action, completed action and next plan. Include be, do and have in sensible sentences. |
+| 2 | Spelling engine: -ed and -ing | 4,13,21 | Build a spelling table: stop, plan, smile, hope, study, carry, play, enjoy. Write base, past, -ing and one sentence using two contrasting forms. |
+| 2 | Sentence builder and punctuation | 14-16,21,25 | Write one statement, command, request, question and exclamation about a real task. Mark the subject and predicate in the statements, and explain why each punctuation mark fits. |
+| 2 | Writer's workshop: how to | 5,20-24 | Write instructions of 100–130 words for a safe useful task. Include title, materials, 5–7 steps, one diagram caption and a reason for a safety rule. Do a peer/adult test and revise a step. |
+| 3 | Sense detectives | 2 | Write a five-sentence sensory description of a safe place or object. Use three different senses and replace three vague words with precise ones. |
+| 3 | Prefix forest | 2 | Create a table of two un-, two dis- and two re- words. Write each base word, meaning and a sentence, then explain one false prefix example. |
+| 3 | Rhyme and rhythm | 3-4 | Mark rhyme pairs in both sensory poems. Make two rhyme banks, clap the rhythm of four lines, and write two fresh couplets with matching sounds. |
+| 3 | Poetry theatre | 1,3 | Perform one sensory stanza twice: first without speech using pantomime, then aloud. Explain to a partner how voice, pause and movement changed its effect. |
+| 3 | Writer's workshop: senses poem | 2-4 | Write an original 8–12-line poem about a garden, rain, or another familiar place. Include at least three senses, one comparison, a deliberate rhyme and a revised line; perform it. |
+| 4 | Story map and scanning | 4-7,13 | Make a story map of one tale and retell it in five sentences. Scan for two specific details; explain the moral and one relevant real-life example. |
+| 4 | Vocabulary treasure: synonyms and antonyms | 8 | Rewrite four dialogue sentences using contextual alternatives to said. Create six synonym-antonym pairs and explain why one near-synonym would not fit your sentence. |
+| 4 | Speech marks and emotions | 1-3,9,14 | Write a six-line conversation in which two characters introduce themselves, misunderstand each other and repair it. Use speech marks, questions, one reporting verb and a new line for each speaker. |
+| 4 | Sequence and paragraph puzzle | 10-12 | Plan a tale in four picture panels. Write a sentence for each, add two transitions and a cause-and-effect connection, then write a gapped summary for someone else. |
+| 4 | Writer's workshop: retell a tale | 5-7,11-14 | Write a 120–160-word traditional-tale rewrite in three paragraphs, changing a character or setting. Include a decision, a consequence, a moral and at least two direct speech lines. |
+| 5 | Sound post office | 1-3,7 | Read and spell twelve words with silent letters, digraphs, trigraphs and ou. Group them by sound, then write three sentences for a letter. |
+| 5 | Dictionary desk | 11-13 | Build a dictionary page of eight letter-related words, alphabetise them, write the word class and use at least four in sentences. Check definitions in Word desk. |
+| 5 | Plural workshop | 14-15,20-21 | Create a chart of plural rules with eight regular and four irregular nouns. Write four present-tense sentences using singular/plural subjects and verbs. |
+| 5 | Apostrophe, contraction and feeling | 3,16 | Edit a five-line note containing three contractions, two ownership phrases and an exclamation. Explain which letters are missing in each contraction and how ownership is shown. |
+| 5 | Notes, invitations and courtesies | 4-6,8-10,17-18 | Write a note and a full invitation with purpose, date, time, venue and reply request. Role-play accepting and declining with courtesy. |
+| 5 | Writer's workshop: formal letter | 8-10,17-19 | Write a 100–130-word formal letter proposing a realistic improvement. Give two reasons, how you can help and a clear next step. Compare with the model and revise. |
+| 6 | Culture explorer: predict and skim | 1-3,7-8 | Predict three details from a playscript title and cast, skim and check them, read the whole play, then explain one changed prediction and one respectful question. |
+| 6 | Past tense and be | 4 | Write a six-sentence recount of yesterday using was/were and four irregular past verbs. Include one correctly formed negative and read it aloud. |
+| 6 | Suffix workshop | 4,6 | Build six -ful/-less words, explain the base word and changed meaning, and write a paragraph using four words in meaningful contexts. |
+| 6 | Play rehearsal | 5,7-8 | Perform one class play with a partner; alternate roles, then write and rehearse a new 8–10-line scene about cooperation. Use stage directions and a strong-feeling sentence. |
+| 6 | Writer's workshop: playscript | 4-8 | Write a 12–16-line original playscript about welcoming a new person. Include past tense, -ful/-less words, clear stage directions, an exclamation and an inclusive resolution. Rehearse and revise. |
+| 7 | Mystery detective: clues and summary | 3-5,13-15 | Read both mysteries. Build a chart of observed facts, possible explanations and strongest evidence. Retell one mystery with a five-sentence evidence-based summary. |
+| 7 | Pronoun swap | 2,6-9,17-18 | Rewrite six sentences with repeated nouns, choosing subject, object and possessive pronouns. Rewrite two ambiguous pronoun sentences so the reader knows who acts. |
+| 7 | Demonstratives and agreement | 10-12 | Point to real objects near/far and describe singular/plural examples. Write six pairs switching number and adjust both demonstrative and verb; include a subject with an 'of' phrase. |
+| 7 | Word builder: prefixes and suffix | 12-13 | Make six contextual sentences with non-, mis- and -ly. Explain one false assumption or mistake using mis-, and improve two story verbs with suitable adverbs. |
+| 7 | Talk and feelings | 1,5,15 | Narrate a real or imagined puzzling event to a partner in four turns. State a feeling and its cause, consider a different opinion and agree on a sensible next step. |
+| 7 | Writer's workshop: adventure | 3-5,11-16 | Write a 130–170-word adventure in three paragraphs with a goal, obstacle, two clues and a logical ending. Include clear pronouns, one demonstrative, a -ly adverb and a storyboard. |
+| 8 | Report explorer | 5-7,12 | Use the garden and desert fox reports to make a contents list and a category chart. Locate six facts under the correct headings; explain how a report differs from a narrative and instructions. |
+| 8 | Present tense and irregular verbs | 9 | Write a fact paragraph with have/has and go/goes, then a three-sentence dated observation in past using had and went. Compare how the tenses serve different purposes. |
+| 8 | Compound-word workshop | 6 | Create a table of eight compound words from home, school or nature. Split the components, define the combined meaning and illustrate two in meaningful sentences. |
+| 8 | Joining ideas: clauses and commas | 3-4,9-11 | Join six pairs of related ideas using and, or, but, because. Write two sentences beginning with a subordinate clause and read them aloud with a natural pause. |
+| 8 | Opinions and community | 1-2,8,12 | Discuss one improvement to your school or environment. Give two reasons, invite another person's view, and write a short agreed plan that shares the tasks. |
+| 8 | Writer's workshop: non-chronological report | 3,5-12 | Write a 130–160-word report with introduction, three headings, a caption, glossary, four verified facts, two joining words and an opening subordinate clause. |
+| 9 | Poetry comedy club | 1-4 | Recite one humorous poem and identify its setup, surprise and ending. Perform the same verse twice with different stress and pace; explain which works better. |
+| 9 | Homophone hunt | 5-6 | Write six pairs of sentences using homophones in meaningfully different contexts. Include there/their/they're in one three-part sentence; check definitions. |
+| 9 | Rhyme, syllables and word lists | 5-7 | Build two rhyme banks and a six-word syllable list. Mark syllables, spell each word, then create four original rhyming lines using the bank without forcing meaning. |
+| 9 | Writer's workshop: limerick | 1,4,7-8 | Write two connected five-line limericks about a harmless everyday surprise. Mark AABBA rhyme and practise rhythm, then revise the most difficult line. |
+| 10 | Sound lab: vowel pairs | 1,5 | Make a chart of four short/long contrasts and three glide pairs. Read each, identify the vowel sound and write a meaningful sentence distinguishing two words. |
+| 10 | Hard and soft c/g | 2 | Sort twelve words into hard/soft c and g and add four fresh examples. Read them aloud and explain two g exceptions. |
+| 10 | Consonant-cluster challenge | 3-4 | Sort eight initial and six final clusters, compare four digraphs and practise blending words aloud. Write a short paragraph containing four different clusters. |
+| 10 | Spelling games: anagrams and missing letters | 8-9 | Solve eight anagrams, including team, stop, save, listen; complete eight words from sentence clues. Create three clues for another learner and check exact letter counts. |
+| 10 | Noun academy: countable, uncountable, collective and gender | 10-12,14 | Sort fifteen nouns into countable/uncountable, choose measurements for three uncountable items, write five collective phrases and compare gendered and neutral nouns respectfully. |
+| 10 | Articles and permission | 13,15-19 | Write a short conversation at a library using a/an/the correctly, plural nouns and polite can/cannot/may/may not permission statements. Explain two sound-based article choices. |
+| 10 | Position and movement | 20-23 | Draw a map or small object sequence. Write eight directions using with, in, over, at, from, into and out of. Ask a partner to follow them and improve one ambiguous direction. |
+| 10 | Number word workshop | 24-25 | Use the trainer to spell all numbers 50–100 and ordinals first–thirtieth. Then write five number-related sentences and a ranking from a fictional sports event. |
+| 10 | Speaking: pride, stress and intonation | 6-7,13 | Prepare a 60–90-second talk on a role model or community effort. Mark words for stress and practise a rising yes/no question and a falling statement; answer a listener's question. |
+| 10 | Writer's workshop: conversation and comic | 6-7,10-26 | Create a 4-panel comic with 8–10 speech bubbles about teamwork or a Pakistani role model. Include two questions, polite permission, a correct article, preposition, exclamation and clear ending; perform with a partner. |
+
+## Reading and writing coverage
+
+| Unit | Original text | Deep response task | Review criterion |
+|---|---|---|---|
+| 1 | The missing library card | Retell the story in four connected sentences. Include what Hamdaan wanted, the problem, how he solved it and one lesson. Support your opinion of Mina with a detail. | A beginning, problem, action and resolution in sequence; one specific detail about Mina and a reason. |
+| 1 | The rainy-day helper | Describe Sara using two adjectives and support each with a different event. Write a short paragraph about a time someone solved a small problem at school. | Two justified descriptions; connected sentences about a familiar event with a clear outcome. |
+| 2 | Make a paper seed packet | Write another four-to-six-step instruction for a useful paper craft. Include materials, sequence words, commands and one safety or troubleshooting tip. | Clear goal, complete materials, sequential commands, relevant safety/troubleshooting, correct punctuation. |
+| 2 | Make a paper corner bookmark | Write a clear caption for Step 4 and a troubleshooting instruction for someone whose bookmark opens. Then teach another person how to make it. | Caption explains which layer folds; troubleshooting identifies an appropriate correction; instructions in order. |
+| 3 | The garden wakes | Choose a familiar place. Write two four-line stanzas using at least three different senses, a comparison and a rhyming pair. Read them aloud and revise one word. | Eight original lines, three senses, readable image/comparison, deliberate sound or rhyme and revised wording. |
+| 3 | A fox at dawn | Choose two lines that create a vivid picture. Explain why the word choice works. Perform one stanza with gestures and change one line into your own sensory image. | Select two exact lines, explain their sensory effect, expressive delivery and a meaningful original revision. |
+| 4 | The little lantern | Rewrite the tale in three short paragraphs from the traveller's point of view. Keep its main message; change two details. Include one line of direct speech. | Correct sequence and message, clear changed viewpoint, sensible original details and punctuated speech. |
+| 4 | The tortoise and the broken bridge | Retell this tale in a different familiar setting, such as a school project. Keep the theme but change characters and the problem. Punctuate two speech lines. | New setting and meaningful problem; clear opening, middle and ending; cooperative solution, speech punctuation. |
+| 5 | A letter to the library | Write a formal letter of about 100–130 words requesting one improvement at school or in your community. Explain two reasons and offer one practical way to help. | Date, addressee, respectful greeting, clear request, two reasons, offer and formal closing; revised punctuation. |
+| 5 | A reply from the librarian | Write a polite reply to your own formal request from the previous lesson. Accept or decline it with a reason, two conditions and an appropriate closing. | Responds to the request, reason and conditions clear, respectful tone and complete letter format. |
+| 5 | A friendly note from a pupil | Write an informal note inviting someone you know to a reading or games afternoon. Give a date, time, place, reason and warm closing. | Warm tone, all event details, clear request, proper greeting and closing. |
+| 6 | The welcome table | Write a new 10–14-line playscript in which a group makes room for somebody who feels left out. Use stage directions, two past-tense verbs and one exclamation. | Cast and setting, believable conflict, turn-taking, stage directions, respectful resolution, correct tense. |
+| 6 | The shared story circle | Perform this scene with different voices, then write an alternative ending where the audience learns how to ask an especially helpful question. | Distinct speaking turns and tone, respectful question, meaningful response and stage direction. |
+| 7 | The missing lunchbox | Write a detective notebook entry with two clues, a possible explanation and a stronger piece of evidence. Use 'he', 'she', 'they' and a possessive pronoun without confusing the reader. | Clues distinguish evidence from guesses; a logical explanation, clear pronoun references and complete sentences. |
+| 7 | The mystery of the paper kite | Write the mystery from Taha's point of view in two paragraphs. Use clear pronouns, a misleading clue, a strong clue and a logical conclusion. | Point of view is consistent, clues explained, pronouns clear, conclusion supported by evidence. |
+| 8 | A school garden | Use these facts to write a 100-word non-chronological report about a class garden with a title, introduction and three headings. Include a caption and a conjunction. | Related facts under clear headings, accurate details from the text, present tense, caption and joining word. |
+| 8 | Desert foxes: a report | Write an animal report with an introduction, three headings and a glossary. Use only facts supplied here or checked with an adult. Link two ideas using 'because' or 'but'. | Facts are correct and grouped by topic, headings informative, present tense, conjunctions used, glossary accurate. |
+| 9 | The upside-down hat | Write a harmless AABBA limerick about an unexpected mistake. Read it aloud using pauses and stress. Change a word or line to improve the rhythm. | Five lines, matching A and B rhyme families, shorter middle lines, kind humour and an audible rhythm. |
+| 9 | The runaway sandwich | Make a rhyme bank for 'hall', 'game' and 'bread'. Write four funny lines about a small everyday mishap and perform them with an appropriate tone. | Accurate rhyme family, four connected lines, humour without ridicule, lively expressive reading. |
+| 10 | The team of readers | Interview a grown-up about a role model. Write six conversational turns as a comic or dialogue, including a permission request, a preposition and two respectful questions. | Six connected speech turns, a genuine question and answer, permission language, contextual prepositions and respectful tone. |
+| 10 | Young people making a difference | Write a short paragraph about a real or familiar role model. Give one quality, one example that demonstrates it, and one small action you can take. Then write a four-turn respectful dialogue about it. | Clear quality with evidence, achievable action, coherent paragraph and dialogue using correct grammar. |
+| Bonus | The curious pocket robot | Invent a question a pocket robot might ask about everyday life. Write a plan with a prediction, two safe observations, and how you would record what you find. | Interesting question, sensible safe plan, prediction distinct from evidence, clear observation recording. |
+
+---
+
+# Original curriculum and source alignment (retained for reference)
+
 # Hamdaan’s English — WordQuest Adventure
 
 ## Standalone delivery — updated
