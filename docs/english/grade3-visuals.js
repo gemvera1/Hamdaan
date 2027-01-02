@@ -156,3 +156,68 @@ assets: {
 "9-1-1":["../urdu/img/p-extra-107.webp","A cat sitting near a doorway"]
 }
 };
+
+/* Targeted original story illustrations; selected pages only, matching the actual scene. */
+Object.assign(window.WORDQUEST_VISUALS.assets, {
+  "1-0-0": [
+    "art/library-card.webp",
+    "Hamdaan and Mina check an empty pocket at a modern school library desk with the librarian."
+  ],
+  "7-0-3": [
+    "art/lunchbox-clue.webp",
+    "Zain and Zara examine lunchboxes with their teacher; one has a green ribbon."
+  ],
+  "3-1-0": [
+    "art/fox-dawn.webp",
+    "A red fox listens cautiously in dew-covered grass at sunrise."
+  ],
+  "3-1-1": [
+    "art/fox-dawn.webp",
+    "The fox pauses and notices a cricket in the grass."
+  ],
+  "7-1-3": [
+    "art/kite-flowerpot.webp",
+    "Farah and Taha spot the yellow-and-blue kite caught in a flowerpot outside the classroom."
+  ]
+});
+delete window.WORDQUEST_VISUALS.assets["1-0-3"];
+
+/* Additional original scene-matched illustrations. */
+Object.assign(window.WORDQUEST_VISUALS.assets, {
+  "1-1-0": [
+    "art/rainy-corridor.webp",
+    "Sara holds the door while Bilal carries notebooks along a rain-wet school corridor."
+  ],
+  "4-0-1": [
+    "art/village-lantern.webp",
+    "Karim holds his lantern as he meets the elderly traveller at a village crossroads."
+  ],
+  "4-1-3": [
+    "art/broken-bridge.webp",
+    "Tortoise and rabbit watch the beavers and other animals cooperating at the damaged bridge."
+  ],
+  "5-0-0": [
+    "art/concept-letter-desk.webp",
+    "A pupil drafting a formal letter in a modern school library, with an envelope and book register."
+  ],
+  "6-0-1": [
+    "art/welcome-table.webp",
+    "Pupils invite the new girl to their culture celebration table with stories and crafts."
+  ],
+  "6-1-2": [
+    "art/story-circle.webp",
+    "The pupils listen respectfully as a girl tells her story; another raises a hand to ask a question."
+  ],
+  "9-0-0": [
+    "art/kitten-hat.webp",
+    "A surprised performer and the kitten curled inside a hat on stage."
+  ],
+  "9-1-1": [
+    "art/runaway-lunch.webp",
+    "A mischievous cat nudges a packed lunch bag, as a child in slippers notices."
+  ],
+  "11-0-1": [
+    "art/pocket-robot.webp",
+    "A child and his father carefully compare ice cubes in bowls beside a handmade cardboard robot."
+  ]
+});
