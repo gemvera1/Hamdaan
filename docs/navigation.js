@@ -37,6 +37,15 @@ export function bindNavigation(subjects, onOpen, onHome, {onProgress}={}) {
   if(focusSubject)focusSubject.onclick=goSubjectHome;
   if (focusMenu) focusMenu.onclick = () => setMenu(!bar.hasAttribute("data-focus-menu-open"));
   const status = document.getElementById("status");
+  let studySection=null;
+  function placeStudyControls(active){
+    const toolbar=document.getElementById("pace-session");
+    if(!toolbar)return;
+    if(active==="english"){
+      if(!studySection||!studySection.isConnected){studySection=document.createElement("section");studySection.className="english-study-controls";const label=document.createElement("h2");label.textContent="Study controls";studySection.append(label);panel.prepend(studySection);}
+      studySection.append(toolbar);
+    }else if(toolbar.parentNode!==bar){bar.append(toolbar);studySection?.remove();studySection=null;}
+  }
   const links = subjects.map(subject => {
     const button = document.createElement("button");
     button.type = "button";
@@ -62,11 +71,13 @@ export function bindNavigation(subjects, onOpen, onHome, {onProgress}={}) {
   return {
     show(active) {
       if(active&&!panel.isConnected)structure();
+      placeStudyControls(active);
+      bar.dataset.activeSubject=active||"";
       if(!active&&panel.isConnected){const inner=bar.querySelector(".header-inner");inner.append(nav,...panel.querySelectorAll(".theme-control,#logout"));panel.remove();panel.replaceChildren();}
       nav.hidden = !active;
       bar.toggleAttribute("data-lesson-focus",!!active);
       for (const el of [focusHome,focusSubject,focusMenu]) if (el) el.hidden = !active;
-      if(focusSubject){const name=subjects.find(s=>s.id===active)?.name||"";document.getElementById("focus-subject-name").textContent=name;focusSubject.setAttribute("aria-label",name?name+" home":"Subject home");currentHome.textContent=name?name+" home":"Subject home";}
+      if(focusSubject){const name=subjects.find(s=>s.id===active)?.name||"";document.getElementById("focus-subject-name").textContent=active==="english"?"English":name;focusSubject.setAttribute("aria-label",name?name+" home":"Subject home");currentHome.textContent=name?name+" home":"Subject home";}
       setMenu(false);
       for (const [id,button] of links) {
         if (id === active) button.setAttribute("aria-current","page");

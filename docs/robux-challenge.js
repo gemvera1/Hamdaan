@@ -157,9 +157,11 @@ export function mountLearnerChallenge({dashboard,sync,user,api,db,admin,readRepo
   const todayText=el("div","rc-today-copy"),todayHeading=el("strong","","Today’s study"),todayNote=el("p","");todayText.append(todayHeading,todayNote);activity.append(ring,todayText);
   const reward=el("div","rc-milestone"),lock=el("span","rc-lock"),count=el("strong","rc-count"),countNote=el("p","rc-muted"),progress=el("div","rc-progress-holder");
   reward.append(lock,count,countNote,progress);overview.append(activity,reward);
-  const details=el("details","rc-expand"),detailsLabel=el("summary","","Study days & choose a plan"),body=el("div","rc-details");details.append(detailsLabel,body);
+  const details=el("details","rc-expand"),detailsLabel=el("summary","rc-compact"),body=el("div","rc-details");
+  const compactCopy=el("div","rc-compact-copy"),compactTitle=el("strong","","Robux challenge"),compactTime=el("span","rc-compact-time"),compactDays=el("strong","rc-compact-days"),compactTrack=el("div","rc-track rc-compact-track"),compactFill=el("span");
+  compactTitle.id="rc-title";title.id="rc-expanded-title";compactCopy.append(compactTitle,compactTime);compactTrack.append(compactFill);detailsLabel.append(compactCopy,compactDays,compactTrack);details.append(detailsLabel,heading,overview,body);
   const status=el("p","rc-sync");status.setAttribute("role","status");
-  card.append(heading,overview,details,status);dashboard.prepend(card);
+  details.append(status);card.append(details);dashboard.prepend(card);
   let view="learn",chosen=null,requesting=false,feedback="",lastDetail="",lastConfig="",lastRequest="";
   function setView(next){view=next;render()}
   function render(){
@@ -169,6 +171,10 @@ export function mountLearnerChallenge({dashboard,sync,user,api,db,admin,readRepo
     if(!challenge||admin){card.hidden=true;return}
     const today=dayKey(),report=readReport(),summary=summarize(challenge,report,today),request=readRequest(data);
     card.hidden=false;
+    compactTime.textContent=summary.todayComplete?"Today's goal reached":duration(summary.seconds)+" / "+summary.plan.name+" today";
+    compactDays.textContent=summary.ready?"Ready!":summary.remaining+" days left";
+    compactFill.style.width=Math.min(100,summary.seconds/summary.target*100)+"%";
+    compactTrack.setAttribute("role","progressbar");compactTrack.setAttribute("aria-label","Today's study target");compactTrack.setAttribute("aria-valuemin","0");compactTrack.setAttribute("aria-valuemax",String(summary.target));compactTrack.setAttribute("aria-valuenow",String(Math.min(summary.seconds,summary.target)));
     const configSig=JSON.stringify(challenge),requestSig=JSON.stringify(request);
     if(configSig!==lastConfig||requestSig!==lastRequest){
       if(!requesting){chosen=request?.route||summary.tomorrow.id;feedback=""}
