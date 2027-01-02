@@ -30,7 +30,7 @@ function refreshMascots(){
 }
 new MutationObserver(refreshMascots).observe(document.documentElement,{attributes:true,attributeFilter:['data-mission-mascot']});
 function save(){
- $('stars').textContent=stats.stars.toLocaleString();$('streak').textContent=stats.streak;$('solved').textContent=stats.solved.toLocaleString();
+ $('stars').textContent=stats.stars.toLocaleString();$('streak').textContent=stats.rankProgress;$('solved').textContent=stats.solved.toLocaleString();
  try{shell()?.save?.('math',stats,location.hash)}catch{}
  try{localStorage.setItem(MATH_KEY,JSON.stringify(stats))}catch{}
 }
@@ -46,20 +46,20 @@ function metrics(){
 function metricCard(icon,value,label,pct){return '<div class="mx-metric"><span class="mx-metric-icon">'+icon+'</span><div><strong>'+value+'</strong><span>'+label+'</span>'+(pct==null?'':mxTrack(pct,label))+'</div></div>'}
 function metricGrid(){const m=metrics();return '<div class="mx-metrics">'+metricCard('🧭',m.chapters+'<small>/'+CHAPTERS.length+'</small>','Chapters complete',m.chapters/CHAPTERS.length*100)+metricCard('✓',m.mastered+'<small>/'+m.topics+'</small>','Skills mastered',m.mastered/m.topics*100)+metricCard('⭐',stats.stars.toLocaleString(),'Stars earned')+metricCard('🔥',stats.bestStreak,'Best correct streak')+'</div>'}
 function chapterCard(ch,i){const m=mathMastered(stats,i),total=mathTopicIds(i).length,done=stats.chapterResults[i]?.complete;return '<button type="button" class="mx-chapter-card" data-chapter="'+i+'">'+cover(i)+'<div class="mx-chapter-card-body"><span class="mx-chapter-no">Chapter '+(i+1)+'</span><strong>'+mxEsc(ch[0])+'</strong>'+mxTrack(m/total*100,ch[0]+' skills')+'<span class="mx-card-meta"><span>'+m+'/'+total+' skills</span><span>'+(done?'✓ Complete':'Open →')+'</span></span></div></button>'}
-function rankGallery(){return '<div class="mx-ranks">'+MATH_RANKS.map(r=>'<button type="button" class="mx-rank-card '+(stats.unlocked[r.n]?'earned':'')+'" data-rank="'+r.n+'">'+imgMarkup(r.pose)+'<strong>'+r.name+'</strong><span>'+r.n+' correct in a row'+(stats.unlocked[r.n]?' · ✓ Earned':'')+'</span></button>').join('')+'</div>'}
+function rankGallery(){return '<div class="mx-ranks">'+MATH_RANKS.map(r=>'<button type="button" class="mx-rank-card '+(stats.unlocked[r.n]?'earned':'')+'" data-rank="'+r.n+'">'+imgMarkup(r.pose)+'<strong>'+r.name+'</strong><span>'+r.n+' rank points'+(stats.unlocked[r.n]?' · ✓ Earned':'')+'</span></button>').join('')+'</div>'}
 function recommend(){const daily=mathDaily(stats);const ch=daily.chapter;if(!stats.chapterResults[ch]?.complete)return ch;return mathNextChapter(stats)}
 function lastSession(){return stats.lastSession&&stats.sessions[stats.lastSession]||null}
 function home(){
- const d=mathDaily(stats),i=recommend(),ch=CHAPTERS[i],m=mathRank(stats.bestStreak),done=Object.keys(MATH_DAILY).filter(k=>d[k]>=MATH_DAILY[k]).length;
+ const d=mathDaily(stats),i=recommend(),ch=CHAPTERS[i],m=mathRank(stats.bestRankProgress),done=Object.keys(MATH_DAILY).filter(k=>d[k]>=MATH_DAILY[k]).length;
  const names=[['warmup','⚡','Warm up','Quick number practice'],['practice','🧠','Learn a skill','Work on your next maths skill'],['review','🎯','Review','Build confidence in tricky skills']];
  const cards=names.map(([k,ico,title,desc])=>{const n=Math.min(MATH_DAILY[k],d[k]);return '<button type="button" class="mx-daily '+(n===MATH_DAILY[k]?'done':'')+'" data-start="'+d.chapter+':'+(k==='practice'?'guided':k)+'"><span class="mx-daily-icon">'+(n===MATH_DAILY[k]?'✓':ico)+'</span><div><strong>'+title+'</strong><small>'+desc+'</small>'+mxTrack(n/MATH_DAILY[k]*100,title)+'<span class="mx-daily-count">'+n+'/'+MATH_DAILY[k]+' answers</span></div></button>'}).join('');
  const recent=[i,...CHAPTERS.map((_,j)=>j).filter(j=>j!==i&&mathMastered(stats,j)>0&&!stats.chapterResults[j]?.complete),...CHAPTERS.map((_,j)=>j).filter(j=>j!==i)].filter((j,k,a)=>a.indexOf(j)===k).slice(0,4);
- $('menu').innerHTML='<div class="mx-dashboard"><section class="mx-hero">'+cover(i,'mx-hero-cover')+'<div class="mx-hero-copy"><span class="mx-kicker">TODAY’S MATH ADVENTURE</span><h1>Let’s explore,<br>Hamdaan!</h1><p>'+mxEsc(ch[0])+'</p><button class="primary mx-hero-action" type="button" data-act="continue">'+(lastSession()?'Continue your adventure':done===3?'Keep exploring':'Start your adventure')+' →</button><small>'+done+'/3 daily missions completed</small></div><button type="button" class="mx-hero-mascot" data-act="home-mascot" aria-label="Tap your maths buddy">'+imgMarkup(m?.pose||'happy')+'<span id="home-mascot-line">Ready for maths? Let’s go!</span></button></section><div class="mx-section-head"><h2>Today’s missions</h2></div><div class="mx-daily-grid">'+cards+'</div><div class="mx-section-head"><h2>My progress</h2><button type="button" class="mx-text-action" data-nav="progress">All results →</button></div>'+metricGrid()+'<div class="mx-section-head"><h2>Your next chapters</h2><button type="button" class="mx-text-action" data-nav="chapters">All 13 chapters →</button></div><div class="mx-chapter-grid">'+recent.map(j=>chapterCard(CHAPTERS[j],j)).join('')+'</div><div class="mx-section-head"><h2>Play & challenge</h2><button type="button" class="mx-text-action" data-nav="play">See games →</button></div><div class="mx-play-grid">'+playCard('🏆','Rank adventure','Build a great correct-answer streak',i,'rank','legend')+playCard('🎯','Review tricky skills','Practise skills that need a little more time',i,'review','thinking')+'</div></div>';
+ $('menu').innerHTML='<div class="mx-dashboard"><section class="mx-hero">'+cover(i,'mx-hero-cover')+'<div class="mx-hero-copy"><span class="mx-kicker">TODAY’S MATH ADVENTURE</span><h1>Let’s explore,<br>Hamdaan!</h1><p>'+mxEsc(ch[0])+'</p><button class="primary mx-hero-action" type="button" data-act="continue">'+(lastSession()?'Continue your adventure':done===3?'Keep exploring':'Start your adventure')+' →</button><small>'+done+'/3 daily missions completed</small></div><button type="button" class="mx-hero-mascot" data-act="home-mascot" aria-label="Tap your maths buddy">'+imgMarkup(m?.pose||'happy')+'<span id="home-mascot-line">Ready for maths? Let’s go!</span></button></section><div class="mx-section-head"><h2>Today’s missions</h2></div><div class="mx-daily-grid">'+cards+'</div><div class="mx-section-head"><h2>My progress</h2><button type="button" class="mx-text-action" data-nav="progress">All results →</button></div>'+metricGrid()+'<div class="mx-section-head"><h2>Your next chapters</h2><button type="button" class="mx-text-action" data-nav="chapters">All 13 chapters →</button></div><div class="mx-chapter-grid">'+recent.map(j=>chapterCard(CHAPTERS[j],j)).join('')+'</div><div class="mx-section-head"><h2>Play & challenge</h2><button type="button" class="mx-text-action" data-nav="play">See games →</button></div><div class="mx-play-grid">'+playCard('🏆','Rank adventure','Build rank points at your own pace',i,'rank','legend')+playCard('🎯','Review tricky skills','Practise skills that need a little more time',i,'review','thinking')+'</div></div>';
 }
 function chapters(){ $('menu').innerHTML='<div class="mx-section-head"><div><h1>Explore maths</h1><p>Every chapter from the existing curriculum.</p></div></div><div class="mx-chapter-grid">'+CHAPTERS.map(chapterCard).join('')+'</div>';}
 function showChapter(i){
  view='chapter';const ch=CHAPTERS[i],m=mathMastered(stats,i);
- $('menu').innerHTML='<button class="mx-back" data-nav="chapters">← All chapters</button><section class="mx-chapter-banner">'+cover(i)+'<div><span class="mx-chapter-no">Chapter '+(i+1)+'</span><h1>'+mxEsc(ch[0])+'</h1><p>'+m+'/'+mathTopicIds(i).length+' skills mastered</p>'+mxTrack(m/mathTopicIds(i).length*100,ch[0])+'<div class="mx-banner-actions"><button class="primary" data-start="'+i+':guided">Learn / practise chapter →</button><button data-start="'+i+':mixed">Mixed problem-solving</button></div></div></section><div class="mx-section-head"><h2>Chapter skills</h2></div><div class="mx-skill-grid">'+Object.entries(ch[2]).map(([id,title],index)=>{const t=stats.topicResults[id],p=t?.mastered?100:Math.min(90,mathNum(t?.batchAttempts)*10);return '<button class="mx-skill-card" data-start="'+i+':topic:'+id+'"><span class="mx-skill-number">'+(t?.mastered?'✓':index+1)+'</span><div><strong>'+mxEsc(title)+'</strong><small>'+(t?.mastered?'Mastered':t?.attempts?t.correct+' correct of '+t.attempts+' tried':'Ready to learn')+'</small>'+mxTrack(p,title)+'</div><span>→</span></button>'}).join('')+'</div>';
+ $('menu').innerHTML='<button class="mx-back" data-nav="chapters">← All chapters</button><section class="mx-chapter-banner">'+cover(i)+'<div><span class="mx-chapter-no">Chapter '+(i+1)+'</span><h1>'+mxEsc(ch[0])+'</h1><p>'+m+'/'+mathTopicIds(i).length+' skills mastered</p>'+mxTrack(m/mathTopicIds(i).length*100,ch[0])+'<div class="mx-banner-actions"><button class="primary" data-start="'+i+':guided">Learn / practise chapter →</button><button data-start="'+i+':mixed">Mixed problem-solving</button></div></div></section><div class="mx-section-head"><h2>Chapter skills</h2></div><div class="mx-skill-grid">'+Object.entries(ch[2]).map(([id,title],index)=>{const t=stats.topicResults[id],p=mathSkillProgress(stats,id);return '<button class="mx-skill-card" data-start="'+i+':topic:'+id+'"><span class="mx-skill-number">'+(t?.mastered?'✓':index+1)+'</span><div><strong>'+mxEsc(title)+'</strong><small>'+(t?.mastered?'Mastered':t?.attempts?t.correct+' correct of '+t.attempts+' tried':'Ready to learn')+'</small>'+mxTrack(p,title)+'</div><span>→</span></button>'}).join('')+'</div>';
  highlightNav('chapters');
 }
 function playCard(icon,title,desc,i,mode,pose){return '<button type="button" class="mx-play-card" data-start="'+i+':'+mode+'"><div><span class="mx-play-icon">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></div>'+imgMarkup(pose)+'</button>'}
@@ -83,28 +83,32 @@ function startSession(chapter,mode='guided',topic='',resumeKey=''){
  active=s;stats.sessions[key]=s;stats.lastSession=key;active.key=key;
  $('menu').hidden=true;$('practice').hidden=false;document.body.classList.add('mx-session');highlightNav('chapters');
  $('pad-panel').open=innerWidth>=980;studyVisible=document.visibilityState==='visible';lastAction=lastTick=Date.now();
- if(!active.current)newQuestion();else drawQuestion();
+ if(!active.current)newQuestion();else if(!active.checked&&active.current.q?.adaptiveVersion!==MATH_ADAPTIVE_VERSION)newQuestion([active.current.chapter,active.current.topic]);else drawQuestion();
  requestAnimationFrame(Pad.fit);save();window.scrollTo({top:0,behavior:'instant'});
 }
 function updateRank(){
- const r=mathRank(stats.bestStreak),next=MATH_RANKS.find(x=>x.n>stats.streak);
- $('session-rank').textContent=r?r.name:'Explorer';$('session-streak').textContent='🔥 '+stats.streak+' in a row';
+ const r=mathRank(stats.bestRankProgress),next=MATH_RANKS.find(x=>!stats.unlocked[x.n]);
+ $('session-rank').textContent=r?r.name:'Explorer';$('session-streak').textContent='🔥 '+stats.rankProgress+' rank points';
  $('mascot-rank').textContent=r?'🏆 '+r.name:'🌱 Explorer';
- $('rank-distance').textContent=next?(next.n-stats.streak)+' to '+next.name:'You’re a Legend!';
- $('rank-track').firstElementChild.style.width=(next?Math.min(100,stats.streak/next.n*100):100)+'%';
+ $('rank-distance').textContent=next?(next.n-stats.rankProgress)+' to '+next.name:'You’re a Legend!';
+ $('rank-track').firstElementChild.style.width=(next?Math.min(100,stats.rankProgress/next.n*100):100)+'%';
 }
 function skillRail(){
  if(!active)return;const rail=$('session-tabs'),i=active.chapter;
- if(active.mode==='rank'){rail.innerHTML='<span class="mx-rank-mode">Rank adventure · Every correct answer counts</span>';return}
+ if(active.mode==='rank'){rail.innerHTML='<span class="mx-rank-mode">Rank adventure · Earn points; mistakes cost only two</span>';return}
  rail.innerHTML='<button type="button" data-skill="" class="'+(!active.topic?'active':'')+'">🧭 Guided</button>'+Object.entries(CHAPTERS[i][2]).map(([id,name])=>'<button type="button" data-skill="'+id+'" class="'+(active.current?.topic===id?'active ':'')+(stats.topicResults[id]?.mastered?'complete':'')+'">'+(stats.topicResults[id]?.mastered?'✓ ':'')+mxEsc(name)+'</button>').join('');
 }
 function current(){return active?.current}
-function newQuestion(){
- if(!active)return;const [chapter,topic]=mathQuestionTopic(stats,active),question=mathGradeQuestion(topic,mathGradeLevel(stats,active,topic));
- active.current={chapter,topic,q:question};active.checked=false;active.response=null;op=null;drawQuestion();Pad.clear();save();if((active.mode==="guided"||active.mode==="topic")&&!stats.topicResults[topic]?.attempts&&!active.lessonViewed?.[topic]){active.lessonViewed={...active.lessonViewed,[topic]:true};save();showSkillLesson(topic);}
+function newQuestion(retainTopic){
+ if(!active)return;const [chapter,topic]=retainTopic||mathQuestionTopic(stats,active),tier=mathGradeLevel(stats,active,topic),question=mathAdaptiveQuestion(topic,tier);
+ active.current={chapter,topic,q:question};active.checked=false;active.hinted=false;active.response=null;op=null;drawQuestion();Pad.clear();save();
+ const adaptive=mathAdaptiveState(stats,topic);
+ if((active.mode==="guided"||active.mode==="topic")&&adaptive.introducedTier!==tier){
+  adaptive.introducedTier=tier;save();showSkillLesson(topic);
+ }
 }
 function updateSkill(){
- const cur=current();if(!cur)return;const t=stats.topicResults[cur.topic],p=t?.mastered?100:Math.min(90,mathNum(t?.batchAttempts)*10);$('skill-progress').firstElementChild.style.width=p+'%';$('skill-progress').setAttribute('aria-valuenow',Math.round(p));skillRail();updateRank();
+ const cur=current();if(!cur)return;const p=mathSkillProgress(stats,cur.topic);$('skill-progress').firstElementChild.style.width=p+'%';$('skill-progress').setAttribute('aria-valuenow',Math.round(p));skillRail();updateRank();
 }
 function renderChapterNext(){
  $('chapter-next').hidden=!(active&&active.mode!=='rank'&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter<CHAPTERS.length-1);
@@ -116,7 +120,7 @@ function drawQuestion(){
  $('question').textContent=q.text;if(q.html)$('question').insertAdjacentHTML('beforeend','<div class="mx-question-art">'+q.html+'</div>');
  const r=active.response,inputs=q.answers.map((_,i)=>'<label class="mx-input-label">'+(q.labels?mxEsc(q.labels[i]):'<span class="sr-only">Answer</span>')+'<input type="number" inputmode="decimal" aria-label="'+mxEsc(q.labels?.[i]||'Answer')+'" '+(active.checked?'disabled':'')+' value="'+mxEsc(r?.values?.[i]||'')+'"></label>').join('');
  $('controls').innerHTML=q.options?q.options.map(o=>'<button type="button" class="mx-option" data-op="'+mxEsc(o)+'">'+mxEsc(o)+'</button>').join(''):(q.chooseOp?'<div class="mx-op-group"><span>Choose the operation</span><button type="button" class="mx-option" data-op="+">+</button><button type="button" class="mx-option" data-op="−">−</button></div>':'')+inputs+(q.unit?'<span class="mx-unit">'+mxEsc(q.unit)+'</span>':'');
- op=r?.op??null;$('count').textContent='Question '+(active.questions+(active.checked?0:1))+(q.level===undefined?'':' · '+levels[q.level]);
+ op=r?.op??null;$('count').textContent='Question '+(active.questions+(active.checked?0:1))+(q.adaptiveTier!==undefined?' · '+mathTierLabel(q.adaptiveTier):q.level===undefined?'':' · '+levels[q.level]);
  $('feedback').textContent='';$('feedback').className='';$('g3-explanation').hidden=true;$('g3-explanation').textContent='';
  $('check').hidden=active.checked||!!q.options;$('hint').hidden=active.checked;$('next-wrap').hidden=!active.checked;
  if(active.checked){paintResponse();dockNext();mascot(r.ok?'proud':'thinking',r.ok?'You worked it out!':'Let’s keep practising.')}
@@ -152,12 +156,12 @@ function check(){
  const newChapter=mathQualify(stats,active)||active.chapterCelebrate;if(newChapter)active.chapterCelebrate=false;
  recordAnswer(ok);save();paintResponse();updateSkill();renderChapterNext();dockNext();
  if(ok){const pose=result.mastered?'proud':stats.streak%5===0?'strong':stats.streak%3===0?'proud':pick(['jump','dance','happy','shades']);
- mascot(result.rank?.pose||pose,result.rank?'You unlocked '+result.rank.name+'!':result.mastered?'A new skill mastered! Shabash!':stats.streak>1?stats.streak+' in a row! Keep it going!':'Shabash! You got it!');
+ mascot(result.rank?.pose||pose,result.rank?'You unlocked '+result.rank.name+'!':result.mastered?'A new skill mastered! Shabash!':result.progressed?'You are ready for the next small step!':stats.streak>1?stats.streak+' in a row! Keep it going!':'Shabash! You got it!');
  confetti(45);
- }else mascot('puzzled','Good try. Let’s use that hint next time.');
+ }else mascot('puzzled',result.easier?'Let’s practise a gentler question next.':'Good try! You only lose two rank points. Keep going.');
  if(result.mastered&&active.topic&&['guided','topic'].includes(active.mode))active.topic='';
  save();
- if(result.rank)celebrate(result.rank.name+' UNLOCKED',result.rank.pose,result.rank.n+' correct answers in a row!','rank');
+ if(result.rank)celebrate(result.rank.name+' UNLOCKED',result.rank.pose,result.rank.n+' rank points earned!','rank');
  else if(newChapter)celebrate('Chapter complete!','party','You mastered all the skills in '+CHAPTERS[active.chapter][0]+'.','chapter');
  else if(result.mastered)confetti(110);
  if(!modal)$('next').focus({preventScroll:true});
@@ -204,7 +208,9 @@ function showSkillLesson(topic){
  const dialog=document.createElement('dialog');dialog.className='mx-reading-hint g3-lesson';dialog.setAttribute('aria-label','Math skill lesson');
  dialog.innerHTML='<h2></h2><div class="g3-lesson-step"></div><p></p><nav class="reader-turns"><button type="button" data-prev>Previous</button><output aria-live="polite"></output><button type="button" data-next>Next example</button></nav><form method="dialog"><button class="primary">Practise now</button></form>';
  dialog.querySelector('h2').textContent=CHAPTERS[current().chapter][2][topic];
- const pages=[lesson.concept,lesson.example,lesson.another],titles=['Understand the idea','Worked example 1','Worked example 2'];let index=0;
+ const tier=current()?.q?.adaptiveTier;
+ const examples=tier===undefined?[lesson.example,lesson.another]:Array.from({length:2},()=>{const q=mathAdaptiveQuestion(topic,tier);return q.text+'\n\n'+q.why;});
+ const pages=[lesson.concept,...examples],titles=['Understand the idea','Worked example 1','Worked example 2'];let index=0;
  const render=()=>{dialog.querySelector('.g3-lesson-step').textContent=titles[index];dialog.querySelector('p').textContent=pages[index];dialog.querySelector('output').textContent=(index+1)+' / 3';dialog.querySelector('[data-prev]').disabled=index===0;dialog.querySelector('[data-next]').disabled=index===2;};
  dialog.querySelector('[data-prev]').onclick=()=>{if(index>0)index--;render()};dialog.querySelector('[data-next]').onclick=()=>{if(index<2)index++;render()};
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);render();dialog.showModal();mascot('reading','Learn the idea, then try it yourself.');
@@ -235,13 +241,13 @@ function showWorkedHint(question){
 let lastMascotPoke=0,quickMascotPokes=0,totalMascotPokes=0;
 function pokedMascot(){const isSun=selectedMascot()==='sunflower';if(!isSun)return MX_POSES[mascotTurn++%MX_POSES.length];const now=Date.now();quickMascotPokes=now-lastMascotPoke<1500?quickMascotPokes+1:1;lastMascotPoke=now;totalMascotPokes++;if(quickMascotPokes>=6)return quickMascotPokes>=10?'rage':'angry';if(quickMascotPokes===5||totalMascotPokes%5===0)return 'noob';return MX_SUNFLOWER_CASUAL[mascotTurn++%MX_SUNFLOWER_CASUAL.length];}
 function pokeLine(p,fallback){return p==='noob'?'Silly Noob pose! Everyone starts somewhere.':p==='angry'||p==='rage'?'A big pretend expression! Take a break whenever you need.':fallback;}
-const actions={learn:()=>{if(active&&current())showSkillLesson(current().topic)},home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'Try one step at a time.'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
+const actions={learn:()=>{if(active&&current())showSkillLesson(current().topic)},home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){active.hinted=true;save();showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'Try one step at a time.'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.nav){navigate(d.nav);return}
  if(d.chapter!==undefined){leave();$('menu').hidden=false;showChapter(Number(d.chapter));window.scrollTo({top:0});return}
  if(d.start){const [c,m,t]=d.start.split(':');startSession(Number(c),m,t||'');return}
- if(d.rank){const r=MATH_RANKS.find(x=>x.n===Number(d.rank));if(r)celebrate(r.name,r.pose,stats.unlocked[r.n]?'You earned this rank!':'Get '+r.n+' correct in a row to unlock it.','preview');return}
+ if(d.rank){const r=MATH_RANKS.find(x=>x.n===Number(d.rank));if(r)celebrate(r.name,r.pose,stats.unlocked[r.n]?'You earned this rank!':'Earn '+r.n+' rank points to unlock it. Each correct answer adds one; a mistake costs two.','preview');return}
  if(d.act){actions[d.act]?.();return}
  if(d.pad){if(d.pad==='clear')Pad.clear();else{Pad.use(d.pad);document.querySelectorAll('[data-pad]:not([data-pad="clear"])').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}return}
  if(d.skill!==undefined&&active){active.topic=d.skill;active.mode=active.mode==='rank'?'rank':'guided';newQuestion();return}

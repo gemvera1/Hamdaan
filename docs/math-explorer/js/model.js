@@ -11,9 +11,12 @@ function mathLoad(raw){
   const s={...mathObj(raw)};
   for(const k of ['stars','streak','solved','trackedAttempts','trackedCorrect','checkpoints','qualifiedSessions'])s[k]=mathNum(s[k]);
   s.bestStreak=Math.max(s.streak,mathNum(s.bestStreak));
+  // Keep actual streak statistics, but the mascot rank is a forgiving points trail.
+  s.rankProgress=mathNum(s.rankProgress??Math.max(s.streak,s.bestStreak-2));
+  s.bestRankProgress=Math.max(s.rankProgress,mathNum(s.bestRankProgress??s.bestStreak));
   s.topicResults=mathObj(s.topicResults);s.chapterResults=mathObj(s.chapterResults);
   s.daily=mathObj(s.daily);s.sessions=mathObj(s.sessions);s.unlocked=mathObj(s.unlocked);
-  for(const r of MATH_RANKS)if(s.bestStreak>=r.n)s.unlocked[r.n]=true;
+  for(const r of MATH_RANKS)if(s.bestRankProgress>=r.n)s.unlocked[r.n]=true;
   return s;
 }
 function mathTopic(s,id){return s.topicResults[id]??={attempts:0,correct:0,batchAttempts:0,batchCorrect:0,best:0,mastered:false}}
@@ -35,7 +38,11 @@ function mathNewSession(chapter,mode,topic=''){
 function mathWeakness(s,id){const t=s.topicResults[id];return !t?.attempts?-.1:t.correct/t.attempts}
 function mathQuestionTopic(s,session){
  const ids=mathTopicIds(session.chapter);
- if(session.mode==='rank'){const c=rand(0,CHAPTERS.length-1);return [c,pick(mathTopicIds(c))]}
+ if(session.mode==='rank'){
+  // Challenge familiar skills, not random advanced chapters the child has never learned.
+  const known=CHAPTERS.flatMap((_,c)=>mathTopicIds(c).filter(id=>s.topicResults[id]?.attempts||s.topicResults[id]?.mastered).map(id=>[c,id]));
+  return known.length?pick(known):[session.chapter,pick(ids.slice(0,Math.min(2,ids.length)))];
+ }
  if(session.topic&&ids.includes(session.topic))return [session.chapter,session.topic];
  if(session.mode==='review'){const sorted=ids.slice().sort((a,b)=>mathWeakness(s,a)-mathWeakness(s,b));return [session.chapter,pick(sorted.slice(0,Math.min(3,ids.length)))]}
  if(session.mode==='warmup'){const known=ids.filter(id=>s.topicResults[id]?.mastered);return [session.chapter,pick(known.length?known:ids.slice(0,Math.min(2,ids.length)))]}
@@ -50,16 +57,16 @@ function mathRecord(s,session,chapter,id,ok,day=mathDay()){
  session.questions++;session.correct+=Number(ok);
  const d=mathDaily(s,day),k=session.mode==='warmup'?'warmup':session.mode==='review'||session.mode==='rank'?'review':'practice';
  const wasDaily=d[k]>=MATH_DAILY[k];d[k]++;
- let reward=0,rank=null,mastered=false,checkpoint=false;
+ const adapt=mathAdaptiveRecord(s,session,id,ok,day);let reward=0,rank=null,mastered=!!adapt.mastered,checkpoint=false;
  if(ok){s.solved++;s.streak++;reward=s.streak>=3?2:1;s.stars+=reward;s.bestStreak=Math.max(s.streak,s.bestStreak);
- const r=MATH_RANKS.find(x=>s.streak===x.n);if(r&&!s.unlocked[r.n]){s.unlocked[r.n]=true;rank=r}}
- else s.streak=0;
+ s.rankProgress=mathNum(s.rankProgress)+1;s.bestRankProgress=Math.max(s.rankProgress,mathNum(s.bestRankProgress));
+ const r=MATH_RANKS.find(x=>s.rankProgress>=x.n&&!s.unlocked[x.n]);if(r){s.unlocked[r.n]=true;rank=r}}
+ else {s.streak=0;s.rankProgress=Math.max(0,mathNum(s.rankProgress)-2);}
  if(t.batchAttempts>=10){
   const score=Math.round(t.batchCorrect/t.batchAttempts*100);t.best=Math.max(mathNum(t.best),score);
-  if(score>=80&&!t.mastered){t.mastered=true;mastered=true}
   t.batchAttempts=0;t.batchCorrect=0;s.checkpoints++;s.stars+=5;checkpoint=true;
  }
- return {reward,rank,mastered,checkpoint,dailyDone:!wasDaily&&d[k]>=MATH_DAILY[k],dailyKey:k};
+ return {reward,rank,mastered,checkpoint,progressed:!!adapt.progressed,easier:!!adapt.easier,dailyDone:!wasDaily&&d[k]>=MATH_DAILY[k],dailyKey:k};
 }
 function mathQualify(s,session){
  if(session.mode==='rank')return false;
@@ -70,7 +77,47 @@ function mathQualify(s,session){
 }
 function mathTime(s,session,seconds){
  if(!session||seconds<=0)return false;
+ mathAdaptiveCredit(s,session,seconds);
  session.activeSeconds=(Number(session.activeSeconds)||0)+seconds;
  if(session.mode!=='rank'){const c=mathChapter(s,session.chapter);c.activeSeconds=(Number(c.activeSeconds)||0)+seconds;}
  return mathQualify(s,session);
+}
+
+/* Skill difficulty is independent of mascot streaks and old answer batches.
+   One tier requires sustained independent success across at least two days. */
+const MATH_ADAPTIVE_MIN_SECONDS=8*60,MATH_ADAPTIVE_WINDOW=12,MATH_ADAPTIVE_CORRECT=10;
+function mathAdaptiveState(s,id){
+ const t=mathTopic(s,id),old=t.adaptive;
+ if(!old||old.v!==MATH_ADAPTIVE_VERSION||!Number.isInteger(old.tier)||old.tier<0||old.tier>mathTierMax(id)||!Array.isArray(old.recent)){
+  t.adaptive={v:MATH_ADAPTIVE_VERSION,tier:0,seconds:0,recent:[],lastChange:'',introducedTier:-1};
+ }
+ return t.adaptive;
+}
+function mathAdaptiveCredit(s,session,seconds){
+ const c=session?.current;if(!c||session.checked||c.q?.adaptiveVersion!==MATH_ADAPTIVE_VERSION)return;
+ const a=mathAdaptiveState(s,c.topic);
+ if(c.q.adaptiveTier===a.tier&&Number.isFinite(seconds)&&seconds>0)a.seconds=Math.min(86400,(Number(a.seconds)||0)+seconds);
+}
+function mathAdaptiveRecord(s,session,id,ok,day){
+ const c=session.current,a=mathAdaptiveState(s,id),q=c?.q;
+ if(q?.adaptiveVersion!==MATH_ADAPTIVE_VERSION||q.adaptiveTier!==a.tier)return {};
+ const independent=!!ok&&!session.hinted;
+ a.recent.push({day,ok:independent});a.recent=a.recent.slice(-MATH_ADAPTIVE_WINDOW);
+ const last=a.recent.slice(-2);
+ // Two consecutive misses or supported attempts: simplify immediately, no loss of earned stars or mastery.
+ if(a.tier>0&&last.length===2&&last.every(x=>!x.ok)){
+  a.tier--;a.recent=[];a.seconds=0;a.lastChange=day;a.introducedTier=-1;return {easier:true};
+ }
+ const days={};for(const x of a.recent)if(x.ok)days[x.day]=(days[x.day]||0)+1;
+ const mature=Object.values(days).filter(n=>n>=3).length>=2;
+ if(a.recent.length<MATH_ADAPTIVE_WINDOW||a.recent.filter(x=>x.ok).length<MATH_ADAPTIVE_CORRECT||!mature||a.seconds<MATH_ADAPTIVE_MIN_SECONDS||a.lastChange===day)return {};
+ if(a.tier<mathTierMax(id)){a.tier++;a.recent=[];a.seconds=0;a.lastChange=day;a.introducedTier=-1;return {progressed:true};}
+ const t=mathTopic(s,id);if(!t.mastered){t.mastered=true;return {mastered:true}}
+ return {};
+}
+function mathSkillProgress(s,id){
+ const t=s.topicResults[id];if(!t)return 0;if(t.mastered)return 100;
+ const a=mathAdaptiveState(s,id),days=new Set(a.recent.filter(x=>x.ok).map(x=>x.day));
+ const fraction=Math.min(1,a.recent.filter(x=>x.ok).length/MATH_ADAPTIVE_CORRECT,(a.seconds||0)/MATH_ADAPTIVE_MIN_SECONDS,days.size/2);
+ return Math.min(99,Math.round((a.tier+fraction)/(mathTierMax(id)+1)*100));
 }

@@ -74,10 +74,9 @@ G('perimeter','Perimeter is the total distance around the outside. Opposite side
 G('area','Area counts the square units covering a surface. For rectangles, multiply the number of rows by the squares in each row.','A 6 cm by 4 cm rectangle covers 24 square cm.','Two rectangles with equal perimeters can have different areas: 6×4=24, 5×5=25.',l=>{const a=g(4,12),b=g(3,10),c=g(1,3);return N(l===2?'A rectangle covers '+a*b+' square cm. Its length is '+a+' cm. Find the width.':l===1?'A tiled floor has '+a+' rows of '+b+' tiles each. How many tiles?':'Find the area of a '+a+' cm by '+b+' cm rectangle.',l===2?b:a*b,'Area = length × width; use division to find a missing side.',l===2?eq(a*b,a,'÷',b):eq(a,b,'×',a*b),l===2?'cm':l===1?'tiles':'cm²');});
 function mathGradeQuestion(topic,level){ const q=G3[topic].make(level); if(!q.html)q.html=mathGradeArt(topic,level,q); if(q.options){for(let i=q.options.length-1;i>0;i--){const j=g(0,i);[q.options[i],q.options[j]]=[q.options[j],q.options[i]];}} return {...q,level}; }
 function mathGradeLevel(stats,active,topic){
- const t=stats.topicResults[topic],n=Number(t?.batchAttempts||0);
- if(active.mode==='warmup')return 0;
- if(t?.mastered||active.mode==='mixed'||active.mode==='rank')return 1+(active.questions%2);
- return n<2?0:n<6?1:2;
+ const stage=mathAdaptiveState(stats,topic).tier;
+ // Streaks and challenge modes do not jump the learner into harder material.
+ return active.mode==='warmup'?Math.max(0,stage-1):stage;
 }
 
 
@@ -102,4 +101,58 @@ function mathGradeArt(topic,l,q){
   return '<svg viewBox="0 0 180 62" width="180" height="62" role="img" aria-label="'+u+'/'+d+' and '+v+'/'+e+'">'+strip(u,d,3)+strip(v,e,34)+'</svg>';
  }
  return '';
+}
+
+/* Adaptive foundation questions. The original Grade 3 generators remain
+   available at the upper stages; the first stage rehearses their building blocks. */
+const MATH_ADAPTIVE_VERSION=2;
+function mathTierMax(topic){return topic==='pattern'?4:3}
+function mathTierLabel(t){return ['Build confidence','Build the skill','Practise','Apply','Reason'][Math.max(0,Math.min(4,t))]}
+function patternAt(tier){
+ const step=gp(tier===0?[1,2,5,10]:tier===1?[2,5,10]:tier===2?[10,20,25,50,100]:tier===3?[25,50,100,200]:[25,50,125,250,500]);
+ const direction=tier===0?1:gp([1,-1]),s=step*direction;
+ const start=tier===0?step*g(1,4):tier===1?step*g(direction>0?1:5,8):tier===2?step*g(direction>0?1:5,9):tier===3?step*g(8,15):g(4000,6000);
+ const n=[start,start+s,start+2*s,start+3*s],change=(s>0?'Add ':'Subtract ')+step;
+ if(tier===4)return N('A lift counter follows '+n.slice(0,3).map(f).join(', ')+'. What will the sixth reading be?',start+5*s,'From the first number to the sixth, make five equal steps.',change+' five times: '+f(start+5*s)+'.');
+ if(tier===3)return N('Find the missing number:\n'+[f(n[0]),'___',f(n[2]),f(n[3])].join(', '),n[1],'Compare the last two numbers to find the step.',change+' each time, so the missing number is '+f(n[1])+'.');
+ return N((tier===0?'Count forward by '+step+'.':'Find the next number (same step each time).')+'\n'+n.slice(0,3).map(f).join(', ')+', ___',n[3],'From '+f(n[0])+' to '+f(n[1])+': '+change.toLowerCase()+'. Do the same to '+f(n[2])+'.',change+' each time: '+f(n[2])+' '+(s>0?'+':'−')+' '+step+' = '+f(n[3])+'.');
+}
+const FND={};
+const F=(id,make)=>FND[id]=make;
+F('place',()=>{const a=g(1,9),b=g(1,9),n=a*10+b;return N('What is the value of the tens digit in '+n+'?',a*10,a+' tens means groups of ten.',a+' × 10 = '+a*10+'.')});
+F('compare',()=>{const a=g(10,79),b=a+gp([-9,-1,0,1,9]),ans=a>b?'>':a<b?'<':'=';return O(a+' ___ '+b,ans,['<','>','='],'Compare the tens first, then the ones.',a+' '+ans+' '+b+'.')});
+F('counting',()=>{const a=g(1,8)*10,s=gp([1,2,5,10]);return N('Start at '+a+'. Count forward one step of '+s+'. Where do you land?',a+s,'Add '+s+'.',eq(a,s,'+',a+s))});
+F('add',()=>{const a=g(11,49),b=g(1,9);return N(a+' + '+b+' = ?',a+b,'Count on from '+a+'.',eq(a,b,'+',a+b))});
+F('sub',()=>{const a=g(12,59),b=g(1,9);return N(a+' − '+b+' = ?',a-b,'Count backwards '+b+' steps.',eq(a,b,'−',a-b))});
+F('wpAddSub',()=>{const a=g(12,36),b=g(1,9),plus=gp([true,false]);return N('A box has '+a+' pencils. '+(plus?'Add ':'Take away ')+b+' pencils. How many now?',plus?a+b:a-b,plus?'Put the two amounts together.':'Take away '+b+'.',eq(a,b,plus?'+':'−',plus?a+b:a-b),'pencils')});
+F('tables',()=>{const a=gp([2,5,10]),b=g(2,9);return N(a+' × '+b+' = ?',a*b,'Count '+b+' groups of '+a+'.',eq(a,b,'×',a*b))});
+F('divide',()=>{const d=gp([2,5,10]),q=g(2,9);return N(d*q+' ÷ '+d+' = ?',q,'Share into groups of '+d+'.',eq(d*q,d,'÷',q))});
+F('remainder',()=>{const d=gp([2,3,4]),q=g(2,4),r=g(1,d-1);return M('Put '+(d*q+r)+' counters into groups of '+d+'.',['Full groups','Left over'],[q,r],'Make groups of '+d+' until you cannot make another.',(d*q+r)+' = '+d+' × '+q+' + '+r+'.')});
+F('mult3',()=>{const a=g(1,3)*100+g(1,4)*10,b=g(2,3);return N(a+' × '+b+' = ?',a*b,'Multiply the hundreds and tens separately.',eq(a,b,'×',a*b))});
+F('three',()=>{const a=g(2,3),b=g(2,4),c=g(2,3);return N(a+' × '+b+' × '+c+' = ?',a*b*c,'First work out '+a+' × '+b+'.',a+' × '+b+' = '+a*b+'; '+a*b+' × '+c+' = '+a*b*c+'.')});
+F('divBig',()=>{const d=gp([2,5,10]),q=g(10,20);return N(d*q+' ÷ '+d+' = ?',q,'Think of '+d+' times what equals '+d*q+'.',eq(d*q,d,'÷',q))});
+F('halves',()=>{const a=g(2,10)*2,half=gp([true,false]);return N((half?'Half':'Double')+' of '+a+'?',half?a/2:a*2,half?'Split into two equal groups.':'Add the same number twice.',eq(a,2,half?'÷':'×',half?a/2:a*2))});
+F('wpMultDiv',()=>{const a=g(2,5),b=g(2,5);return N('There are '+a+' bags with '+b+' apples in each. How many apples?',a*b,'Add '+b+' a total of '+a+' times.',eq(a,b,'×',a*b),'apples')});
+for(const [id,big,small,base] of [['length','m','cm',100],['km','km','m',1000],['mass','kg','g',1000],['volume','L','mL',1000]])F(id,()=>{const a=g(1,3);return N(a+' '+big+' = ___ '+small,a*base,'1 '+big+' = '+base+' '+small+'.',eq(a,base,'×',a*base),small)});
+for(const [id,unit] of [['wpLength','cm'],['wpMass','g'],['wpVolume','mL']])F(id,()=>{const a=g(10,40)*2,b=g(1,9)*2;return N('You have '+a+' '+unit+' and add '+b+' '+unit+'. Total?',a+b,'The units already match. Add.',eq(a,b,'+',a+b),unit)});
+F('moneyAdd',()=>{const a=g(10,40)*2,b=g(1,9)*2;return N('Rs '+a+' + Rs '+b+' = ?',a+b,'Add the rupees.',eq(a,b,'+',a+b),'Rs')});
+F('moneySub',()=>{const a=g(20,50)*2,b=g(1,9)*2;return N('You have Rs '+a+'. Spend Rs '+b+'. Money left?',a-b,'Subtract the amount spent.',eq(a,b,'−',a-b),'Rs')});
+F('wpMoney',()=>{const a=g(5,15)*5,b=g(2,8)*5;return N('A book costs Rs '+a+' and a pencil Rs '+b+'. How much together?',a+b,'Add both prices.',eq(a,b,'+',a+b),'Rs')});
+F('equivalent',()=>{const d=g(2,4),n=1,k=2;return N(n+'/'+d+' = ___/'+d*k,n*k,'Double the top and bottom.',n+' × 2 = '+n*k+'.')});
+F('compareFrac',()=>{const d=g(3,6),a=g(1,d-1),b=g(1,d-1),ans=a>b?'>':a<b?'<':'=';return O(a+'/'+d+' ___ '+b+'/'+d,ans,['<','>','='],'The pieces are the same size. Compare the top numbers.',a+'/'+d+' '+ans+' '+b+'/'+d+'.')});
+F('addFrac',()=>{const d=g(4,6),a=1,b=g(1,d-2);return N(a+'/'+d+' + '+b+'/'+d+' = ___/'+d,a+b,'Add only the top numbers.',eq(a,b,'+',a+b))});
+F('subFrac',()=>{const d=g(4,6),a=g(2,d-1),b=1;return N(a+'/'+d+' − '+b+'/'+d+' = ___/'+d,a-b,'Take away only from the top.',eq(a,b,'−',a-b))});
+F('clock',()=>{const n=g(1,12);return N('The minute hand points to '+n+'. How many minutes does that represent?',n*5,'Count in fives from 12.',eq(n,5,'×',n*5),'min')});
+F('duration',()=>{const h=g(1,10),m=gp([10,15,20,30]);return N('Start '+h+':00. Finish '+h+':'+m+'. How many minutes passed?',m,'Both times are in the same hour.',m+' minutes passed.','min')});
+F('toMinutes',()=>{const h=g(1,3);return N(h+' hours = ___ minutes',h*60,'1 hour = 60 minutes.',eq(h,60,'×',h*60),'min')});
+F('wpTime',()=>{const a=gp([5,10,15,20]),b=gp([5,10,15,20]);return N('Read for '+a+' minutes and write for '+b+' minutes. Total time?',a+b,'Add the two times.',eq(a,b,'+',a+b),'min')});
+F('perimeter',()=>{const a=g(2,5),b=g(2,4);return N('A rectangle is '+a+' cm long and '+b+' cm wide. Add all four sides. Perimeter?',2*(a+b),'Add '+a+' + '+b+' + '+a+' + '+b+'.',a+' + '+b+' + '+a+' + '+b+' = '+2*(a+b)+'.','cm')});
+F('area',()=>{const a=g(2,5),b=g(2,5);return N('A rectangle has '+a+' rows of '+b+' squares. How many squares?',a*b,'Count rows times squares in each row.',eq(a,b,'×',a*b),'squares')});
+// Geometry, bar graphs and grids already have concrete visual Build items.
+function mathAdaptiveQuestion(topic,tier){
+ tier=Math.max(0,Math.min(mathTierMax(topic),Math.floor(Number(tier)||0)));
+ let q=topic==='pattern'?patternAt(tier):tier===0&&FND[topic]?FND[topic]():mathGradeQuestion(topic,Math.max(0,tier-1));
+ if(tier===0&&!q.html&&['compareFrac','addFrac','subFrac'].includes(topic))q.html=mathGradeArt(topic,0,q);
+ if(q.options){const opts=[...q.options];for(let i=opts.length-1;i>0;i--){const j=g(0,i);[opts[i],opts[j]]=[opts[j],opts[i]]}q={...q,options:opts}}
+ return {...q,adaptiveTier:tier,adaptiveVersion:MATH_ADAPTIVE_VERSION};
 }
