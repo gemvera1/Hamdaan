@@ -1,15 +1,15 @@
-import {combined} from "./account-progress.js?v=20270101-science-time1";
+import {combined} from "./account-progress.js?v=20270102-session-report3";
 import {captureProgress} from "./progress-view.js?v=20270101-science-time1";
-import {mountAccountProgress} from "./account-progress.js?v=20270101-science-time1";
+import {mountAccountProgress} from "./account-progress.js?v=20270102-session-report3";
 import {adventures} from './adventure.js?v=20261231-blockworld1';
 import {bindPace} from "./pace.js?v=20270101-science-time1";
 import {bindNavigation} from "./navigation.js?v=20261229-audit4";
 import {bindTheme} from "./theme.js?v=20261229-voyages1";
 import {progressSection,subjectProgressText,renderMissionDashboard,recordMathLearning} from "./progress-view.js?v=20270101-science-time1";
-import {createSession,completeSession} from "./session-report.js?v=20270101-urdu-report2";
+import {createSession,completeSession} from "./session-report.js?v=20270102-session-report3";
 import {activityEvents} from "./progress-view.js?v=20270101-science-time1";
-import {RECITATION_SURAHS} from "./study-time.js?v=20270101-science-time1";
-import {bindStudyTime,localDay} from "./study-time.js?v=20270101-science-time1";
+import {RECITATION_SURAHS} from "./study-time.js?v=20270102-session-report3";
+import {bindStudyTime,localDay} from "./study-time.js?v=20270102-session-report3";
 
 export function startPreview(subjects,{guest=false,parentAllowed=false,account=null}={}) {
   const get = id => document.getElementById(id);
@@ -26,7 +26,7 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
   let active,progressHub,reportTimer,session;
   // A baseline is ephemeral, and only the parent-enabled signed-in account
   // writes completed sessions. No guest/other learner session queue.
-  function beginSession(subject){if(!account?.sync)return;try{session=createSession(subject,captureProgress([subject]))}catch{session=null}}
+  function beginSession(subject){if(!account?.sync)return;try{session=createSession(subject,captureProgress([subject]),undefined,undefined,day=>activityEvents(subject.id,day))}catch{session=null}}
   function finishSession(){
     if(!session)return;
     const previous=session;session=null;
@@ -42,10 +42,10 @@ export function startPreview(subjects,{guest=false,parentAllowed=false,account=n
     canOpen: id => active?.id === id,
     beginLearning(id){if(active?.id===id&&!session)beginSession(active)},
     completeDailyLesson(id){
-      if(id!=="urdu"||active?.id!==id)return;
-      // Word Garden calls this only after the saved learner lesson finishes.
-      // Do not begin a second session on the celebration screen.
-      finishSession();void account?.sync?.flush();
+      if(!["urdu","islamic"].includes(id)||active?.id!==id)return;
+      // Both guided lessons call this only after the completion marker is saved.
+      // Flush the active clock and do not start a second session on results.
+      clock.flush();finishSession();void account?.sync?.flush();
     },
     recordRecitation(slices,surah){
       if(active?.id==="islamic"&&clock.creditRecitation(slices,surah)){pace.creditRecitation(slices);return true;}return false;

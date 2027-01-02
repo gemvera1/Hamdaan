@@ -87,7 +87,7 @@
     const c=current(), d=day(),l=lesson();
     const index=c.phase==='review'?STEPS.length-1:STEPS.findIndex(s=>s[0]===c.phase);
     pageShell('<section class="dm-session" aria-label="Guided Islamic Studies lesson"><header class="dm-session-head"><div class="dm-top"><a class="btn alt sm" href="#/mission/results">Results</a><div><span class="dm-kicker">'+esc(l.code)+' · '+esc(phaseLabel||STEPS[Math.max(index,0)][1])+'</span><strong>'+esc(l.title)+'</strong></div><span id="dm-time" '+(embedded?'hidden':'')+'>'+(embedded?'Time recorded':fmt(d.seconds)+' / 20m')+'</span></div><progress aria-label="Daily active learning progress" id="dm-time-progress" max="'+GOAL+'" value="'+Math.min(GOAL,d.seconds)+'"></progress><div class="dm-steps" aria-label="Lesson stages">'+STEPS.map((s,i)=>'<span class="'+(i===index?'current':i<index?'done':'')+'">'+s[1]+'</span>').join('')+'</div></header><div class="dm-content" id="dm-content">'+content+'</div><footer class="dm-actions">'+footer+'<button class="btn alt sm" id="dm-finish" '+(ready()?'':'hidden')+'>Finish today</button></footer></section>');
-    const f=$('#dm-finish');if(f)f.onclick=()=>{tick();if(!ready())return;d.finished=true;d.finishedAt=Date.now();active=false;save();if(typeof lqDay==='function'){lqDay().learn=1;save()}go('#/mission/results')};
+    const f=$('#dm-finish');if(f)f.onclick=()=>{tick();if(!ready())return;d.finished=true;d.finishedAt=Date.now();active=false;save();if(typeof lqDay==='function'){lqDay().learn=1;save()}window.missionCompleteDailyLesson?.();go('#/mission/results')};
   }
   function resetPhase(phase){
     const c=current();Object.assign(c,{phase,position:0,bank:[],first:0,wrong:[],answered:false,phaseDone:false,missed:[]});save();

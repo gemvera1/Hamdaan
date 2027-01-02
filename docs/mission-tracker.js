@@ -32,8 +32,23 @@ window.recordMissionProgress = function (subject, key, current) {
         learn:'Lesson studied', quiz:'Quiz completed', fill:'Fill-in practice completed',
         recall:'Recall practice completed', star:'Lesson star challenge passed'
       }, id => (typeof LESSONS !== 'undefined' && LESSONS.find(lesson => lesson.code === id)?.title) || 'Lesson ' + id);
-      const study = current.dailyStudy?.days?.[day];
-      if(study?.finished && !previous.dailyStudy?.days?.[day]?.finished){record('daily-study/'+day,'Islamic Studies daily learning',Math.floor(study.seconds/60)+' min · '+study.firstCorrect+'/'+study.attempted+' first-attempt correct · '+study.activities+' activities');}
+      const study = current.dailyStudy?.days?.[day], beforeStudy=previous.dailyStudy?.days?.[day]||{};
+      if(study){
+        const title=id=>(typeof LESSONS!=='undefined'&&LESSONS.find(l=>l.code===id)?.title)||'Islamic Studies';
+        const code=current.dailyStudy?.cursor?.code;
+        // Only newly explored pages/attempted questions are logged, not opening the lesson or revisiting results.
+        const oldPages=new Set(beforeStudy.pages||[]);
+        for(const page of (study.pages||[]))if(!oldPages.has(page)){
+          record('daily-page/'+page,title(String(page).split(':')[0]),'Reading page explored');
+        }
+        for(let i=Number(beforeStudy.attempted)||0;i<(Number(study.attempted)||0);i++)record('daily-attempt/'+i,title(code),'Guided question attempted');
+        for(let i=Number(beforeStudy.recallTotal)||0;i<(Number(study.recallTotal)||0);i++)record('daily-recall/'+i,title(code),'Recall practised');
+        for(const id of (study.reflected||[]))if(!(beforeStudy.reflected||[]).includes(id))record('daily-reflect/'+id,title(id),'Reflection compared');
+        if(study.finished&&!beforeStudy.finished){
+          const seconds=Math.floor(Number(study.seconds)||0),time=Math.floor(seconds/60)+'m '+seconds%60+'s';
+          record('daily-study/'+day,'Daily Islamic Studies lesson completed ('+time+' active today): '+title(code),time+' · '+study.firstCorrect+'/'+study.attempted+' first-attempt correct · '+study.activities+' activities');
+        }
+      }
       stars(id => (typeof NQ !== 'undefined' && NQ.CH[id]?.[1]) || 'Chapter ' + id);
     }
     if (subject === 'science') {

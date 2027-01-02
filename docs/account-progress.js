@@ -1,9 +1,9 @@
 import {mountLearnerChallenge,mountParentChallenge} from "./robux-challenge.js?v=20270101-robux1";
 import {mergeUrduRows} from "./urdu-report.js?v=20270101-urdu-report2";
-import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270101-urdu-report2";
+import {readCompletedSessions,saveCompletedSession} from "./session-report.js?v=20270102-session-report3";
 import {makeProgressCharts} from "./progress-charts.js?v=20261229-charts1";
 import {captureProgress} from "./progress-view.js?v=20270101-science-time1";
-import {localDay,timeLabel,recitationBreakdown,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20270101-science-time1";
+import {localDay,timeLabel,recitationBreakdown,recitationSeconds,RECITATION_SURAHS} from "./study-time.js?v=20270102-session-report3";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
 const format=v=>timeLabel(num(v))||"0 min";

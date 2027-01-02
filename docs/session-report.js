@@ -4,8 +4,12 @@ import {mergeUrduRows,urduSessionDelta,urduSessionTopics} from "./urdu-report.js
 const number=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
 export const SESSION_KEY="mission-report-completed-sessions-v1";
 const allowed=new Set(["islamic","urdu","math","pakistan","science","english"]);
-export function createSession(subject,report,now=Date.now(),id=crypto.randomUUID()){
- return {id,subject:subject.id,startedAt:now,baseline:report};
+const eventKey=e=>JSON.stringify([e.at,e.topic,e.result]);
+export function createSession(subject,report,now=Date.now(),id=crypto.randomUUID(),eventsForDay){
+ const d=new Date(now),day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ // In-memory only. A snapshot prevents rapid re-entry from reporting a previous event again.
+ const baselineEvents=eventsForDay?{[day]:(eventsForDay(day)||[]).map(eventKey)}:null;
+ return {id,subject:subject.id,startedAt:now,baseline:report,baselineEvents};
 }
 export function completeSession(session,report,eventsForDay,surahNames,now=Date.now()){
  if(!session||!allowed.has(session.subject)||now<session.startedAt)return null;
@@ -14,7 +18,11 @@ export function completeSession(session,report,eventsForDay,surahNames,now=Date.
  for(const [day,subjects] of Object.entries(days)){
   const row=subjects[id];if(!row)continue;const old=before[day]?.[id]||{};
   seconds+=Math.max(0,number(row.seconds)-number(old.seconds));
-  const events=(eventsForDay(day)||[]).filter(e=>Number(e.at)>=session.startedAt&&Number(e.at)<=now);
+  const previousEvents=new Set(session.baselineEvents?.[day]||[]);
+  // Frame and shell clocks can differ by a small fraction of a second. Only newly
+  // recorded events are accepted within this tolerance, never a prior visit.
+  const tolerance=session.baselineEvents?2000:0;
+  const events=(eventsForDay(day)||[]).filter(e=>Number(e.at)>=session.startedAt-tolerance&&Number(e.at)<=now+tolerance&&!previousEvents.has(eventKey(e)));
   const delta=id==="urdu"?urduSessionDelta(old.urdu,row.urdu):{};
   if(id==="urdu")urduTotal=mergeUrduRows(urduTotal,delta);
   count+=Math.max(Math.max(0,number(row.count)-number(old.count)),events.length,number(delta.actions),number(delta.right)+number(delta.wrong),delta.done?1:0);
@@ -33,7 +41,10 @@ export function completeSession(session,report,eventsForDay,surahNames,now=Date.
   if(count&&!topics.size)topics.add("Mathematics practice");
  }
  // Don't email for accidental brief visits without a recorded activity.
- if(seconds<15&&!count)return null;
+ // A short visit without an outcome is not a completed learning session.
+ // Saved study time remains in the daily ledger even when no notice is queued.
+ if(!count&&!topics.size&&seconds<180)return null;
+ if(!count&&!topics.size)topics.add("Study time recorded (no completed activity)");
  return {id:session.id,subject:id,startedAt:session.startedAt,endedAt:now,seconds:Math.min(86400,seconds),count:Math.min(10000,count),topics:[...topics].filter(Boolean).slice(0,12)};
 }
 export function readCompletedSessions(storage,now=Date.now()){

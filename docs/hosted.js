@@ -1,9 +1,9 @@
 import {adventureLabels} from "./adventure-modes.js?v=20261229-voyages1";
 import {bindMascot} from "./mascot.js?v=20261229-audit4";
 import {connectAccount} from "./account-login.js?v=20261229-audit4";
-import {startPreview} from "./preview.js?v=20270101-science-time1";
-import {createProgressSync} from "./account-progress.js?v=20270101-science-time1";
-import {localDay} from "./study-time.js?v=20270101-science-time1";
+import {startPreview} from "./preview.js?v=20270102-session-report3";
+import {createProgressSync} from "./account-progress.js?v=20270102-session-report3";
+import {localDay} from "./study-time.js?v=20270102-session-report3";
 
 const subjects = [
   {id:"islamic",name:"Islamic Studies",folder:"islamic-studies"},
