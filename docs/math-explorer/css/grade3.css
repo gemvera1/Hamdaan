@@ -1,0 +1,37 @@
+
+/* Keep content-first practice and worked examples readable on short phones. */
+.g3-lesson{width:min(94vw,610px);max-height:92dvh;padding:clamp(14px,3vw,28px);overflow:auto}
+.g3-lesson p{font-size:clamp(1.1rem,2.5vw,1.5rem);line-height:1.5;white-space:normal;margin:1rem 0}
+.g3-lesson-step{font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.g3-lesson .reader-turns{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.g3-lesson button{min-height:44px}
+#g3-explanation{margin:0;padding:8px 12px;border-inline-start:4px solid var(--mx-green);font-weight:600;line-height:1.35;color:inherit}
+#g3-explanation[hidden]{display:none}
+.g3-bars{width:min(100%,380px);margin:auto;display:grid;gap:5px;text-align:left;font-size:.85em}
+.g3-bars div{display:grid;grid-template-columns:3em 1fr 2em;align-items:center;gap:5px}
+.g3-bars i{height:13px;border:1px solid currentColor;background:var(--mx-green,#18865b);border-radius:3px}
+#question{overflow-wrap:anywhere}
+.mx-answer-actions button{min-height:44px}
+@media(max-width:750px){
+ body.mx-session .mx-quiz-layout{display:flex;flex-direction:column}
+ body.mx-session .mx-question-panel{order:-1;min-height:0}
+ body.mx-session .mx-companion{order:0}
+ body.mx-session .mx-pad{order:1}
+ body.mx-session .mx-skill-rail{display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;gap:4px}
+ body.mx-session .mx-skill-rail button{flex:none;white-space:nowrap}
+ body.mx-session .mx-question-panel{gap:7px;padding:9px 11px}
+ body.mx-session #question{font-size:clamp(1.1rem,4vw,1.4rem);line-height:1.32}
+ body.mx-session .mx-question-art{padding:0}
+ body.mx-session .mx-question-art svg{max-height:90px}
+ body.mx-session .mx-controls{gap:6px}
+ body.mx-session .mx-answer-actions{gap:5px}
+ body.mx-session .mx-answer-actions button{font-size:.9rem;padding:5px 10px}
+}
+@media(max-width:750px) and (max-height:720px){
+ body.mx-session .mx-practice-heading{margin-bottom:3px}
+ body.mx-session .mx-practice-step{display:none}
+ body.mx-session .mx-question-head{min-height:34px}
+ body.mx-session .mx-question-panel{gap:5px}
+ body.mx-session .mx-controls input{height:46px}
+ body.mx-session .mx-option{min-height:44px}
+}

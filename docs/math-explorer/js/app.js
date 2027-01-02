@@ -59,11 +59,11 @@ function home(){
 function chapters(){ $('menu').innerHTML='<div class="mx-section-head"><div><h1>Explore maths</h1><p>Every chapter from the existing curriculum.</p></div></div><div class="mx-chapter-grid">'+CHAPTERS.map(chapterCard).join('')+'</div>';}
 function showChapter(i){
  view='chapter';const ch=CHAPTERS[i],m=mathMastered(stats,i);
- $('menu').innerHTML='<button class="mx-back" data-nav="chapters">← All chapters</button><section class="mx-chapter-banner">'+cover(i)+'<div><span class="mx-chapter-no">Chapter '+(i+1)+'</span><h1>'+mxEsc(ch[0])+'</h1><p>'+m+'/'+mathTopicIds(i).length+' skills mastered</p>'+mxTrack(m/mathTopicIds(i).length*100,ch[0])+'<div class="mx-banner-actions"><button class="primary" data-start="'+i+':guided">Start / continue chapter →</button><button data-start="'+i+':mixed">Mixed practice</button></div></div></section><div class="mx-section-head"><h2>Chapter skills</h2></div><div class="mx-skill-grid">'+Object.entries(ch[2]).map(([id,title],index)=>{const t=stats.topicResults[id],p=t?.mastered?100:Math.min(90,mathNum(t?.batchAttempts)*10);return '<button class="mx-skill-card" data-start="'+i+':topic:'+id+'"><span class="mx-skill-number">'+(t?.mastered?'✓':index+1)+'</span><div><strong>'+mxEsc(title)+'</strong><small>'+(t?.mastered?'Mastered':t?.attempts?t.correct+' correct of '+t.attempts+' tried':'Ready to learn')+'</small>'+mxTrack(p,title)+'</div><span>→</span></button>'}).join('')+'</div>';
+ $('menu').innerHTML='<button class="mx-back" data-nav="chapters">← All chapters</button><section class="mx-chapter-banner">'+cover(i)+'<div><span class="mx-chapter-no">Chapter '+(i+1)+'</span><h1>'+mxEsc(ch[0])+'</h1><p>'+m+'/'+mathTopicIds(i).length+' skills mastered</p>'+mxTrack(m/mathTopicIds(i).length*100,ch[0])+'<div class="mx-banner-actions"><button class="primary" data-start="'+i+':guided">Learn / practise chapter →</button><button data-start="'+i+':mixed">Mixed problem-solving</button></div></div></section><div class="mx-section-head"><h2>Chapter skills</h2></div><div class="mx-skill-grid">'+Object.entries(ch[2]).map(([id,title],index)=>{const t=stats.topicResults[id],p=t?.mastered?100:Math.min(90,mathNum(t?.batchAttempts)*10);return '<button class="mx-skill-card" data-start="'+i+':topic:'+id+'"><span class="mx-skill-number">'+(t?.mastered?'✓':index+1)+'</span><div><strong>'+mxEsc(title)+'</strong><small>'+(t?.mastered?'Mastered':t?.attempts?t.correct+' correct of '+t.attempts+' tried':'Ready to learn')+'</small>'+mxTrack(p,title)+'</div><span>→</span></button>'}).join('')+'</div>';
  highlightNav('chapters');
 }
 function playCard(icon,title,desc,i,mode,pose){return '<button type="button" class="mx-play-card" data-start="'+i+':'+mode+'"><div><span class="mx-play-icon">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></div>'+imgMarkup(pose)+'</button>'}
-function play(){const i=recommend();$('menu').innerHTML='<div class="mx-section-head"><div><h1>Game lab</h1><p>Choose an adventure.</p></div></div><div class="mx-play-grid">'+playCard('🏆','Rank adventure','Earn PRO 1, PRO 2, MASTER and LEGEND',i,'rank','legend')+playCard('⚡','Warm-up','Build confidence with number practice',i,'warmup','strong')+playCard('🎯','Review tricky skills','Work on questions you find difficult',i,'review','thinking')+playCard('🎲','Mixed practice','Explore different skills in your chapter',i,'mixed','dance')+'</div><div class="mx-section-head"><h2>Mascot ranks</h2></div>'+rankGallery();}
+function play(){const i=recommend();$('menu').innerHTML='<div class="mx-section-head"><div><h1>Game lab</h1><p>Choose an adventure.</p></div></div><div class="mx-play-grid">'+playCard('🏆','Rank adventure','Earn PRO 1, PRO 2, MASTER and LEGEND',i,'rank','legend')+playCard('⚡','Warm-up','Build confidence with number practice',i,'warmup','strong')+playCard('🎯','Review tricky skills','Work on questions you find difficult',i,'review','thinking')+playCard('🎲','Mixed problem-solving','Explore different skills in your chapter',i,'mixed','dance')+'</div><div class="mx-section-head"><h2>Mascot ranks</h2></div>'+rankGallery();}
 function progressView(){const acc=stats.trackedAttempts?Math.round(stats.trackedCorrect/stats.trackedAttempts*100)+'%':'—';$('menu').innerHTML='<div class="mx-section-head"><div><h1>My maths journey</h1><p>Every discovery counts.</p></div></div>'+metricGrid()+'<div class="mx-metrics mx-metrics-secondary">'+metricCard('✓',stats.solved.toLocaleString(),'Correct answers · all time')+metricCard('🎯',acc,'Accuracy on recorded answers')+metricCard('✦',stats.trackedAttempts,'Answers tracked')+metricCard('⚡',stats.qualifiedSessions,'Practice sessions completed')+'</div><div class="mx-section-head"><h2>Mascot ranks</h2></div>'+rankGallery()+'<div class="mx-section-head"><h2>All chapter results</h2></div><div class="mx-progress-list">'+CHAPTERS.map((ch,i)=>{const m=mathMastered(stats,i),n=mathTopicIds(i).length;return '<button class="mx-progress-row" data-chapter="'+i+'">'+cover(i)+'<div><strong>'+mxEsc(ch[0])+'</strong><span>'+m+'/'+n+' mastered skills'+(stats.chapterResults[i]?.complete?' · Chapter complete ✓':'')+'</span>'+mxTrack(m/n*100,ch[0])+'</div><span>→</span></button>'}).join('')+'</div>';}
 function highlightNav(nav){document.querySelectorAll('.mx-nav button').forEach(b=>{if(b.dataset.nav===nav)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function leave(){
@@ -100,8 +100,8 @@ function skillRail(){
 }
 function current(){return active?.current}
 function newQuestion(){
- if(!active)return;const [chapter,topic]=mathQuestionTopic(stats,active),question=GEN[topic]();
- active.current={chapter,topic,q:question};active.checked=false;active.response=null;op=null;drawQuestion();Pad.clear();save();
+ if(!active)return;const [chapter,topic]=mathQuestionTopic(stats,active),question=mathGradeQuestion(topic,mathGradeLevel(stats,active,topic));
+ active.current={chapter,topic,q:question};active.checked=false;active.response=null;op=null;drawQuestion();Pad.clear();save();if((active.mode==="guided"||active.mode==="topic")&&!stats.topicResults[topic]?.attempts&&!active.lessonViewed?.[topic]){active.lessonViewed={...active.lessonViewed,[topic]:true};save();showSkillLesson(topic);}
 }
 function updateSkill(){
  const cur=current();if(!cur)return;const t=stats.topicResults[cur.topic],p=t?.mastered?100:Math.min(90,mathNum(t?.batchAttempts)*10);$('skill-progress').firstElementChild.style.width=p+'%';$('skill-progress').setAttribute('aria-valuenow',Math.round(p));skillRail();updateRank();
@@ -116,8 +116,8 @@ function drawQuestion(){
  $('question').textContent=q.text;if(q.html)$('question').insertAdjacentHTML('beforeend','<div class="mx-question-art">'+q.html+'</div>');
  const r=active.response,inputs=q.answers.map((_,i)=>'<label class="mx-input-label">'+(q.labels?mxEsc(q.labels[i]):'<span class="sr-only">Answer</span>')+'<input type="number" inputmode="decimal" aria-label="'+mxEsc(q.labels?.[i]||'Answer')+'" '+(active.checked?'disabled':'')+' value="'+mxEsc(r?.values?.[i]||'')+'"></label>').join('');
  $('controls').innerHTML=q.options?q.options.map(o=>'<button type="button" class="mx-option" data-op="'+mxEsc(o)+'">'+mxEsc(o)+'</button>').join(''):(q.chooseOp?'<div class="mx-op-group"><span>Choose the operation</span><button type="button" class="mx-option" data-op="+">+</button><button type="button" class="mx-option" data-op="−">−</button></div>':'')+inputs+(q.unit?'<span class="mx-unit">'+mxEsc(q.unit)+'</span>':'');
- op=r?.op??null;$('count').textContent='Question '+(active.questions+(active.checked?0:1));
- $('feedback').textContent='';$('feedback').className='';
+ op=r?.op??null;$('count').textContent='Question '+(active.questions+(active.checked?0:1))+(q.level===undefined?'':' · '+levels[q.level]);
+ $('feedback').textContent='';$('feedback').className='';$('g3-explanation').hidden=true;$('g3-explanation').textContent='';
  $('check').hidden=active.checked||!!q.options;$('hint').hidden=active.checked;$('next-wrap').hidden=!active.checked;
  if(active.checked){paintResponse();dockNext();mascot(r.ok?'proud':'thinking',r.ok?'You worked it out!':'Let’s keep practising.')}
  else mascot('thinking','Take your time. You can do this!');
@@ -135,7 +135,7 @@ function paintResponse(){
  document.querySelectorAll('#controls [data-op]').forEach(b=>{const right=q.options?q.answers[0]:q.chooseOp;if(b.dataset.op===String(right))b.classList.add('mx-correct-option');else if(b.dataset.op===String(r.op))b.classList.add('mx-wrong-option')});
  if(r.ok){const extra=r.mastered?' New skill mastered!':r.checkpoint?' Practice checkpoint reached!':r.dailyDone?' Daily mission complete!':'';say('✓ Correct! +'+r.reward+' ⭐'+extra,'good')}
  else {const answer=(q.chooseOp?q.chooseOp+' → ':'')+q.answers.map((v,i)=>q.labels?q.labels[i]+': '+v:v).join(', ')+(q.unit?' '+q.unit:'');say('Good try! Answer: '+answer+'. '+q.hint,'bad')}
- $('check').hidden=true;$('hint').hidden=true;$('next-wrap').hidden=false;
+ if(q.why){$('g3-explanation').textContent=q.why;$('g3-explanation').hidden=false;}$('check').hidden=true;$('hint').hidden=true;$('next-wrap').hidden=false;
 }
 function dockNext(){
  stopDock();const anchor=document.querySelector('.mx-question-head'),wrap=$('next-wrap');
@@ -199,6 +199,16 @@ function celebrate(title,pose,message,kind='rank'){
  modal.querySelector('[data-close]').addEventListener('click',close);modal.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();modal.querySelector('[data-close]').focus()}});modal.querySelector('[data-close]').focus();
  if(kind!=='preview'){confetti(260,true);[350,750,1350].forEach(ms=>setTimeout(()=>confetti(180,true),ms))}
 }
+function showSkillLesson(topic){
+ const lesson=G3[topic];if(!lesson)return;
+ const dialog=document.createElement('dialog');dialog.className='mx-reading-hint g3-lesson';dialog.setAttribute('aria-label','Math skill lesson');
+ dialog.innerHTML='<h2></h2><div class="g3-lesson-step"></div><p></p><nav class="reader-turns"><button type="button" data-prev>Previous</button><output aria-live="polite"></output><button type="button" data-next>Next example</button></nav><form method="dialog"><button class="primary">Practise now</button></form>';
+ dialog.querySelector('h2').textContent=CHAPTERS[current().chapter][2][topic];
+ const pages=[lesson.concept,lesson.example,lesson.another],titles=['Understand the idea','Worked example 1','Worked example 2'];let index=0;
+ const render=()=>{dialog.querySelector('.g3-lesson-step').textContent=titles[index];dialog.querySelector('p').textContent=pages[index];dialog.querySelector('output').textContent=(index+1)+' / 3';dialog.querySelector('[data-prev]').disabled=index===0;dialog.querySelector('[data-next]').disabled=index===2;};
+ dialog.querySelector('[data-prev]').onclick=()=>{if(index>0)index--;render()};dialog.querySelector('[data-next]').onclick=()=>{if(index<2)index++;render()};
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);render();dialog.showModal();mascot('reading','Learn the idea, then try it yourself.');
+}
 function showWorkedHint(question){
   const dialog=document.createElement('dialog');
   dialog.className='mx-reading-hint';
@@ -225,7 +235,7 @@ function showWorkedHint(question){
 let lastMascotPoke=0,quickMascotPokes=0,totalMascotPokes=0;
 function pokedMascot(){const isSun=selectedMascot()==='sunflower';if(!isSun)return MX_POSES[mascotTurn++%MX_POSES.length];const now=Date.now();quickMascotPokes=now-lastMascotPoke<1500?quickMascotPokes+1:1;lastMascotPoke=now;totalMascotPokes++;if(quickMascotPokes>=6)return quickMascotPokes>=10?'rage':'angry';if(quickMascotPokes===5||totalMascotPokes%5===0)return 'noob';return MX_SUNFLOWER_CASUAL[mascotTurn++%MX_SUNFLOWER_CASUAL.length];}
 function pokeLine(p,fallback){return p==='noob'?'Silly Noob pose! Everyone starts somewhere.':p==='angry'||p==='rage'?'A big pretend expression! Take a break whenever you need.':fallback;}
-const actions={home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'Try one step at a time.'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
+const actions={learn:()=>{if(active&&current())showSkillLesson(current().topic)},home:()=>navigate('chapters'),continue:resumeOrStart,check,next:advance,hint:()=>{if(active&&!active.checked){showWorkedHint(current().q);mascot('reading','Here’s a clue. Try it step by step.')}},mascot:()=>{const p=pokedMascot();mascot(p,pokeLine(p,p==='strong'?'You are getting stronger!':'Try one step at a time.'))},'home-mascot':()=>{const img=document.querySelector('.mx-hero-mascot img'),p=pokedMascot();if(img){img.dataset.pose=p;img.src=mascotSrc(p);$('home-mascot-line').textContent=pokeLine(p,pick(['Let’s solve a puzzle!','You can do it!','Ready for a discovery?','Shabash, Hamdaan!']));document.dispatchEvent(new CustomEvent('mission:mascot',{detail:p}))}},nextchapter:()=>{if(active&&active.qualified&&stats.chapterResults[active.chapter]?.complete&&active.chapter+1<CHAPTERS.length){const next=active.chapter+1;leave();startSession(next,'guided')}}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.nav){navigate(d.nav);return}
