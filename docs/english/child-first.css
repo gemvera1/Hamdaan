@@ -1,0 +1,81 @@
+/* WordQuest child-first interface. Scoped to English; existing theme tokens retained. */
+html[data-exercise-subject="english"] #main{max-width:1200px!important;width:100%;padding:10px 16px 24px!important;display:block!important}
+html[data-exercise-subject="english"] body>header:not([data-exercise-menu-open])>:not(.exercise-menu-toggle){display:none!important}
+html[data-exercise-subject="english"] body>header:not([data-exercise-menu-open]){display:flex!important;justify-content:flex-end;padding:2px 8px!important;position:relative!important;top:auto!important;min-height:46px!important}
+html[data-exercise-subject="english"] body>header>.exercise-menu-toggle{display:block!important;min-height:44px}
+html[data-exercise-subject="english"][data-mission-direct-nav] body>header:not([data-exercise-menu-open]){display:none!important}
+html[data-exercise-subject="english"][data-mission-direct-nav] .mission-direct-nav button:last-child{display:inline-flex!important}
+html[data-exercise-subject="english"] body>header[data-exercise-menu-open]{position:fixed!important;inset:55px 6px auto auto!important;width:min(340px,calc(100% - 12px));max-height:calc(100dvh - 60px);overflow:auto!important;z-index:150!important;border-radius:14px;box-shadow:0 12px 35px #0005}
+html[data-exercise-subject="english"] body>header[data-exercise-menu-open] nav{display:grid!important;grid-template-columns:1fr!important;padding:8px!important;overflow:visible!important;max-height:none!important}
+html[data-exercise-subject="english"] body>header[data-exercise-menu-open] nav button{text-align:left;width:100%}
+#main>p.muted:last-of-type{font-size:11px;margin:16px 0 4px}
+.wq-welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--hero);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,4vw,32px);min-height:180px}
+.wq-kicker{font-size:11px;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.wq-welcome h1{font-size:clamp(30px,5vw,48px);margin:6px 0}.wq-welcome p{font-size:clamp(16px,2vw,22px);margin:8px 0 14px}
+.wq-welcome .primary{min-height:54px;font-size:18px}.wq-hero-buddy img{width:clamp(105px,19vw,230px)!important;height:clamp(105px,19vw,230px)!important}
+.wq-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.wq-hub-card,.wq-book-card{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:17px;padding:0 0 12px!important;text-align:center;box-shadow:0 3px 10px #0001}
+.wq-hub-card strong,.wq-book-card strong{font:600 clamp(16px,2.1vw,24px)/1.2 var(--title);padding:4px 8px}
+.wq-hub-art,.wq-cover{width:100%;height:clamp(108px,18vw,230px);object-fit:cover;background:var(--soft);display:block}
+.wq-hub-emoji{height:clamp(108px,18vw,230px);display:grid;place-items:center;background:var(--soft);font-size:clamp(46px,8vw,100px)}
+.wq-grownup,.wq-optional{border-color:var(--line);margin:12px 0;padding:10px 12px;font-size:14px}.wq-grownup>summary,.wq-optional>summary{min-height:32px;display:list-item;align-content:center}
+.wq-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 16px}.wq-page-heading h1{font-size:clamp(26px,4vw,40px);margin:0}
+.wq-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.wq-book-card span{font-size:13px;color:var(--muted)}.wq-book-card .bar{width:calc(100% - 24px);margin:0 12px}.wq-reading-group{margin:18px 0}.wq-reading-group h2{font-size:clamp(19px,2.5vw,28px);margin:0 0 10px}
+.wq-unit-intro{display:grid;grid-template-columns:minmax(110px,28%) 1fr;gap:16px;background:var(--soft);border-radius:18px;overflow:hidden;align-items:center;margin:10px 0;padding-right:12px}.wq-unit-intro img{height:140px}.wq-unit-intro h2{font-size:22px;margin:0}.wq-unit-intro p{margin:4px 0 8px}
+.wq-lesson-list{display:grid;gap:8px}.wq-lesson-row{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;padding:12px}.wq-lesson-row h3{margin:2px 0;font-size:18px}.wq-lesson-row details{grid-column:1/-1;margin:0;padding:5px 8px;font-size:13px}
+.wq-stepbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:8px 0;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.wq-stepbar>div:first-child{display:flex;align-items:center;gap:10px}.wq-stepbar strong{font-size:17px}.wq-stepbar span{font-size:12px;color:var(--muted)}.wq-stepbar>.bar{grid-row:2;grid-column:1}.wq-stepbar details{grid-column:2;grid-row:1/3;margin:0;padding:8px}
+.wq-step-menu,.wq-story-switch{position:relative}.wq-switch-list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:5px;position:absolute;right:0;top:100%;z-index:140;min-width:230px;width:min(300px,82vw);max-height:55dvh;overflow:auto;box-shadow:0 8px 24px #0003}.wq-switch-list button{text-align:left}
+#main[data-child-session]>.row:first-child{gap:6px}#main[data-child-session]>.row:first-child .tag{font-size:12px;padding:3px 8px}
+#main[data-child-session]>.game-banner{padding:10px 14px!important;min-height:0!important;margin:6px 0!important}#main[data-child-session]>.game-banner h1{font-size:clamp(23px,3vw,32px)!important;margin:2px 0!important}#main[data-child-session]>.game-banner small{font-size:12px}
+#main[data-child-session]>.bar{display:none}#main[data-child-session] .skill-card{padding:16px!important;min-height:0!important;display:grid;gap:10px}#main[data-child-session] .skill-explain{margin:0;font-size:clamp(17px,2.2vw,23px);line-height:1.5}
+#main[data-child-session] .skill-card .coach{margin:0;padding:12px}#main[data-child-session] .skill-card .coach p{margin:5px 0 0}#main[data-child-session] .wq-lesson-visual{margin:0;padding:0;box-shadow:none;border:0}#main[data-child-session] .wq-lesson-visual h3{font-size:18px;margin:4px 0 8px}
+.wq-lesson-reading button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 10px}.wq-mini-cover{width:70px;height:62px;object-fit:cover;border-radius:10px}
+#main[data-child-session] .wq-next{margin:8px 0;position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px;z-index:8}
+#main[data-child-session] .wq-next button{min-height:48px}.wq-next span{font-size:12px;color:var(--muted)}#main[data-child-session] .wq-secondary-nav{position:static}
+#main .wordquest-coach{display:flex!important;flex-direction:row!important;text-align:left!important;gap:10px!important;align-items:center!important;max-width:100%;margin:12px 0 0!important;padding:10px!important}
+html[data-exercise-subject="english"] #main .wordquest-coach .coach-art-button{width:clamp(80px,12vw,130px)!important;height:clamp(80px,12vw,130px)!important;flex:none!important}#main .wordquest-coach .coach-portrait{width:100%!important;height:100%!important}
+#main .wordquest-coach .coach-controls button{min-height:44px!important}#main .coach-bubble p{margin:4px 0}
+.wq-reader-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px}.wq-story-switch{margin:0!important;padding:6px 9px!important;font-size:13px}.wq-story-switch summary{white-space:nowrap}.wq-reader-no-extra{margin:0}
+#main[data-child-reading] .storybook{padding:8px!important;border-radius:16px;margin:0!important}
+#main[data-child-reading] .book-reader-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px!important;flex-wrap:wrap}#main[data-child-reading] .book-reader-title h2{font-size:clamp(19px,3vw,30px)!important;margin:0!important;flex:1}
+#main[data-child-reading] .book-spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0;min-height:0;border-radius:12px}
+#main[data-child-reading] .wq-reading-visual{border-radius:0;justify-content:flex-start;background:var(--soft)}#main[data-child-reading] .wq-reference{width:100%;max-height:none!important;height:auto;aspect-ratio:1/1;object-fit:contain;background:var(--soft)}
+#main[data-child-reading] .wq-reference-label{font-size:11px;padding:3px 6px}.wq-extra-clues{font-size:12px!important;max-height:none;margin:4px!important}.wq-fold-inline{padding:5px;display:flex;justify-content:center}.wq-fold-inline .wq-fold{max-width:160px}
+#main[data-child-reading] .book-paper{padding:clamp(14px,2.6vw,30px)!important;gap:12px;justify-content:center;color:var(--ink);border:0;background:var(--card)}#main[data-child-reading] .book-copy{font-size:clamp(18px,2.6vw,29px)!important;line-height:1.55!important;flex:0}
+#main[data-child-reading] .book-controls{position:sticky!important;bottom:0;z-index:9;background:var(--card);padding:6px;border:1px solid var(--line);border-radius:12px;margin:5px 0!important;grid-template-columns:auto 1fr auto}
+#main[data-child-reading] .book-controls button{min-height:48px!important;min-width:92px}
+#main[data-child-reading] .book-controls>span{display:block!important}
+#main[data-child-reading] .wq-stepbar{margin:4px 0;padding:5px 8px}#main[data-child-reading]>.game-banner{display:none!important}
+#main[data-child-reading] .wordquest-coach,#main[data-child-view="today"] .wordquest-buddy-dock{display:none!important}
+#main[data-child-view="storybook"]>p.muted{display:none}
+@media(max-width:700px){html[data-exercise-subject="english"] #main{padding:7px 9px 18px!important}.wq-hub{gap:7px}.wq-hub-card strong{font-size:15px}.wq-hub-art,.wq-hub-emoji{height:100px}.wq-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.wq-cover{height:135px}
+.wq-welcome{gap:8px;padding:14px;min-height:0}.wq-welcome h1{font-size:30px}.wq-welcome p{font-size:16px}.wq-welcome .primary{font-size:16px}.wq-hero-buddy img{width:104px!important;height:104px!important}
+#main[data-child-reading] .book-spread{grid-template-columns:1fr}#main[data-child-reading] .wq-reference{max-height:min(45dvh,350px)!important;aspect-ratio:auto;height:auto}#main[data-child-reading] .book-copy{font-size:19px!important;line-height:1.5!important}
+#main[data-child-reading] .wq-extra-clues{display:none}#main[data-child-reading] .wq-fold-inline .wq-fold{max-width:105px}#main[data-child-session]>.row:first-child button{min-height:40px;font-size:13px}#main[data-child-reading] .wq-story-switch{font-size:12px}
+#main .wordquest-coach .coach-controls{gap:4px}#main .wordquest-coach .coach-controls button{font-size:11px;padding:6px}
+}
+@media(max-width:420px){.wq-hub-art,.wq-hub-emoji{height:85px}.wq-hub-card strong{font-size:13px}.wq-cover{height:118px}.wq-welcome h1{font-size:26px}.wq-hero-buddy img{width:90px!important;height:90px!important}.wq-welcome p{font-size:15px}#main[data-child-session]>.game-banner h1{font-size:22px!important}}
+
+/* Keep quiz controls on one screen and story actions together. */
+#main[data-child-session][data-child-step="2"]:has(.guided-challenge)>.row:first-child,#main[data-child-session][data-child-step="2"]:has(.guided-challenge)>.game-banner,#main[data-child-session]:has(.guided-challenge)>.wq-secondary-nav{display:none!important}
+#main .guided-challenge>.row:first-child{margin:3px 0!important}#main .guided-challenge>.panel{min-height:0!important;padding:10px!important;margin:6px 0!important}
+#main .guided-challenge>.panel h3{font-size:clamp(18px,2.5vw,25px)!important;line-height:1.25!important;margin:4px 0 8px!important}
+#main .guided-challenge>.panel .choice{min-height:44px!important;height:auto!important;padding:8px 10px!important;line-height:1.25!important;margin:4px 0!important;font-size:clamp(15px,2vw,20px)!important}
+#main .guided-challenge>.panel .feedback{min-height:20px!important;margin:5px 0!important;font-size:14px!important}
+#main .guided-challenge .guided-actions{display:flex!important;gap:6px!important;margin:3px 0!important}
+#main .guided-challenge .guided-actions button{min-height:44px!important;font-size:13px!important;padding:7px 10px!important}
+#main .wq-lesson-reading button{background:var(--soft);font-size:17px}#main .wq-lesson-reading .wq-mini-cover{width:clamp(90px,17vw,170px);height:clamp(90px,17vw,150px)}
+#main[data-child-reading] .book-reader-title{flex-wrap:nowrap!important}#main[data-child-reading] .book-reader-title h2{min-width:0;overflow-wrap:anywhere}#main[data-child-reading] .wq-reader-hear{padding:6px!important;width:44px;min-width:44px;height:44px;margin:0!important}
+#main[data-child-reading] .wq-reference-label{display:none}
+@media(max-width:700px){
+ #main[data-child-reading] .wq-reference{max-height:min(33dvh,275px)!important}
+ #main[data-child-reading] .book-paper{padding:12px!important}#main[data-child-reading] .book-copy{font-size:18px!important}
+ #main .guided-challenge>.panel{display:block!important}#main .guided-challenge>.panel .choice{display:block!important;width:100%!important}
+ #main .guided-challenge .guided-actions button{flex:1}
+ #main[data-child-session][data-child-step="2"] .wq-stepbar{margin:3px 0;padding:5px 8px}
+}
+#main:has(.guided-challenge) .wq-coach-help{padding:3px 6px;margin:4px 0;font-size:12px}
+#main:has(.guided-challenge) .wordquest-coach .coach-bubble p{margin:2px 0}
+#main:has(.guided-challenge) .wordquest-coach{margin:6px 0!important}
+#main:has(.guided-challenge)>.wordquest-coach .coach-art-button{min-width:86px}
