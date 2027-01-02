@@ -7,12 +7,12 @@ const LQ_FEEL = [
   ['sad', '😢', 'Sad', 'It is okay to feel sad. Tell a grown-up you trust. Let’s take three slow breaths.'],
   ['cross', '😠', 'Cross', 'Everyone feels cross sometimes. Let’s take three slow breaths.'],
   ['worried', '😟', 'Worried', 'You can make du’a and tell a grown-up you trust. Let’s take three slow breaths.']];
-const lqXp = addXp; addXp = function (...a) { if (/^#\/(lesson|ch|idea)\//.test(location.hash)) { lqDay().learn = 1; save(); } return lqXp.apply(this, a); };
+/* Daily Learn is marked only by the guided mission completion. */
 function lqCard() {
   const d = lqDay(), h = new Date().getHours(), sky = h < 11 ? 'dawn' : h < 17 ? 'day' : 'night';
   const nt = nextTarget(), feel = LQ_FEEL.find(f => f[0] === d.feel);
-  const steps = [['learn', 'Learn', 'Get one lesson answer right'], ['recall', 'Remember', 'Answer one question in your garden'], ['kind', 'Be kind', 'Help someone at home, then tap here']];
-  const lit = { learn: d.learn, recall: (S.gdone || {})[today()], kind: d.kind };
+  const steps = [['learn', 'Learn', '20-minute guided lesson'], ['recall', 'Remember', 'Answer one question in your garden'], ['kind', 'Be kind', 'Help someone at home, then tap here']];
+  const lit = { learn: !!S.dailyStudy?.days?.[today()]?.finished, recall: (S.gdone || {})[today()], kind: d.kind };
   const n = steps.filter(s => lit[s[0]]).length;
   return `<section class="lq ${sky}" aria-label="Today’s lantern path">
   <h2>${{ dawn: 'Good morning', day: 'Good afternoon', night: 'Good evening' }[sky]}${S.name ? ', ' + esc(S.name) : ''}</h2>
@@ -34,14 +34,13 @@ function lqMount() {
     else if (b.dataset.step === 'kind') { if (!$('.lq-who')) el.insertAdjacentHTML('beforeend', `<p>Who did you help today?</p><div class="lq-who">${LQ_WHO.map(w => `<button type="button" data-who="${w[1]}">${w[0]} ${w[1]}</button>`).join('')}</div>`); }
     else if (b.dataset.who) { d.kind = b.dataset.who; save(); win('You noticed someone and helped. Tell Mommy or Baba what you did!'); lqMount(); }
     else if (b.dataset.step === 'recall') location.hash = '#/garden';
-    else if ($('#cont')) $('#cont').click(); else location.hash = '#/journey';
+    else if (b.dataset.step === 'learn') location.hash = S.dailyStudy?.days?.[today()]?.finished ? '#/mission/results' : '#/mission';
   };
 }
 const lqHome = viewHome; viewHome = function () { lqHome(); lqMount(); };
 if (['', '#', '#/'].includes(location.hash)) lqMount();
 
-/* Revision lessons earn no new XP, so a right answer also lights the Learn lantern. */
-const lqOk = sfx.ok; sfx.ok = function (...a) { if (/^#\/(lesson|ch|idea)\//.test(location.hash) && !lqDay().learn) { lqDay().learn = 1; save(); } return lqOk.apply(this, a); };
+/* Free practice remains available; it does not complete the guided lesson. */
 /* Locked badges: one button that opens the activity which earns it. */
 function lqGoal(id) {
   const lesson = () => { const nt = nextTarget(); if (nt) { location.hash = '#/'; setTimeout(() => $('#cont') && $('#cont').click(), 80); } else location.hash = '#/journey'; };

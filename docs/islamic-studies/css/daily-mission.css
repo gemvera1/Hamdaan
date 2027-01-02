@@ -78,3 +78,26 @@ html[data-exercise-subject="islamic"] #app:has(>.dm-session)>.hero-pic{display:n
 #app .lockbig{max-height:145px!important;width:auto;object-fit:contain}
 #app .heroimg img{max-height:160px!important;object-fit:contain}
 }
+
+/* Guided lesson: theme-aware picture-book spread. */
+.dm-path{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dm-path small{font-size:10px;color:var(--ink2)}
+.dm-reading-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,26px);align-items:center}
+html[data-exercise-subject="islamic"] .dm-reading .dm-reading-spread>.dm-lesson-art{float:none!important;width:100%!important;max-width:100%!important;max-height:clamp(180px,48dvh,460px)!important;margin:0!important;object-fit:contain}
+.dm-reading-copy{min-width:0}
+.dm-reading-copy .pt-line{font-size:clamp(16px,2.5vw,27px);margin:9px 0;line-height:1.5}
+.dm-reading-copy .btn{min-height:44px}
+.dm-explanation{margin-top:12px}
+.dm-explanation p{font-size:clamp(15px,2.1vw,21px)}
+.dm-content .dm-question{max-width:100%;margin:auto}
+.dm-content .dm-question .qtext{font-size:clamp(21px,3vw,36px)}
+.dm-win{min-height:100%}
+@media (max-width:700px){
+ .dm-path{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dm-reading-spread{grid-template-columns:minmax(0,1fr);gap:8px}
+ html[data-exercise-subject="islamic"] .dm-reading .dm-reading-spread>.dm-lesson-art{max-height:clamp(92px,21dvh,180px)!important}
+ .dm-reading-copy .pt-line{font-size:clamp(16px,4.3vw,22px)!important}
+ .dm-reading-copy .btn{font-size:14px;padding:7px 10px}
+ .dm-steps span{white-space:normal;line-height:1.15}
+ .dm-content h2{margin:4px 0 8px}
+}

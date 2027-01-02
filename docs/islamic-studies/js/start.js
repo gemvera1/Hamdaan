@@ -34,7 +34,7 @@ function viewStart(n) {
       if ('done' in d) {
         const old = S.start[n], r = old ? old.r + (old.due <= today() ? 1 : 0) : 0;
         S.start[n] = { r, hard, due: old && old.due > today() ? old.due : r < 3 ? addDays([1, 3, 7][r]) : '' };
-        lqDay().learn = 1; save(); addXp(20, 'Beginner lesson done', 'start:' + n); win('MashaAllah! You learned something new.'); location.hash = '#/'; return;
+        save(); addXp(20, 'Beginner lesson done', 'start:' + n); win('MashaAllah! You learned something new.'); location.hash = '#/'; return;
       }
       if (d.ok === '1') { cheer(); setTimeout(go, 600); b.parentNode.onclick = null; }
       else if (d.o != null && +d.o === picked.length) { picked.push(1); b.disabled = true; sfx.click(); if (picked.length === L.o.length) { cheer(); setTimeout(go, 600); } }
