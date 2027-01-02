@@ -73,3 +73,9 @@ html[data-adventure=star] .apr-panel,html[data-adventure=grow] .apr-panel{backgr
 .apr-percentage-fill{display:block;height:100%;background:var(--accent);background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 75%,#26b9ca));border-radius:99px}
 @media(max-width:740px){.apr-visual-panels{grid-template-columns:minmax(0,1fr)}.apr-radar-card svg{max-width:400px}}
 @media(max-width:520px){.apr-radar-card,.apr-percentage-card{padding:11px}.apr-percentage-title{font-size:.87rem}.apr-visual-kicker{font-size:.78rem}.apr-radar-label{font-size:14px}.apr-radar-pct{font-size:13px}}
+
+/* The navigation displays only destinations, not the current screen. */
+.apr-tabs button[hidden]{display:none!important}
+.apr-tabs[data-view="learn"]{justify-content:flex-end;gap:6px}
+.apr-tabs[data-view="learn"] button{flex:0 1 auto;min-width:0;min-height:44px;padding:7px 14px}
+.apr-tabs[data-view="mine"] button,.apr-tabs[data-view="parent"] button{min-height:44px}

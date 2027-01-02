@@ -223,7 +223,7 @@ const makeButton=(label,handler,cls)=>{const b=el("button",cls,label);b.type="bu
 export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,onParent,onMyProgress}){
  const dash=document.getElementById("dashboard"),tabs=el("nav","apr-tabs");tabs.setAttribute("aria-label","Dashboard views");
  const panel=el("section","apr-panel");panel.id="account-progress";panel.hidden=true;
- const buttons={learn:makeButton("Learn",onLearn),mine:makeButton("My progress",onMyProgress)};
+ const buttons={learn:makeButton("← Back to learning",onLearn),mine:makeButton("My progress",onMyProgress)};buttons.learn.hidden=true;
  if(admin)buttons.parent=makeButton("Parent · all learners",onParent);
  tabs.append(...Object.values(buttons));dash.prepend(tabs);tabs.after(panel);
  const learnerChallenge=mountLearnerChallenge({dashboard:dash,user,admin,sync,api,db,readReport:()=>combined(ownDevices())});
@@ -342,7 +342,12 @@ export function mountAccountProgress({subjects,user,admin,sync,api,db,onLearn,on
  }
  function set(next){
   view=next;learnerChallenge.setView(next);if(next!=="parent")parentChallenge?.update(null);if(next==="learn")currentToday=null;panel.hidden=next==="learn";adminBlock.hidden=next!=="parent";plan.hidden=next!=="parent";
-  for(const [v,b] of Object.entries(buttons)){if(v===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+  const focusedTab=Object.values(buttons).includes(document.activeElement);
+  // Destination buttons only: the current view is identified by its heading,
+  // not by an inactive or misleading button that cannot navigate anywhere.
+  for(const [v,b] of Object.entries(buttons)){b.hidden=v===next;if(v===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+  tabs.dataset.view=next;
+  if(focusedTab){const focus=next==="learn"?buttons.mine:title;focus.tabIndex=next==="learn"?0:-1;focus.focus({preventScroll:true})}
   if(next!=="parent"&&unsub){unsub();unsub=null}
   if(next==="parent"&&admin&&api&&db&&!unsub){
    loaded=false;adminError="";
