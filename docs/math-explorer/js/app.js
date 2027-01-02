@@ -5,7 +5,7 @@ let stats;try{stats=mathLoad(JSON.parse(localStorage.getItem(MATH_KEY)||'{}'))}c
 initialiseMathStudy(stats,localStorage);
 let studyVisible=document.visibilityState==='visible';
 let view='today',active=null,op=null,stopDock=()=>{},mood='happy',mascotTurn=0,lastAction=0,lastTick=Date.now(),pendingSave=0;
-let modal=null,confettiBits=[],confettiRunning=false;
+let modal=null,closeCelebration=()=>{},confettiBits=[],confettiRunning=false;
 const MX_ICONS=['🔢','➕','✖️','📏','⚖️','💧','🪙','📊','🍕','🕒','📐','🧭','▦'];
 const MX_POSES=['happy','thinking','proud','dance','jump','shades','strong','wow','reading','calm'];
 const MX_RED={strong:'proud',dance:'party',jump:'party',shades:'proud',forgive:'calm',puzzled:'thinking',write:'reading',pro:'proud',pro2:'proud',master:'party',legend:'party'};
@@ -46,7 +46,7 @@ function metrics(){
 function metricCard(icon,value,label,pct){return '<div class="mx-metric"><span class="mx-metric-icon">'+icon+'</span><div><strong>'+value+'</strong><span>'+label+'</span>'+(pct==null?'':mxTrack(pct,label))+'</div></div>'}
 function metricGrid(){const m=metrics();return '<div class="mx-metrics">'+metricCard('🧭',m.chapters+'<small>/'+CHAPTERS.length+'</small>','Chapters complete',m.chapters/CHAPTERS.length*100)+metricCard('✓',m.mastered+'<small>/'+m.topics+'</small>','Skills mastered',m.mastered/m.topics*100)+metricCard('⭐',stats.stars.toLocaleString(),'Stars earned')+metricCard('🔥',stats.bestStreak,'Best correct streak')+'</div>'}
 function chapterCard(ch,i){const m=mathMastered(stats,i),total=mathTopicIds(i).length,done=stats.chapterResults[i]?.complete;return '<button type="button" class="mx-chapter-card" data-chapter="'+i+'">'+cover(i)+'<div class="mx-chapter-card-body"><span class="mx-chapter-no">Chapter '+(i+1)+'</span><strong>'+mxEsc(ch[0])+'</strong>'+mxTrack(m/total*100,ch[0]+' skills')+'<span class="mx-card-meta"><span>'+m+'/'+total+' skills</span><span>'+(done?'✓ Complete':'Open →')+'</span></span></div></button>'}
-function rankGallery(){return '<div class="mx-ranks">'+MATH_RANKS.map(r=>'<button type="button" class="mx-rank-card '+(stats.unlocked[r.n]?'earned':'')+'" data-rank="'+r.n+'">'+imgMarkup(r.pose)+'<strong>'+r.name+'</strong><span>'+r.n+' points · '+r.accuracy+'% accuracy'+(stats.unlocked[r.n]?' · ✓ Earned':'')+'</span></button>').join('')+'</div>'}
+function rankGallery(){return '<div class="mx-ranks">'+MATH_RANKS.map(r=>'<button type="button" class="mx-rank-card '+(stats.unlocked[r.n]?'earned':'')+'" data-rank="'+r.n+'">'+imgMarkup(r.pose)+'<strong>'+r.name+'</strong><span>'+r.n+' points · '+r.accuracy+'% accuracy'+(stats.unlocked[r.n]?' · ✓ Earned before':'')+'</span></button>').join('')+'</div>'}
 function recommend(){const daily=mathDaily(stats);const ch=daily.chapter;if(!stats.chapterResults[ch]?.complete)return ch;return mathNextChapter(stats)}
 function lastSession(){return stats.lastSession&&stats.sessions[stats.lastSession]||null}
 function home(){
@@ -81,18 +81,19 @@ function startSession(chapter,mode='guided',topic='',resumeKey=''){
  const key=resumeKey||mathSessionKey(chapter,mode,topic);
  let s=stats.sessions[key];if(!s||s.chapter!==chapter||!s.id)s=mathNewSession(chapter,mode,topic);
  active=s;stats.sessions[key]=s;stats.lastSession=key;active.key=key;
+ mathTouchRankSession(stats);
  $('menu').hidden=true;$('practice').hidden=false;document.body.classList.add('mx-session');highlightNav('chapters');
  $('pad-panel').open=innerWidth>=980;studyVisible=document.visibilityState==='visible';lastAction=lastTick=Date.now();
  if(!active.current)newQuestion();else if(!active.checked&&active.current.q?.adaptiveVersion!==MATH_ADAPTIVE_VERSION)newQuestion([active.current.chapter,active.current.topic]);else drawQuestion();
  requestAnimationFrame(Pad.fit);save();window.scrollTo({top:0,behavior:'instant'});
 }
 function updateRank(){
- const r=mathRank(stats),next=MATH_RANKS.find(x=>!stats.unlocked[x.n]);
+ const r=mathRank(stats),next=MATH_RANKS.find(x=>!stats.rankSession.earned[x.n]);
  $('session-rank').textContent=r?r.name:'Explorer';$('session-streak').textContent='🔥 '+stats.rankProgress+' rank points';
  $('mascot-rank').textContent=r?'🏆 '+r.name:'🌱 Explorer';
  const a=mathRankAccuracy(stats);
  $('rank-distance').textContent=next?next.name+' · '+Math.min(stats.rankProgress,next.n)+'/'+next.n+' pts · '+(a.count?a.percent+'%':'–')+'/'+next.accuracy+'%':'You’re a Legend!';
- $('rank-distance').title=next?'Last '+a.count+' answers: '+a.correct+' correct. Need at least '+next.minAnswers+' answers and '+next.accuracy+'% accuracy.':'All ranks earned';
+ $('rank-distance').title=next?'Last '+a.count+' answers: '+a.correct+' correct. Need at least '+next.minAnswers+' answers and '+next.accuracy+'% accuracy.':'All ranks earned this round';
  $('rank-track').firstElementChild.style.width=(next?Math.min(100,stats.rankProgress/next.n*100,a.count/next.minAnswers*100,a.percent/next.accuracy*100):100)+'%';
 }
 function skillRail(){
@@ -172,6 +173,13 @@ function advance(){if(!active?.checked)return;const docked=$('next-wrap').classL
 let missionStudyPaused=false;
 function tick(force=false){
  const now=Date.now(),slices=activeSlices(lastTick,now,lastAction,studyVisible&&!!active&&!missionStudyPaused);lastTick=now;
+ const rankExpired=mathExpireRankSession(stats,now);
+ if(rankExpired){
+  if(modal?.dataset.kind==='rank')closeCelebration();
+  if(active){updateRank();mascot('thinking','New round! Let’s earn your ranks again.')}
+  else if(view==='today'&&!$('menu').hidden)home();
+  save();
+ }
  if(!active)return;
  let complete=false;
  for(const {day,seconds} of slices){
@@ -183,11 +191,11 @@ function tick(force=false){
  if(force||pendingSave>=4){pendingSave=0;save()}
 }
 window.missionFlushStudyTime=()=>tick(true);
-window.missionSetStudyPaused=value=>{tick(true);missionStudyPaused=!!value;lastTick=Date.now();lastAction=missionStudyPaused?0:lastTick;};
+window.missionSetStudyPaused=value=>{tick(true);missionStudyPaused=!!value;lastTick=Date.now();lastAction=missionStudyPaused?0:lastTick;if(active&&!missionStudyPaused&&studyVisible){mathTouchRankSession(stats,lastTick);save()}};
 setInterval(()=>tick(),1000);
-document.addEventListener('visibilitychange',()=>{tick(true);studyVisible=document.visibilityState==='visible';lastTick=Date.now();if(studyVisible&&active)lastAction=lastTick;});
+document.addEventListener('visibilitychange',()=>{tick(true);studyVisible=document.visibilityState==='visible';lastTick=Date.now();if(studyVisible&&active&&!missionStudyPaused){lastAction=lastTick;mathTouchRankSession(stats,lastTick);save()}});
 window.addEventListener('pagehide',()=>{tick(true);save()});
-for(const type of ['pointerdown','keydown','input','touchstart','click','wheel'])document.addEventListener(type,()=>{tick();lastAction=Date.now()},{capture:true,passive:true});
+for(const type of ['pointerdown','keydown','input','touchstart','click','wheel'])document.addEventListener(type,()=>{tick();lastAction=Date.now();if(active&&studyVisible&&!missionStudyPaused)mathTouchRankSession(stats,lastAction)},{capture:true,passive:true});
 /* Own confetti layer, offline and immune to parent theme. */
 function confetti(count=60,huge=false){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -199,9 +207,9 @@ function confetti(count=60,huge=false){
  function frame(){ctx.clearRect(0,0,canvas.width,canvas.height);confettiBits=confettiBits.filter(p=>--p.life>0&&p.y<canvas.height+35);for(const p of confettiBits){p.vy+=.23;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(1,p.life/20);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore()}if(confettiBits.length)requestAnimationFrame(frame);else{confettiRunning=false;ctx.clearRect(0,0,canvas.width,canvas.height)}}requestAnimationFrame(frame);
 }
 function celebrate(title,pose,message,kind='rank'){
- if(modal)return;const previous=document.activeElement;modal=document.createElement('div');modal.className='mx-celebration';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',title);
+ if(modal)return;const previous=document.activeElement;modal=document.createElement('div');modal.className='mx-celebration';modal.dataset.kind=kind;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',title);
  modal.innerHTML='<div class="mx-celebration-inner"><span class="mx-celebration-kicker">'+(kind==='preview'?'RANK PREVIEW':kind==='chapter'?'CHAPTER COMPLETE':'RANK UNLOCKED')+'</span><h2>'+mxEsc(title)+'</h2><img src="'+mascotSrc(pose)+'" data-pose="'+pose+'" id="rank-art" alt="Mascot celebration"><p>'+mxEsc(message)+'</p><button type="button" class="primary" data-close>Awesome! Continue →</button></div>';
- document.body.append(modal);document.body.classList.add('mx-modal-open');const close=()=>{modal?.remove();modal=null;document.body.classList.remove('mx-modal-open');if(active?.checked)$('next').focus({preventScroll:true});else if(previous?.isConnected)previous.focus({preventScroll:true});lastAction=lastTick=Date.now()};
+ document.body.append(modal);document.body.classList.add('mx-modal-open');const close=(updateTime=true)=>{modal?.remove();modal=null;closeCelebration=()=>{};document.body.classList.remove('mx-modal-open');if(active?.checked)$('next').focus({preventScroll:true});else if(previous?.isConnected)previous.focus({preventScroll:true});if(updateTime)lastAction=lastTick=Date.now()};closeCelebration=()=>close(false);
  modal.querySelector('[data-close]').addEventListener('click',close);modal.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();modal.querySelector('[data-close]').focus()}});modal.querySelector('[data-close]').focus();
  if(kind!=='preview'){confetti(260,true);[350,750,1350].forEach(ms=>setTimeout(()=>confetti(180,true),ms))}
 }
@@ -249,7 +257,7 @@ document.addEventListener('click',e=>{
  if(d.nav){navigate(d.nav);return}
  if(d.chapter!==undefined){leave();$('menu').hidden=false;showChapter(Number(d.chapter));window.scrollTo({top:0});return}
  if(d.start){const [c,m,t]=d.start.split(':');startSession(Number(c),m,t||'');return}
- if(d.rank){const r=MATH_RANKS.find(x=>x.n===Number(d.rank));if(r)celebrate(r.name,r.pose,stats.unlocked[r.n]?'You earned this rank!':'Earn '+r.n+' points and '+r.accuracy+'% accuracy in the latest 20 answers (minimum '+r.minAnswers+'). Correct answers add one point; a mistake costs two.','preview');return}
+ if(d.rank){const r=MATH_RANKS.find(x=>x.n===Number(d.rank));if(r)celebrate(r.name,r.pose,stats.unlocked[r.n]?'You earned this badge before. Earn it again in a new round!':'Earn '+r.n+' points and '+r.accuracy+'% accuracy in the latest 20 answers (minimum '+r.minAnswers+'). Correct answers add one point; a mistake costs two.','preview');return}
  if(d.act){actions[d.act]?.();return}
  if(d.pad){if(d.pad==='clear')Pad.clear();else{Pad.use(d.pad);document.querySelectorAll('[data-pad]:not([data-pad="clear"])').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}return}
  if(d.skill!==undefined&&active){active.topic=d.skill;active.mode=active.mode==='rank'?'rank':'guided';newQuestion();return}

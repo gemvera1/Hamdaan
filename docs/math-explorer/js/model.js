@@ -1,16 +1,35 @@
 /* Persistent progression model. Existing stars/solved/streak are preserved. */
 const MATH_KEY='g3_math_explorer_stats_v1';
 const MATH_RANKS=[{n:10,name:'PRO 1',pose:'pro',accuracy:80,minAnswers:10},{n:20,name:'PRO 2',pose:'pro2',accuracy:85,minAnswers:20},{n:30,name:'MASTER',pose:'master',accuracy:90,minAnswers:20},{n:50,name:'LEGEND',pose:'legend',accuracy:95,minAnswers:20}];
-const MATH_RANK_WINDOW=20,MATH_RANK_RULES=2;
+const MATH_RANK_WINDOW=20,MATH_RANK_RULES=2,MATH_RANK_IDLE=30*60*1000;
 const MATH_MIN_ACTIVE=20*60; // guided sessions qualify using active practice, not idle time.
 const MATH_DAILY={warmup:5,practice:10,review:5};
 function mathDay(now=new Date()){return [now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-')}
 function mathNum(n){return Math.max(0,Math.floor(Number(n)||0))}
 function mathObj(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
-function mathRank(s){return MATH_RANKS.filter(r=>s.unlocked[r.n]).at(-1)}
-function mathRankAccuracy(s){const a=s.rankRecent;return {count:a.length,correct:a.filter(Boolean).length,percent:a.length?Math.floor(a.filter(Boolean).length*100/a.length):0}}
-function mathRankReady(s,r){const a=mathRankAccuracy(s);return s.rankProgress>=r.n&&a.count>=r.minAnswers&&a.correct*100>=r.accuracy*a.count}
-function mathLoad(raw){
+// A round is separate from lifetime badges and lesson progress. Keep the whole
+// round in one state object, and reset it after 30 minutes without activity.
+function mathRank(s){return MATH_RANKS.filter(r=>s.rankSession?.earned?.[r.n]).at(-1)}
+function mathRankAccuracy(s){const a=s.rankSession?.recent??s.rankRecent??[];return {count:a.length,correct:a.filter(Boolean).length,percent:a.length?Math.floor(a.filter(Boolean).length*100/a.length):0}}
+function mathRankReady(s,r){const a=mathRankAccuracy(s);return (s.rankSession?.points??s.rankProgress)>=r.n&&a.count>=r.minAnswers&&a.correct*100>=r.accuracy*a.count}
+function mathRankMirror(s){s.rankProgress=s.rankSession.points;s.rankRecent=s.rankSession.recent;s.streak=s.rankSession.streak}
+function mathResetRankSession(s,now=Date.now()){
+ s.rankSession={v:1,startedAt:now,lastActivity:0,points:0,streak:0,recent:[],earned:{}};
+ mathRankMirror(s);
+}
+function mathExpireRankSession(s,now=Date.now()){
+ const r=s.rankSession;
+ if(!r||r.v!==1||!Number.isFinite(r.lastActivity)||r.lastActivity<0||(r.lastActivity>0&&(now-r.lastActivity>=MATH_RANK_IDLE||now<r.lastActivity))){
+  mathResetRankSession(s,now);return true;
+ }
+ return false;
+}
+function mathTouchRankSession(s,now=Date.now()){
+ const expired=mathExpireRankSession(s,now);
+ if(!s.rankSession.lastActivity)s.rankSession.startedAt=now;
+ s.rankSession.lastActivity=now;return expired;
+}
+function mathLoad(raw,now=Date.now()){
   const s={...mathObj(raw)};
   for(const k of ['stars','streak','solved','trackedAttempts','trackedCorrect','checkpoints','qualifiedSessions'])s[k]=mathNum(s[k]);
   s.bestStreak=Math.max(s.streak,mathNum(s.bestStreak));
@@ -21,7 +40,15 @@ function mathLoad(raw){
   s.daily=mathObj(s.daily);s.sessions=mathObj(s.sessions);s.unlocked=mathObj(s.unlocked);
   // Legacy point-only ranks are grandfathered once. Future high points alone must not unlock a rank on reload.
   if(s.rankRulesVersion!==MATH_RANK_RULES){for(const r of MATH_RANKS)if(s.bestRankProgress>=r.n)s.unlocked[r.n]=true;s.rankRulesVersion=MATH_RANK_RULES;}
-  s.rankRecent=Array.isArray(s.rankRecent)?s.rankRecent.filter(x=>typeof x==='boolean').slice(-MATH_RANK_WINDOW):[];
+  // A legacy lifetime rank has no activity timestamp. Preserve its badges,
+  // but never carry its points or streak into a fresh round.
+  if(!mathExpireRankSession(s,now)){
+   const r=s.rankSession;r.points=mathNum(r.points);r.streak=mathNum(r.streak);
+   r.recent=Array.isArray(r.recent)?r.recent.filter(x=>typeof x==='boolean').slice(-MATH_RANK_WINDOW):[];
+   r.earned=mathObj(r.earned);
+   if(!r.lastActivity&&(r.points||r.streak||r.recent.length||Object.keys(r.earned).length))mathResetRankSession(s,now);
+   else mathRankMirror(s);
+  }
   return s;
 }
 function mathTopic(s,id){return s.topicResults[id]??={attempts:0,correct:0,batchAttempts:0,batchCorrect:0,best:0,mastered:false}}
@@ -55,7 +82,8 @@ function mathQuestionTopic(s,session){
  const next=ids.find(id=>!s.topicResults[id]?.mastered);
  return [session.chapter,next||pick(ids)];
 }
-function mathRecord(s,session,chapter,id,ok,day=mathDay()){
+function mathRecord(s,session,chapter,id,ok,day=mathDay(),now=Date.now()){
+ mathTouchRankSession(s,now);const round=s.rankSession;
  const t=mathTopic(s,id);t.attempts=mathNum(t.attempts)+1;t.correct=mathNum(t.correct)+Number(ok);
  t.batchAttempts=mathNum(t.batchAttempts)+1;t.batchCorrect=mathNum(t.batchCorrect)+Number(ok);
  s.trackedAttempts++;s.trackedCorrect+=Number(ok);
@@ -63,12 +91,13 @@ function mathRecord(s,session,chapter,id,ok,day=mathDay()){
  const d=mathDaily(s,day),k=session.mode==='warmup'?'warmup':session.mode==='review'||session.mode==='rank'?'review':'practice';
  const wasDaily=d[k]>=MATH_DAILY[k];d[k]++;
  const adapt=mathAdaptiveRecord(s,session,id,ok,day);let reward=0,rank=null,mastered=!!adapt.mastered,checkpoint=false;
- if(ok){s.solved++;s.streak++;reward=s.streak>=3?2:1;s.stars+=reward;s.bestStreak=Math.max(s.streak,s.bestStreak);
- s.rankProgress=mathNum(s.rankProgress)+1;s.bestRankProgress=Math.max(s.rankProgress,mathNum(s.bestRankProgress));}
- else {s.streak=0;s.rankProgress=Math.max(0,mathNum(s.rankProgress)-2);}
- s.rankRecent.push(!!ok);s.rankRecent=s.rankRecent.slice(-MATH_RANK_WINDOW);
- const nextRank=MATH_RANKS.find(x=>!s.unlocked[x.n]);
- if(ok&&nextRank&&mathRankReady(s,nextRank)){s.unlocked[nextRank.n]=true;rank=nextRank;}
+ if(ok){s.solved++;round.streak++;reward=round.streak>=3?2:1;s.stars+=reward;s.bestStreak=Math.max(round.streak,s.bestStreak);
+ round.points++;s.bestRankProgress=Math.max(round.points,mathNum(s.bestRankProgress));}
+ else {round.streak=0;round.points=Math.max(0,round.points-2);}
+ round.recent.push(!!ok);round.recent=round.recent.slice(-MATH_RANK_WINDOW);
+ const nextRank=MATH_RANKS.find(x=>!round.earned[x.n]);
+ if(ok&&nextRank&&mathRankReady(s,nextRank)){round.earned[nextRank.n]=true;s.unlocked[nextRank.n]=true;rank=nextRank;}
+ mathRankMirror(s);
  if(t.batchAttempts>=10){
   const score=Math.round(t.batchCorrect/t.batchAttempts*100);t.best=Math.max(mathNum(t.best),score);
   t.batchAttempts=0;t.batchCorrect=0;s.checkpoints++;s.stars+=5;checkpoint=true;
